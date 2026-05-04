@@ -1,0 +1,215 @@
+import express from "express";
+import cors from "cors";
+import fs from "fs";
+import multer from "multer";
+import handleImport from "./src/HandleImport.js";
+import { login } from "./src/Auth.js";
+const port = 3004;
+const dataPath = "../database/db.json";
+import { configFilePath } from "./src/Constants.js";
+const server = express();
+
+// Set up multer for handling file uploads
+const storage = multer.diskStorage({
+    destination: (request, file, cb) => {
+        cb(null, "uploads/");
+    },
+    filename: (request, file, cb) => {
+        cb(null, Date.now() + "-" + file.originalname);
+    },
+});
+
+const upload = multer({
+    storage,
+    fileFilter: (request, file, cb) => {
+        // check for file type eventually, doing no checks now
+
+        return cb(null, true);
+
+        // const allowedTypes = ["text/csv", "application/vnd.ms-excel"];
+        // // const extension = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+        // const ext = allowedTypes.includes(path.extname(file.originalname).toLowerCase());
+        // if (ext) {
+        //     return cb(null, true);
+        // }
+        // cb(new Error("Only CSV files are allowed"));
+    },
+});
+
+server.use(
+    cors({
+        origin: "http://localhost:5173",
+        methods: ["GET", "POST", "PUT", "DELETE"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+        credentials: true,
+    }),
+);
+server.use(express.json());
+server.use(express.urlencoded({ extended: true }));
+
+// const __dirname = path.dirname(new URL(import.meta.url).pathname);
+// const dataPath = path.join(__dirname, "db.json");
+
+// login auth post == form submission
+server.post("/auth/login", (req, res) => {
+    return login(req, res);
+});
+
+server.get("/users", async (req, res) => {
+    console.log("users endpoint hit");
+    return;
+});
+
+server.get("/items", (req, res) => {
+    fs.readFile(dataPath, "utf8", (err, data) => {
+        if (err) {
+            console.error("Error reading user data:", err);
+            return res
+                .status(500)
+                .json({ message: "An error occurred while processing your request." });
+        }
+        const items = JSON.parse(data).items;
+
+        // return items;
+        return res.json(items);
+    });
+});
+
+server.get("/items/:id", (req, res) => {
+    fs.readFile(dataPath, "utf8", (err, data) => {
+        if (err) {
+            console.error("Error reading user data:", err);
+            return res
+                .status(500)
+                .json({ message: "An error occurred while processing your request." });
+        }
+        const items = JSON.parse(data).items;
+
+        const itemID = req.url.split("/")[2];
+
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].id == itemID) {
+                return res.json(items[i]);
+            }
+        }
+    });
+});
+
+server.post("/items/add", (req, res) => {
+    console.log("Add new item endpoint hit!")
+    console.log(req.body)
+});
+
+server.post("/items/filter", (req, res) => {
+    // real time filtering via api request,
+    // this is super inneficient, every keystroke makes an
+    // api call. But it makes for pretty clean UI/UX .. lol.
+    // todo: implement debouncing on the client
+    const { searchTerm } = req.body;
+    fs.readFile(dataPath, "utf8", (err, data) => {
+        if (err) {
+            console.error("Error reading user data:", err);
+            return res
+                .status(500)
+                .json({ message: "An error occurred while processing your request." });
+        }
+        const items = JSON.parse(data).items;
+
+        // filter items by search term:
+        let newItems = items.filter((item) => {
+            for (let key in item) {
+                if (
+                    item[key].toString().toLowerCase().includes(searchTerm.toLowerCase())
+                ) {
+                    return true;
+                }
+            }
+        });
+
+        if (newItems) return res.json(newItems);
+        return res.json(null);
+    });
+});
+
+server.post("/items/filter/quantity", (req, res) => {
+    console.log("item search(filter) with quantity!")
+    console.log(req.body)
+    fs.readFile(dataPath, "utf8", (err, data) => {
+        if (err) {
+            console.error("Error reading user data:", err);
+            return res
+                .status(500)
+                .json({ message: "An error occurred while processing your request." });
+        }
+        const items = JSON.parse(data).items;
+
+        let returnItems = [];
+        for (let item in items) {
+            if (item <= req.body.quantity) {
+                returnItems.push(items[item])
+            }
+        }
+        if (returnItems) return res.json(returnItems);
+        return res.json(null);
+    });
+});
+
+server.get("/", (req, res) => {
+    console.log("/ root endpoint hit");
+});
+
+server.get("/config", (request, response) => {
+    console.log("/config endpoint hit");
+    fs.readFile(configFilePath, (err, data) => {
+        const configFile = JSON.parse(data);
+        response.json(configFile);
+    });
+});
+
+// logic for creating a user
+server.post("/users/create", (req, res) => {
+    const { username, password } = req.body;
+    console.log("Received user creation request for username:", username);
+});
+
+// logic for creating a user
+server.post("/users/create", (req, res) => {
+    const { username, password } = req.body;
+    console.log("Received user creation request for username:", username);
+});
+
+server.post("/inventory/import", upload.single("file"), (req, res) => {
+    res.json(handleImport(req, res));
+});
+
+server.post("/field/add", (req, res) => {
+    console.log("item field add endpoint hit");
+    const { field, value, item, addToAll } = req.body;
+    console.log(item);
+    fs.readFile(dataPath, "utf8", (err, data) => {
+        let database = JSON.parse(data);
+
+        if (addToAll) {
+            for (let object of database.items) {
+                object[field.toString()] = value;
+            }
+        } else {
+            for (let object of database.items) {
+                if (object.id === item.id) {
+                    object[field.toString()] = value;
+                }
+            }
+        }
+
+        item[field] = value; // update the one in memory
+
+        fs.writeFile(dataPath, JSON.stringify(database, null, 2), "utf8", () => {
+            console.log("field added successfully");
+            res.json({ item }); // send it back
+        });
+    });
+});
+
+server.listen(port, () => {
+    console.log(`Server is running on http://localhost:${port}`);
+});

@@ -1,0 +1,37 @@
+user roles:
+    admin
+    inventory manager
+    viewer
+
+things to work on:
+    logic for adding a single new item
+        new items get all fields?
+            standard pre-set fields only? Allowing users to add custom ones afterward?
+
+    get authentication down smooth (persistance after refresh, SSO - keycloak?)
+        implement SSO
+        implement login persistence (browser tokens/cookies/something, what is best practice?)
+
+    admin dashboard for managing users
+    
+    server logic for creating users
+
+    server logic for requesting an account (send to IT admins)
+
+    front end logic for editing an item's details:
+        send to server for db update
+
+    refactor how the <Card /> component works, make more reusable, add {children}
+
+down the road:
+    initial software setup workflow
+        (first time using the software creates a config.json file that is used to establish
+        the current configuration of the software (IT admin accounts, name of org, etc))
+
+
+
+    ... etc
+
+
+known bugs/issues/unexpected behaviors:
+    importing data overwrites old item data? handleImport function
