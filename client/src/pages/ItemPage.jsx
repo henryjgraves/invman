@@ -69,10 +69,12 @@ const ItemView = () => {
         let form = document.getElementById("EditItemForm");
         let formData = new FormData();
         let newItem = {}
-        for (let details in item) {
-            newItem[details] = null;
-        }
+
         // todo: finish
+        // for each key/val in item, append form data of key/val
+        for (let key in item) {
+            formData.append(key.toString(), val)
+        }
 
         console.log(newItem);
 
