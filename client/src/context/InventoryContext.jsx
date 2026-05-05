@@ -104,6 +104,7 @@ const Provider = ({ children }) => {
         setInvalidFieldName,
         setAddToAll,
         handleAddNewItem,
+        setAddingItemField,
 
         items,
         item,

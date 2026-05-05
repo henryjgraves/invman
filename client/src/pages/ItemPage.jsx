@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import InventoryContext from '../context/InventoryContext'
 import { useAuth } from '../hooks/useAuth'
 import { ADMIN_ROLE } from '../constants/userConstants'
-import { FiEdit, FiPlus, FiEye, FiEyeOff, FiMinus } from 'react-icons/fi';
+import { FiEdit, FiPlus, FiEye, FiEyeOff, FiMinus, FiSave } from 'react-icons/fi';
 import { capitalize, createArray } from '../utility/util'
 import Card from '../components/Card'
 import Button from '../components/Button'
@@ -64,7 +64,31 @@ const ItemView = () => {
         setFilter(event.target.value);
     }
 
-    const handleSaveEdit = () => {
+    const handleSaveEdit = (event) => {
+
+        let form = document.getElementById("EditItemForm");
+        let formData = new FormData();
+        let newItem = {}
+        for (let details in item) {
+            newItem[details] = null;
+        }
+        // todo: finish
+
+        console.log(newItem);
+
+        // get data from input fields
+        // how to do this?
+        // state? Probably ugly.
+        // oldschool js styles?
+        // setItem(newItem) afterwards, then make a call to the db to update with the new item
+        // for each fieldname, update with same field name of the input labels
+        for (let details in newItem) {
+            // console.log(newItem[details]);
+            //newItem[details] = data from the corresponding input field
+        }
+        // console.log(document.getElementById("EditItemForm"))
+
+
         setEditing(false);
     }
 
@@ -73,6 +97,11 @@ const ItemView = () => {
     }
 
     const renderItemDetails = () => {
+        // if editing this data, the input to the table data
+        // will be text inputs?
+
+        // maybe edit differently?
+        // different function?
         let filteredKeys = createArray(item).filter((item) => {
             if (item.key === 'id') return;
             if (!showEmptyFields && item.val === '') return;
@@ -96,6 +125,46 @@ const ItemView = () => {
         }
 
         return <Table config={config} data={filteredKeys} keyFn={keyFn} />
+    }
+
+    const renderItemDetailsEditing = () => {
+        // dynamically render a form based on the current item
+        // refactor this to be an inplace edit within the table
+        // that is showing without editing.
+
+        let formFields = createArray(item).map((itemData) => {
+            if (!itemData || !itemData.key) return;
+            if (itemData.key === undefined) return;
+            if (itemData.key === 'id') return;
+            return itemData
+        });
+
+        return (
+            <div className="border w-200 shadow rounded-lg p-1 m-4 flex">
+                <form id="EditItemForm" onSubmit={(e) => {
+                    e.preventDefault()
+                    console.log("form submitted")
+                }}>
+
+                    {
+                        formFields.map((field) => {
+                            if (!field || !field.key) return;
+                            if (!showEmptyFields) {
+                                if (field.val.toString() === '') {
+                                    return;
+                                }
+                            }
+                            return (
+                                <div className="p-2">
+                                    <label className="flex">{capitalize(field.key.toString())}</label>
+                                    <input className="flex border p-2 bg-gray-200 w-100 rounded focus:bg-white" defaultValue={field.val.toString()} />
+                                </div>
+                            )
+                        })
+                    }
+                </form>
+            </div>
+        );
     }
 
     const renderModal = () => {
@@ -134,8 +203,8 @@ const ItemView = () => {
                     <div className="ml-5 mr-5 flex">
                         {editing ?
                             <div className="m-2">
-                                <Button success onClick={handleSaveEdit}>
-                                    Save
+                                <Button success className="w-30" onClick={(e) => { handleSaveEdit(e) }}>
+                                    Save<FiSave />
                                 </Button>
                             </div>
                             :
@@ -205,30 +274,26 @@ const ItemView = () => {
                     <></>
             }
             <Navigator />
-            <form onSubmit={(e) => {
-                e.preventDefault()
-                // console.log("form submitted")
-            }}>
-                <Button secondary
-                    onClick={() => { navigate("/inventory") }}
-                    className="">
-                    Back
-                </Button>
 
-                <div className="p-10  w-full">
-                    <h1 className="text-2xl font-bold mb-4">
-                        {editing ? <p className="text-yellow-700">EDITING ASSET</p> : <p>Asset Details - {item.name}</p>}
-                    </h1>
-                    <div className="flex">
-                        {renderAdminControls()}
-                        {renderControls()}
-                    </div>
-                    <div className="flex">
-                        <input onChange={handleChange} value={filter} placeholder="Filter" className="flex-col" className="border p-3 ml-5" />
-                    </div>
-                    {renderItemDetails()}
-                </div >
-            </form >
+            <Button secondary
+                onClick={() => { navigate("/inventory") }}
+                className="">
+                Back
+            </Button>
+
+            <div className="p-10  w-full">
+                <h1 className="text-2xl font-bold mb-4">
+                    {editing ? <p className="text-red-700 text-4xl">EDITING ASSET</p> : <p>Asset Details - {item.name}</p>}
+                </h1>
+                <div className="flex">
+                    {renderAdminControls()}
+                    {renderControls()}
+                </div>
+                <div className="flex">
+                    <input onChange={handleChange} value={filter} placeholder="Filter" className="flex-col" className="border p-3 ml-5" />
+                </div>
+                {editing ? renderItemDetailsEditing() : renderItemDetails()}
+            </div >
 
         </>
     );

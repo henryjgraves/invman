@@ -42,9 +42,9 @@ const Table = ({ data, config, keyFn }) => {
                 {renderedCells}
                 {
                     !rowData.link ?
-                        <p className="pt-6 mr-4">
-                            <FiCopy onClick={() => { console.log("clicked") }} className="text-lg hover:cursor-pointer hover:text-2xl" />
-                        </p>
+                        <div className="pt-6 mr-4">
+                            <FiCopy className="pt-6 mr-4" onClick={() => { console.log("clicked") }} className="text-lg hover:cursor-pointer hover:text-2xl" />
+                        </div>
                         :
                         <></>
                 }
