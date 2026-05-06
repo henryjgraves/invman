@@ -3,6 +3,7 @@ import cors from "cors";
 import fs from "fs";
 import multer from "multer";
 import handleImport from "./src/HandleImport.js";
+import { readDatabase, writeDatabase } from './src/util/utility.js'
 import { login } from "./src/Auth.js";
 const port = 3004;
 const dataPath = "../database/db.json";
@@ -60,6 +61,12 @@ server.get("/users", async (req, res) => {
     return;
 });
 
+server.get('/newid', async (req, res) => {
+    const database = await readDatabase();
+    let items = database.items;
+    res.json({ id: items[items.length - 1].id + 1 });
+})
+
 server.get("/items", (req, res) => {
     fs.readFile(dataPath, "utf8", (err, data) => {
         if (err) {
@@ -97,7 +104,6 @@ server.get("/items/:id", (req, res) => {
 
 server.post("/items/:id/edit", (req, res) => {
     console.log("items/id/edit endpoint hit!")
-    console.log(req.body)
     fs.readFile(dataPath, "utf8", (err, data) => {
         if (err) {
             console.error("Error reading file to edit an item", err);
@@ -113,9 +119,7 @@ server.post("/items/:id/edit", (req, res) => {
                 items[i] = req.body.item; // ????
             }
         }
-
         database.items = items;
-
         // write items back to database
         fs.writeFile(dataPath, JSON.stringify(database, null, 2), "utf8", () => {
             console.log("item edited successfully");
@@ -124,9 +128,15 @@ server.post("/items/:id/edit", (req, res) => {
     })
 })
 
-server.post("/items/add", (req, res) => {
+server.post("/items/add", async (req, res) => {
     console.log("Add new item endpoint hit!")
-    console.log(req.body)
+    const database = await readDatabase();
+    let items = database.items;
+    items.push(req.body)
+
+    database.items = items;
+
+    await writeDatabase(database);
 });
 
 server.post("/items/filter", (req, res) => {

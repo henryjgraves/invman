@@ -8,7 +8,7 @@ import { useAuth } from '../hooks/useAuth'
 import { DatabaseAPI as database } from '../utility/DatabaseAPI'
 import Button from '../components/Button'
 import Table from '../components/Table'
-import { wait, createArray } from '../utility/util'
+import { wait, createArray, decapitalize } from '../utility/util'
 import Modal from '../components/Modal'
 import itemTemplateJSON from '../utility/itemTemplate.json'
 import { capitalize } from '../utility/util'
@@ -103,17 +103,26 @@ const Inventory = () => {
         return item.id;
     }
 
-    const handleAddItem = () => {
+    const handleAddItem = async () => {
         setAddingItemView(!addingItemView);
-        // setAddingItem(true);
-        console.log("added item! (test output)")
-        // get form data,
-        // pull into memory?
-        // pass in as item object
-        let item = {
-            name: "test"
-        }
-        database.addNewItem(item)
+        let form = document.getElementById("AddItemForm");
+        let labels = form.querySelectorAll('label');
+        let newItem = {};
+
+        let i = 0;
+        labels.forEach((label) => {
+            let text = decapitalize(label.textContent)
+            console.log(text);
+            newItem[text] = form[i].value
+            i++;
+        });
+
+        let itemID = await database.getNewId();
+        // console.log(itemID.data)
+        newItem.id = itemID.data.id;
+
+        database.addNewItem(newItem)
+
         // flow is good, getting output on server
     }
 
@@ -147,7 +156,7 @@ const Inventory = () => {
         return (
             <Modal onClick={() => setAddingItemView(!addingItemView)} actionBar={renderModalActionBar()} >
                 Add new item
-                <form className="overflow-y-scroll" onSubmit={(e) => e.preventDefault()}>
+                <form id="AddItemForm" className="overflow-y-scroll" onSubmit={(e) => e.preventDefault()}>
                     <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
                         <div className="sm:col-span-4">
                             {renderForm}

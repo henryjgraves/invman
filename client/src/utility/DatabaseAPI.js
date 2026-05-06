@@ -93,6 +93,7 @@ class DatabaseAPI {
     };
 
     static addNewItem = async (item) => {
+        console.log(item);
         return await axios.post(`${endpointBase}items/add`, item, {
             headers: {
                 "Content-Type": "application/json"
@@ -103,6 +104,10 @@ class DatabaseAPI {
     static getConfig = async () => {
         return await axios.get(`${endpointBase}config`);
     };
+
+    static getNewId = async () => {
+        return await axios.get(`${endpointBase}newid`)
+    }
 }
 
 
