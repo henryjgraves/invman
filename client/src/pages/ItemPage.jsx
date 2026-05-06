@@ -70,25 +70,23 @@ const ItemView = () => {
         let formData = new FormData();
         let newItem = {}
 
-        // todo: finish
-        // for each key/val in item, append form data of key/val
+        // get values from form (formData.append(form[i]))
+
+        // for each key in item, append to formData
         for (let key in item) {
-            formData.append(key.toString(), val)
+            formData.append(key.toString(), item[key])
         }
 
-        console.log(newItem);
+        formData.entries().forEach(element => {
+            console.log(element)
+        });
 
-        // get data from input fields
-        // how to do this?
-        // state? Probably ugly.
-        // oldschool js styles?
-        // setItem(newItem) afterwards, then make a call to the db to update with the new item
-        // for each fieldname, update with same field name of the input labels
-        for (let details in newItem) {
-            // console.log(newItem[details]);
-            //newItem[details] = data from the corresponding input field
-        }
-        // console.log(document.getElementById("EditItemForm"))
+        // need a good way to pull values from 'form' and associate them to
+        // the formData object to create newItem properly.
+
+        // associate the form data with the correct item keys
+
+        // create a new item
 
 
         setEditing(false);
