@@ -4,12 +4,13 @@ import { useParams, useNavigate } from 'react-router-dom'
 import InventoryContext from '../context/InventoryContext'
 import { useAuth } from '../hooks/useAuth'
 import { ADMIN_ROLE } from '../constants/userConstants'
-import { FiEdit, FiPlus, FiEye, FiEyeOff, FiMinus, FiSave } from 'react-icons/fi';
-import { capitalize, createArray } from '../utility/util'
+import { FiEdit, FiPlus, FiEye, FiEyeOff, FiMinus, FiSave, FiCopy, FiXCircle, FiArrowLeft } from 'react-icons/fi';
+import { capitalize, createArray, decapitalize } from '../utility/util'
 import Card from '../components/Card'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
 import Table from '../components/Table'
+import DatabaseAPI from "../utility/DatabaseAPI";
 
 const ItemView = () => {
     // api request for item id
@@ -24,6 +25,7 @@ const ItemView = () => {
         addToAll,
 
         setAddingItemField,
+        setItem,
         setAddToAll,
         handleAddNewField,
         handleAddItemFormSubmit,
@@ -64,36 +66,52 @@ const ItemView = () => {
         setFilter(event.target.value);
     }
 
-    const handleSaveEdit = (event) => {
+    const handleSaveEdit = () => {
 
         let form = document.getElementById("EditItemForm");
-        let formData = new FormData();
+        let labels = form.querySelectorAll('label');
         let newItem = {}
 
         // get values from form (formData.append(form[i]))
 
-        // for each key in item, append to formData
-        for (let key in item) {
-            formData.append(key.toString(), item[key])
-        }
-
-        formData.entries().forEach(element => {
-            console.log(element)
+        let i = 0;
+        labels.forEach((label) => {
+            let text = decapitalize(label.textContent)
+            console.log(text);
+            newItem[text] = form[i].value
+            i++;
         });
 
-        // need a good way to pull values from 'form' and associate them to
-        // the formData object to create newItem properly.
+        newItem.id = item.id;
+        // console.log(newItem);
 
-        // associate the form data with the correct item keys
+        // is this method always going to work?
+        // maybe?
 
-        // create a new item
-
-
+        setItem(newItem);
         setEditing(false);
+
+        // make network call
+        DatabaseAPI.editItem(newItem, parseInt(newItem.id))
+
+        // console.log(item);
     }
 
     const handleDeleteField = () => {
         setDeleting(!deleting)
+    }
+
+    const handleCopyFieldValue = (textValue) => {
+        console.log(textValue)
+        navigator.clipboard.writeText(textValue).then(
+            () => {
+                // success
+                console.log("success! text copied!");
+            },
+            () => {
+                console.error("wtf happened?");
+            }
+        );
     }
 
     const renderItemDetails = () => {
@@ -115,9 +133,27 @@ const ItemView = () => {
             return false;
         });
 
+        const renderCopyIcon = (textValue) => {
+            return (
+                <div className="flex pt-6 mr-4">
+                    <FiCopy className="pt-6 mr-4" onClick={() => { handleCopyFieldValue(textValue) }} className="text-lg hover:cursor-pointer hover:text-2xl" />
+                </div>
+            );
+        }
+
+        const renderEditIcon = () => {
+            return (
+                <div className="flex pt-6 mr-4">
+                    <FiEdit className="pt-6 mr-4" onClick={() => { handleToggleEdit() }} className="text-lg hover:cursor-pointer hover:text-2xl" />
+                </div>
+            );
+        }
+
         const config = [
             { label: "Field", render: (item) => item.key },
-            { label: "Value", render: (item) => item.val }
+            { label: "Value", render: (item) => item.val },
+            { label: "", render: (item) => renderCopyIcon(item.val) },
+            { label: "", render: () => renderEditIcon() }
         ]
 
         const keyFn = (item) => {
@@ -157,7 +193,12 @@ const ItemView = () => {
                             return (
                                 <div className="p-2">
                                     <label className="flex">{capitalize(field.key.toString())}</label>
-                                    <input className="flex border p-2 bg-gray-200 w-100 rounded focus:bg-white" defaultValue={field.val.toString()} />
+                                    <div className="flex">
+                                        <input className="flex border p-2 bg-gray-200 w-100 rounded focus:bg-white" defaultValue={field.val.toString()} />
+                                        <div className="ml-4 pt-2">
+                                            <FiSave onClick={() => { handleSaveEdit() }} className="text-2xl hover:cursor-pointer hover:text-3xl" />
+                                        </div>
+                                    </div>
                                 </div>
                             )
                         })
@@ -216,6 +257,7 @@ const ItemView = () => {
                         <Button onClick={handleDeleteField} danger className={`ml-4 ${deleteButtonClasses}`}>
                             {deleteButtonText}{!deleting ? <FiMinus /> : <></>}
                         </Button>
+
                     </div>
                 </div>
             </div>
@@ -275,10 +317,11 @@ const ItemView = () => {
             }
             <Navigator />
 
-            <Button secondary
+            <Button className="m-4" secondary
                 onClick={() => { navigate("/inventory") }}
-                className="">
-                Back
+            >
+                <div className="flex"><FiArrowLeft className="mt-1 mr-2 text-lg " />Back</div>
+
             </Button>
 
             <div className="p-10  w-full">
@@ -294,7 +337,15 @@ const ItemView = () => {
                 </div>
                 {editing ? renderItemDetailsEditing() : renderItemDetails()}
             </div >
-
+            {
+                userRole === ADMIN_ROLE ?
+                    <Button danger className="ml-4 mb-100">
+                        DELETE ITEM
+                        <FiXCircle />
+                    </Button>
+                    :
+                    <></>
+            }
         </>
     );
 }

@@ -95,6 +95,35 @@ server.get("/items/:id", (req, res) => {
     });
 });
 
+server.post("/items/:id/edit", (req, res) => {
+    console.log("items/id/edit endpoint hit!")
+    console.log(req.body)
+    fs.readFile(dataPath, "utf8", (err, data) => {
+        if (err) {
+            console.error("Error reading file to edit an item", err);
+            return res.status(500).json({ message: "woopsy doodle" })
+        }
+        const database = JSON.parse(data);
+        const items = database.items;
+        for (let i = 0; i < items.length; i++) {
+            // find item with the right id
+            if (items[i].id === req.body.id) {
+                console.log(items[i].id)
+                // this is the item we care about
+                items[i] = req.body.item; // ????
+            }
+        }
+
+        database.items = items;
+
+        // write items back to database
+        fs.writeFile(dataPath, JSON.stringify(database, null, 2), "utf8", () => {
+            console.log("item edited successfully");
+            // res.json({ item }); // send it back
+        });
+    })
+})
+
 server.post("/items/add", (req, res) => {
     console.log("Add new item endpoint hit!")
     console.log(req.body)
@@ -159,7 +188,7 @@ server.get("/", (req, res) => {
 });
 
 server.get("/config", (request, response) => {
-    console.log("/config endpoint hit");
+    // console.log("/config endpoint hit");
     fs.readFile(configFilePath, (err, data) => {
         const configFile = JSON.parse(data);
         response.json(configFile);

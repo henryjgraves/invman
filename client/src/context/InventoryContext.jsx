@@ -94,6 +94,7 @@ const Provider = ({ children }) => {
         fetchInventory,
         fetchQuantityOfInventory,
         setItems,
+        setItem,
         setAddingItem,
         setNewFieldName,
         setNewFieldValue,

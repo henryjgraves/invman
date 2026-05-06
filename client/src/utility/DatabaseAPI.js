@@ -28,6 +28,18 @@ class DatabaseAPI {
         });
     };
 
+    static editItem = async (item, id) => {
+        const request = {
+            item,
+            id,
+        }
+        return await axios.post(`${endpointBase}items/${id}/edit`, request, {
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+    }
+
     static get = async (endpoint) => {
         return await axios.get(endpointBase + endpoint);
     };

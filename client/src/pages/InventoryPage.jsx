@@ -165,8 +165,8 @@ const Inventory = () => {
         }
 
         const config = [
-            { label: "Name", render: (item) => item.name },
-            { label: "Department", render: (item) => item.department },
+            { label: "Name", render: (item) => item["name"] || item["Name"] },
+            { label: "Department", render: (item) => item["department"] || item["Department"] },
             { label: "State", render: (item) => item.state },
             { label: "Serial", render: (item) => item.serialnumber },
             { label: "Type", render: (item) => item.type },
