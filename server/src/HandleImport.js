@@ -2,15 +2,25 @@ import fs from "fs";
 import { databaseFilePath } from './Constants.js'
 import normalize from '../normalize.js'
 import excelToJson from 'convert-excel-to-json'
-import {parseCSV, parseXLSX} from './Parser.js'
+import { parseCSV, parseXLSX } from './Parser.js'
+import { hash } from 'hash-it'
 
 const readDatabase = () => {
     return new Promise((resolve, reject) => {
         // update items in db with data object
         try {
             fs.readFile(databaseFilePath, "utf8", (error, data) => {
-                const database = JSON.parse(data);
-                return resolve(database); // return database
+                if (error) {
+                    console.error("error reading database:", e)
+                    return reject(false);
+                }
+                let database = null;
+                try {
+                    database = JSON.parse(data);
+                } catch (error) {
+                    console.error("error: ", error)
+                }
+                resolve(database); // return database
             });
         } catch (e) {
             console.error(e);
@@ -26,7 +36,7 @@ const writeDatabase = (data) => {
                 console.error("error writing file:", e)
                 return reject(false);
             }
-            console.log("file written successfully");
+            console.log("database written successfully");
             return resolve(true);
         })
     });
@@ -38,6 +48,12 @@ const readImportedJson = (filePath) => {
             resolve(JSON.parse(data));
         })
     });
+}
+
+const generateNewItemId = async () => {
+    const database = await readDatabase();
+    let items = database.items;
+    return items[items.length - 1].id + 1;
 }
 
 const handleImport = async (req, res) => {
@@ -66,13 +82,14 @@ const handleImport = async (req, res) => {
 
     for (let item of importedData) {
         database.items.push(item);
+        if (!item.id) item.id = hash(item);
     }
 
     // write items back to database
     let success = await writeDatabase(database);
 
     // normalize the data after write
-    normalize("./db.json");
+    await normalize(databaseFilePath);
 
     // delete the file after parsing
     fs.unlink(uploadedFile, (err) => {

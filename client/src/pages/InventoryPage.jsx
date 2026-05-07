@@ -50,7 +50,7 @@ const Inventory = () => {
         // console.log("importing inventory from csv file")
         // spawn os file dialogue
         const success = await database.uploadFileDialogue("inventory/import");
-        console.log(success);
+        // console.log(success);
         // console.log("import status:", success);
         if (success) {
             setImporting(!importing);
@@ -112,7 +112,7 @@ const Inventory = () => {
         let i = 0;
         labels.forEach((label) => {
             let text = decapitalize(label.textContent)
-            console.log(text);
+            // console.log(text);
             newItem[text] = form[i].value
             i++;
         });
@@ -173,42 +173,44 @@ const Inventory = () => {
             return `/items/${item.id}`
         }
 
+
         const config = [
-            { label: "Name", render: (item) => item["name"] || item["Name"] },
-            { label: "Department", render: (item) => item["department"] || item["Department"] },
+            { label: "Name", render: (item) => item.name },
+            { label: "Department", render: (item) => item.department },
             { label: "State", render: (item) => item.state },
             { label: "Serial", render: (item) => item.serialnumber },
             { label: "Type", render: (item) => item.type },
             { label: "Manufacturer", render: (item) => item.manufacturer },
-            { label: "Fixed Asset Tag", render: (item) => item["fixedAssetNum."] || item["fixedAssetTag"] },
+            { label: "Fixed Asset Tag", render: (item) => item.fixedAssetTag },
             { label: "Model", render: (item) => item.model },
             { label: "Location", render: (item) => item.building },
-            { label: "MAC Address", render: (item) => item.mACAddress },
+            { label: "MAC Address", render: (item) => item.macAddress },
             { label: "Unlock Code", render: (item) => item.deviceUnlockCode },
             { label: "Purchase Date", render: (item) => item.purchaseDate },
             { label: "Order Number", render: (item) => item.orderNumber },
-            { label: "BTN", render: (item) => item.bTN },
-            { label: "iCloud Credentials", render: (item) => item["iCloud/GooglePassword"] }
+            { label: "BTN", render: (item) => item.btn },
+            { label: "iCloud Credentials", render: (item) => item.credentials }
         ]
+
 
         const data = items.map((item) => {
             return ({
                 link: linkMap(item),
-                name: item.name,
-                department: item.department,
-                state: item.state,
-                serialnumber: item.serialnumber,
-                type: item.type,
-                manufacturer: item.manufacturer,
-                "fixedAssetNum.": item["fixedAssetNum."],
-                model: item.model,
-                building: item.building,
-                mACAddress: item.mACAddress,
-                deviceUnlockCode: item.deviceUnlockCode,
-                purchaseDate: item.purchaseDate,
-                orderNumber: item.orderNumber,
-                bTN: item.bTN,
-                "iCloud/GooglePassword": item["iCloud/GooglePassword"]
+                name: item["Name"],
+                department: item["Department"],
+                state: item["State"],
+                serialnumber: item["Serialnumber"],
+                type: item["Type"],
+                manufacturer: item["Manufacturer"],
+                fixedAssetTag: item["Fixed Asset Num."],
+                model: item["Model"],
+                building: item["Building"],
+                macAddress: item["MAC Address"],
+                deviceUnlockCode: item["Device Unlock Code"],
+                purchaseDate: item["Purchase Date"],
+                orderNumber: item["Order Number"],
+                btn: item["BTN"],
+                credentials: item["iCloud/Google Password"]
             });
         });
 
@@ -221,6 +223,34 @@ const Inventory = () => {
                 <Table config={config} data={data} keyFn={keyFn} />
             </div>
         )
+    }
+
+    const renderItems = () => {
+        if (!items.length) {
+            return (
+                <div className="container pt-50">
+                    <div className="w-1/2 mx-auto">
+                        <p className="text-9xl text-center">No data! :(</p>
+                    </div>
+                </div>
+            );
+        } else if (listStyle === 'grid') {
+            items.map((item) => {
+                return (
+                    <Link to={`/items/${item.id}`}>
+                        <Card key={item.id} item={item} title={item.name || item.model} content={item.description} route={`/items/${item.id}`}>
+                            {item.description}
+                            <div className="hover:text-white mt-4">
+                                <p className="font-bold">Service Tag:</p><p> {item.neat}</p>
+                                <p className="font-bold">Asset Tag: </p><p>{item.assetTag}</p>
+                            </div>
+                        </Card>
+                    </Link>
+                );
+            })
+        } else {
+            return renderTable()
+        }
     }
 
     return (<>
@@ -268,22 +298,8 @@ const Inventory = () => {
         <div className={renderStyleJSX}>
             {/* Write out a list of cards for every inventory item, separate list comp? */}
             {loadingCheck()}
-            {listStyle === 'grid' ?
-                items.map((item) => {
-                    return (
-                        <Link to={`/items/${item.id}`}>
-                            <Card key={item.id} item={item} title={item.name || item.model} content={item.description} route={`/items/${item.id}`}>
-                                {item.description}
-                                <div className="hover:text-white mt-4">
-                                    <p className="font-bold">Service Tag:</p><p> {item.neat}</p>
-                                    <p className="font-bold">Asset Tag: </p><p>{item.assetTag}</p>
-                                </div>
-                            </Card>
-                        </Link>
-                    );
-                })
-                :
-                renderTable()
+            {
+                renderItems()
             }
         </div >
     </>)

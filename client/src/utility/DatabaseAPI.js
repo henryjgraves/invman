@@ -93,7 +93,7 @@ class DatabaseAPI {
     };
 
     static addNewItem = async (item) => {
-        console.log(item);
+        // console.log(item);
         return await axios.post(`${endpointBase}items/add`, item, {
             headers: {
                 "Content-Type": "application/json"

@@ -171,8 +171,8 @@ server.post("/items/filter", (req, res) => {
 });
 
 server.post("/items/filter/quantity", (req, res) => {
-    console.log("item search(filter) with quantity!")
-    console.log(req.body)
+    // console.log("item search(filter) with quantity!")
+    // console.log(req.body)
     fs.readFile(dataPath, "utf8", (err, data) => {
         if (err) {
             console.error("Error reading user data:", err);

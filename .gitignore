@@ -1,3 +1,5 @@
 node_modules/
 database/
-
+db.json
+server/db.json
+client/db.json

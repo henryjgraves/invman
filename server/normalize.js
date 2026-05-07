@@ -43,7 +43,6 @@ const cleanKey = (key) => {
 
     cleanKey = cleanKey.split("-").join("");
     cleanKey = cleanKey.split(" ").join("");
-
     return cleanKey;
 };
 
@@ -54,45 +53,49 @@ const cleanValue = (value) => {
 };
 
 const normalize = (databasePath) => {
-    let data = {};
-    fs.readFile(databasePath, "utf8", (err, data) => {
-        let database = JSON.parse(data);
-        const { users, items } = database;
+    return new Promise((res, rej) => {
+        let data = {};
+        fs.readFile(databasePath, "utf8", (err, data) => {
+            let database = JSON.parse(data);
+            const { users, items } = database;
 
-        let itemId = 0;
-        for (let item of items) {
-            itemId++;
+            let itemId = 0;
+            for (let item of items) {
+                itemId++;
 
-            for (let key in item) {
-                if (item[key] === '""') {
-                    item[key] = "";
-                }
-                item[key] = cleanValue(item[key]);
+                for (let key in item) {
+                    if (item[key] === '""') {
+                        item[key] = "";
+                    }
+                    item[key] = cleanValue(item[key]);
 
-                // item.fixedAssetTag = "";
-                if (item.id === '') {
-                    item.id = itemId;
-                }
-                let cleanedKey = cleanKey(key.toString());
-                item[cleanedKey] = item[key];
-                delete item[key];
-            }
-            for (let key in item) {
-                if (key === "undefined") {
+                    // item.fixedAssetTag = "";
+                    if (item.id === '') {
+                        item.id = itemId;
+                    }
+                    let cleanedKey = cleanKey(key.toString());
+                    item[cleanedKey] = item[key];
                     delete item[key];
                 }
-                if (key.includes("test")) {
-                    delete item[key];
+                for (let key in item) {
+                    if (key === "undefined") {
+                        delete item[key];
+                    }
+                    if (key.includes("test")) {
+                        delete item[key];
+                    }
                 }
             }
-        }
 
-        console.log(database);
-        // update the db
-        fs.writeFile("./db.json", JSON.stringify(database, null, 2), "utf8", () => {
-            console.log("file written successfully");
+            // console.log(database);
+            // update the db
+            fs.writeFile("./db.json", JSON.stringify(database, null, 2), "utf8", () => {
+                console.log("file written successfully");
+                res("file written successfully")
+            });
         });
     });
+
 };
 
 export default normalize;
