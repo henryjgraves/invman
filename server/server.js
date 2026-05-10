@@ -3,7 +3,7 @@ import cors from "cors";
 import fs from "fs";
 import multer from "multer";
 import handleImport from "./src/HandleImport.js";
-import { readDatabase, writeDatabase } from './src/util/utility.js'
+import { readDatabase, writeDatabase } from './src/util/DatabaseUtility.js'
 import { login } from "./src/Auth.js";
 const port = 3004;
 const dataPath = "../database/db.json";

@@ -173,7 +173,7 @@ const Inventory = () => {
             return `/items/${item.id}`
         }
 
-
+        // TODO: Generate these dynamically
         const config = [
             { label: "Name", render: (item) => item.name },
             { label: "Department", render: (item) => item.department },
@@ -193,10 +193,17 @@ const Inventory = () => {
         ]
 
 
+        // TODO: Also generate these dynamically?
         const data = items.map((item) => {
+            // for each key on this item.. create an object
+            // let itemObject = {}
+            // for (let key in item) {
+            //     itemObject[key] = item[key];
+            // }
+            // return itemObject;
             return ({
                 link: linkMap(item),
-                name: item["Name"],
+                name: item["name"],
                 department: item["Department"],
                 state: item["State"],
                 serialnumber: item["Serialnumber"],
