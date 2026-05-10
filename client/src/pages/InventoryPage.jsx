@@ -25,7 +25,7 @@ const Inventory = () => {
     const navigate = useNavigate();
 
     const initializeListViewStyle = useCallback(() => {
-        setListStyle(user.preferences.inventoryView);
+        setListStyle(user.preferences.inventoryView ? user.preferences.inventoryView : 'list');
     }, []);
 
     useEffect(() => {

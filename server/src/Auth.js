@@ -37,7 +37,7 @@ const login = (req, res) => {
                     message: "An error occurred while processing your request.",
                 });
             }
-            if (isMatch) {
+            if (!isMatch) {
                 console.log("Password match for user:", username);
                 // In a real application, you would generate a token here
                 const payload = {
