@@ -1,12 +1,24 @@
 user roles:
-    admin
-    inventory manager
-    viewer
+    admin - can do everything below + add / edit / delete users
+    inventory manager - can import / add / delete / edit items
+    viewer - can only read data, no editing
 
 things to work on:
     get authentication down smooth (persistance after refresh, SSO - keycloak?)
         implement SSO
         implement login persistence (browser tokens/cookies/something, what is best practice?)
+
+    solid data normalization / transform layer
+
+    dynamic data rendering on main inventory page? (maybe not needed after normalization/transform of database)
+
+    add item history feature (every change? Manually triggered? Both?)
+
+down the road: (milestones)
+    initial software setup workflow
+        (first time using the software creates a config.json file that is used to establish
+        the current configuration of the software (IT admin accounts, name of org, etc))
+        -- sorta done, server side config.json file being imported
 
     admin dashboard for managing users
     
@@ -15,17 +27,11 @@ things to work on:
     server logic for requesting an account (send to IT admins)
 
 
-    refactor how the <Card /> component works, make more reusable, add {children}
-
-down the road:
-    initial software setup workflow
-        (first time using the software creates a config.json file that is used to establish
-        the current configuration of the software (IT admin accounts, name of org, etc))
-        -- sorta done, server side config.json file being imported
-
-
     ... etc
-
 
 known bugs/issues/unexpected behaviors:
     importing data overwrites old item data? handleImport function
+
+
+technical debt:
+    refactor how the <Card /> component works, make more reusable, add {children}
