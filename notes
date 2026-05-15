@@ -13,6 +13,7 @@ things to work on:
     dynamic data rendering on main inventory page? (maybe not needed after normalization/transform of database)
 
     add item history feature (every change? Manually triggered? Both?)
+        - manual for now
 
 down the road: (milestones)
     initial software setup workflow

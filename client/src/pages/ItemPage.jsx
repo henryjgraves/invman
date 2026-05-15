@@ -122,6 +122,7 @@ const ItemView = () => {
         // different function?
         let filteredKeys = createArray(item).filter((item) => {
             if (item.key === 'id') return;
+            if (item.key === 'history') return;
             if (!showEmptyFields && item.val === '') return;
             if (item.key.toLowerCase().includes(filter.toLowerCase())) {
                 item.key = capitalize(item.key)

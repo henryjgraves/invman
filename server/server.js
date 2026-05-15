@@ -102,6 +102,22 @@ server.get("/items/:id", (req, res) => {
     });
 });
 
+const updateItem = (item, newItem) => {
+    let history = item.history ? item.history : [];
+    delete item.history;
+    let date = new Date();
+    date = date.getMonth() + "-" + date.getDate() + "-" + date.getFullYear()
+    date += "::" + new Date().getHours() + ":" + new Date().getMinutes() + ":" + new Date().getSeconds() + ":" + new Date().getMilliseconds()
+    item.editDate = date;
+
+    history.push(item);
+
+    item = newItem; // update the item
+    item['history'] = history; // update the history
+
+    return item;
+}
+
 server.post("/items/:id/edit", (req, res) => {
     console.log("items/id/edit endpoint hit!")
     fs.readFile(dataPath, "utf8", (err, data) => {
@@ -115,17 +131,21 @@ server.post("/items/:id/edit", (req, res) => {
             // find item with the right id
             if (items[i].id === req.body.id) {
                 console.log(items[i].id)
-                // this is the item we care about
-                items[i] = req.body.item; // ????
+                items[i] = updateItem(items[i], req.body.item);
+                // code moved to updateItem function
+                // lets see if this still works lmao
             }
         }
         database.items = items;
         // write items back to database
         fs.writeFile(dataPath, JSON.stringify(database, null, 2), "utf8", () => {
             console.log("item edited successfully");
-            // res.json({ item }); // send it back
+            // res.json({ item }); // send it back?
         });
     })
+
+
+
 })
 
 server.post("/items/add", async (req, res) => {
@@ -239,14 +259,18 @@ server.post("/field/add", (req, res) => {
                 }
             }
         }
-
+        // let oldItem = item;
         item[field] = value; // update the one in memory
+
+        // item = updateItem(oldItem, item);
 
         fs.writeFile(dataPath, JSON.stringify(database, null, 2), "utf8", () => {
             console.log("field added successfully");
             res.json({ item }); // send it back
         });
     });
+
+    // an edit has ocurred, add old item data to history of current item
 });
 
 server.listen(port, () => {

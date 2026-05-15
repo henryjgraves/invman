@@ -99,10 +99,6 @@ const Inventory = () => {
         }
     }
 
-    const keyFn = (item) => {
-        return item.id;
-    }
-
     const handleAddItem = async () => {
         setAddingItemView(!addingItemView);
         let form = document.getElementById("AddItemForm");
