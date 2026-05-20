@@ -3,7 +3,7 @@ import cors from "cors";
 import fs from "fs";
 import multer from "multer";
 import handleImport from "./src/HandleImport.js";
-import { readDatabase, writeDatabase } from './src/util/DatabaseUtility.js'
+import { readDatabase, writeDatabase, normalize } from './src/util/DatabaseUtility.js'
 import { login } from "./src/Auth.js";
 const port = 3004;
 const dataPath = "../database/db.json";
@@ -143,9 +143,6 @@ server.post("/items/:id/edit", (req, res) => {
             // res.json({ item }); // send it back?
         });
     })
-
-
-
 })
 
 server.post("/items/add", async (req, res) => {
@@ -271,6 +268,15 @@ server.post("/field/add", (req, res) => {
     });
 
     // an edit has ocurred, add old item data to history of current item
+});
+
+server.get("/normalize", async (req, res) => {
+    console.log("normalizing data...");
+
+    let database = await readDatabase();
+    database = await normalize(database);
+    await writeDatabase(database);
+    return 100;
 });
 
 server.listen(port, () => {

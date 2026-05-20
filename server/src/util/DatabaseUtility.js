@@ -89,7 +89,7 @@ const normalize = (database) => {
                 if (item[key] === '""') {
                     item[key] = "";
                 }
-                
+
                 // run key cleaning algo on the key of the item
                 // as a string, then use this key to store the value
                 // as a new entry into item.
@@ -103,11 +103,10 @@ const normalize = (database) => {
         }
         res(database);
     });
-
 };
 
 const applyTransformationLayer = (database) => {
     console.log("applying transformation layer to keys")
 }
 
-export { writeDatabase, readDatabase, normalize, applyTransformationLayer}
+export { writeDatabase, readDatabase, normalize, applyTransformationLayer }

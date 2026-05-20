@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import InventoryContext from '../context/InventoryContext'
 import { useAuth } from '../hooks/useAuth'
 import { ADMIN_ROLE } from '../constants/userConstants'
-import { FiEdit, FiPlus, FiEye, FiEyeOff, FiMinus, FiSave, FiCopy, FiXCircle, FiArrowLeft } from 'react-icons/fi';
+import { FiEdit, FiPlus, FiEye, FiEyeOff, FiMinus, FiSave, FiCopy, FiXCircle, FiArrowLeft, FiBook } from 'react-icons/fi';
 import { capitalize, createArray, decapitalize } from '../utility/util'
 import Card from '../components/Card'
 import Button from '../components/Button'
@@ -120,7 +120,10 @@ const ItemView = () => {
 
         // maybe edit differently?
         // different function?
+        console.log(item)
         let filteredKeys = createArray(item).filter((item) => {
+            console.log(item);
+
             if (item.key === 'id') return;
             if (item.key === 'history') return;
             if (!showEmptyFields && item.val === '') return;
@@ -335,6 +338,7 @@ const ItemView = () => {
                 </div>
                 <div className="flex">
                     <input onChange={handleChange} value={filter} placeholder="Filter" className="flex-col" className="border p-3 ml-5" />
+                    <Button success className="ml-5"> Item History <FiBook /> </Button>
                 </div>
                 {editing ? renderItemDetailsEditing() : renderItemDetails()}
             </div >

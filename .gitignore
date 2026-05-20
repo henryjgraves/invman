@@ -3,3 +3,4 @@ database/
 db.json
 server/db.json
 client/db.json
+uploads

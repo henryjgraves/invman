@@ -108,6 +108,10 @@ class DatabaseAPI {
     static getNewId = async () => {
         return await axios.get(`${endpointBase}newid`)
     }
+
+    static normalizeDatabase = async () => {
+        return await axios.get(`${endpointBase}normalize`)
+    }
 }
 
 

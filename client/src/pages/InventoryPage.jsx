@@ -99,6 +99,10 @@ const Inventory = () => {
         }
     }
 
+    const normalizeDatabase = () => {
+        database.normalizeDatabase();
+    }
+
     const handleAddItem = async () => {
         setAddingItemView(!addingItemView);
         let form = document.getElementById("AddItemForm");
@@ -200,20 +204,20 @@ const Inventory = () => {
             return ({
                 link: linkMap(item),
                 name: item["name"],
-                department: item["Department"],
-                state: item["State"],
-                serialnumber: item["Serialnumber"],
-                type: item["Type"],
-                manufacturer: item["Manufacturer"],
-                fixedAssetTag: item["Fixed Asset Num."],
-                model: item["Model"],
-                building: item["Building"],
-                macAddress: item["MAC Address"],
-                deviceUnlockCode: item["Device Unlock Code"],
-                purchaseDate: item["Purchase Date"],
-                orderNumber: item["Order Number"],
-                btn: item["BTN"],
-                credentials: item["iCloud/Google Password"]
+                department: item["department"],
+                state: item["state"],
+                serialnumber: item["serialnumber"],
+                type: item["type"],
+                manufacturer: item["manufacturer"],
+                fixedAssetTag: item["fixedAssetNum."],
+                model: item["model"],
+                building: item["building"],
+                macAddress: item["mACAddress"],
+                deviceUnlockCode: item["deviceUnlockCode"],
+                purchaseDate: item["purchaseDate"],
+                orderNumber: item["orderNumber"],
+                btn: item["bTN"],
+                credentials: item["iCloud/GooglePassword"]
             });
         });
 
@@ -266,7 +270,7 @@ const Inventory = () => {
         <Navigator />
         {/* Add an "Add Item" button */}
         {user.role === ADMIN_ROLE ?
-            <div className="pb-5">
+            <div className="pb-5 pt-1">
                 <button
                     command="show-modal"
                     onClick={() => setAddingItemView(true)}
@@ -277,6 +281,15 @@ const Inventory = () => {
                     onClick={handleImportClick}
                     className="active:bg-green-300 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded ml-4">
                     {importing ? "Importing..." : "Import Inventory via Excel file"}
+                </button>
+                <button
+                    onClick={normalizeDatabase}
+                    className="active:bg-red-300 bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded ml-4">
+                    Normalize Database (dev build)
+                </button>
+                <button
+                    className="mt-2 active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded ml-4">
+                    Execute Database Backup (dev build)
                 </button>
             </div>
             :

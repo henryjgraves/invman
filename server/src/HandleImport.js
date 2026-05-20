@@ -46,16 +46,19 @@ const handleImport = async (req, res) => {
 
     for (let item of importedData) {
         database.items.push(item);
-        if (!item.id) item.id = hash(item);
     }
 
     // normalize the data after write
     let normalizedDatabase = await normalize(database);
 
-    let transformedNormalizedDatabase = await applyTransformationLayer(normalizedDatabse);
+    // let transformedNormalizedDatabase = await applyTransformationLayer(normalizedDatabse);
 
     // write items back to database
-    let success = await writeDatabase(transformedNormalizedDatabase);
+    for (let item of normalizedDatabase.items) {
+        if (!item.id) item["id"] = hash(item);
+    }
+
+    let success = await writeDatabase(normalizedDatabase);
 
     // delete the file after parsing
     fs.unlink(uploadedFile, (err) => {
