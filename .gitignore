@@ -4,4 +4,5 @@ db.json
 server/db.json
 client/db.json
 uploads
-*/package_lock.json
+client/package_lock.json
+server/package_lock.json
