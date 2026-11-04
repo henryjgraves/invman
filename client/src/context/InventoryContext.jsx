@@ -26,7 +26,7 @@ const Provider = ({ children }) => {
         setItems(res.data);
     }, []);
 
-    const fetchQuantityOfInventory = useCallback(async (searchFilter = null, quantity) => {
+    const fetchQuantityOfInventory = useCallback(async (searchFilter = null, quantity = 1) => {
         const res = await DatabaseAPI.getQuantityOfItems(searchFilter, quantity);
         setItems(res.data);
     }, []);

@@ -31,6 +31,8 @@ const Provider = ({ children }) => {
             return;
         });
 
+        // const res = login(credentials);
+
         // console.log("Login response data:", res.data);
 
         const token = res.data.token;
