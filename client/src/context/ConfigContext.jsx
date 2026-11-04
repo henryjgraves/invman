@@ -7,6 +7,7 @@ const Provider = ({ children }) => {
     const [config, setConfig] = useState({})
 
     const fetchConfig = useCallback(async () => {
+        console.log("fetching config")
         const res = await database.getConfig();
         setConfig(res.data);
     }, []);

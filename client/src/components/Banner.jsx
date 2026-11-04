@@ -16,10 +16,10 @@ const Banner = () => {
         fetchConfig()
     }, [fetchConfig]);
 
-    if (!config) {
+    if (!config.bannerText) {
         defaultConfig = {
-            bannerText: "Inventory Manager",
-            logoPath: ""
+            bannerText: "<CompanyName> Inventory Manager",
+            logoPath: "logo"
         }
     } else {
         defaultConfig = config;
