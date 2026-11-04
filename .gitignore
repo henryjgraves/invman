@@ -1,8 +1,7 @@
-node_modules/
-database/
-db.json
-server/db.json
-client/db.json
-uploads
+
 client/package_lock.json
+client/node_modules/
+
+
 server/package_lock.json
+server/node_modules/
