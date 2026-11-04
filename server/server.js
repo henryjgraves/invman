@@ -215,7 +215,7 @@ server.get("/", (req, res) => {
 });
 
 server.get("/config", (request, response) => {
-  // console.log("/config endpoint hit");
+  console.log("/config endpoint hit");
   fs.readFile(configFilePath, (err, data) => {
     const configFile = JSON.parse(data);
     response.json(configFile);
@@ -232,6 +232,7 @@ server.post("/users/create", (req, res) => {
 server.post("/users/create", (req, res) => {
   const { username, password } = req.body;
   console.log("Received user creation request for username:", username);
+  // prisma code here to interface with postgresql
 });
 
 server.post("/inventory/import", upload.single("file"), (req, res) => {
