@@ -10,10 +10,6 @@ const LoginBox = () => {
     const [password, setPassword] = useState('password')
     const navigate = useNavigate();
 
-    // useEffect(() => {
-    //     setCurrentPage("/login")
-    // }, [setCurrentPage]);
-
     const handleUsernameChangeEvent = (event) => {
         setUsername(event.target.value)
     }
@@ -30,7 +26,6 @@ const LoginBox = () => {
         if (response === true) {
             setUsername('');
             setPassword('');
-            // console.log("Login successful, navigating to dashboard...");
             navigate('/dashboard');
         }
     }

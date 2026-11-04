@@ -18,8 +18,8 @@ const Banner = () => {
 
     if (!config.bannerText) {
         defaultConfig = {
-            bannerText: "<CompanyName> Inventory Manager",
-            logoPath: "logo"
+            bannerText: "Inventory Manager",
+            logoPath: ""
         }
     } else {
         defaultConfig = config;

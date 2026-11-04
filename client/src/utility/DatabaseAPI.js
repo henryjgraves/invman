@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const endpointBase = "http://localhost:3004/";
+const endpointBase = "http://localhost:3004";
 
 class DatabaseAPI {
   static uploadFileDialogue = async (endpoint) => {
@@ -32,7 +32,7 @@ class DatabaseAPI {
       item,
       id,
     };
-    return await axios.post(`${endpointBase}items/${id}/edit`, request, {
+    return await axios.post(`${endpointBase}/items/${id}/edit`, request, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -40,11 +40,11 @@ class DatabaseAPI {
   };
 
   static get = async (endpoint) => {
-    return await axios.get(endpointBase + endpoint);
+    return await axios.get(endpointBase + "/" + endpoint);
   };
 
   static getItem = async (id) => {
-    return await axios.get(`${endpointBase}items/${id}`);
+    return await axios.get(`${endpointBase}/items/${id}`);
   };
 
   static getAllItems = async (searchTerm, quantity = 0) => {
@@ -55,7 +55,7 @@ class DatabaseAPI {
       };
       if (quantity) {
         return await axios.post(
-          `${endpointBase}items/filter/quantity`,
+          `${endpointBase}/items/filter/quantity`,
           request,
           {
             headers: {
@@ -64,13 +64,13 @@ class DatabaseAPI {
           },
         );
       }
-      return await axios.post(`${endpointBase}items/filter`, request, {
+      return await axios.post(`${endpointBase}/items/filter`, request, {
         headers: {
           "Content-Type": "application/json",
         },
       });
     }
-    return await axios.get(`${endpointBase}items/`);
+    return await axios.get(`${endpointBase}/items/`);
   };
 
   static getQuantityOfItems = async (searchTerm, quantity) => {
@@ -79,7 +79,7 @@ class DatabaseAPI {
       searchTerm,
       quantity,
     };
-    return await axios.post(`${endpointBase}items/filter/quantity`, request, {
+    return await axios.post(`${endpointBase}/items/filter/quantity`, request, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -87,7 +87,7 @@ class DatabaseAPI {
   };
 
   static addNewItemField = async (itemField) => {
-    return await axios.post(`${endpointBase}field/add`, itemField, {
+    return await axios.post(`${endpointBase}/field/add`, itemField, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -96,7 +96,7 @@ class DatabaseAPI {
 
   static addNewItem = async (item) => {
     // console.log(item);
-    return await axios.post(`${endpointBase}items/add`, item, {
+    return await axios.post(`${endpointBase}/items/add`, item, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -104,15 +104,15 @@ class DatabaseAPI {
   };
 
   static getConfig = async () => {
-    return await axios.get(`${endpointBase}config`);
+    return await axios.get(`${endpointBase}/config`);
   };
 
   static getNewId = async () => {
-    return await axios.get(`${endpointBase}newid`);
+    return await axios.get(`${endpointBase}/newid`);
   };
 
   static normalizeDatabase = async () => {
-    return await axios.get(`${endpointBase}normalize`);
+    return await axios.get(`${endpointBase}/normalize`);
   };
 }
 
