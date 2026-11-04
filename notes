@@ -5,7 +5,7 @@ user roles:
 
 things to work on:
     get authentication down smooth (persistance after refresh, SSO - keycloak?)
-        implement SSO
+        implement SSO/oAuth
         implement login persistence (browser tokens/cookies/something, what is best practice?)
 
     solid data normalization / transform layer
@@ -26,7 +26,6 @@ down the road: (milestones)
     server logic for creating users
 
     server logic for requesting an account (send to IT admins)
-
 
     ... etc
 
