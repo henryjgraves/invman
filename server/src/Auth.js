@@ -46,6 +46,7 @@ const login = (req, res) => {
         };
         // const secretKey = process.env.JWT_SECRET;
         const secretKey = "secretSauce";
+
         const token = jwt.sign(payload, secretKey, { expiresIn: "3h" });
         // set up cookie
         res.cookie("token", token, {
@@ -53,7 +54,6 @@ const login = (req, res) => {
           secure: false, // not using https
           sameSite: "strict", // prevent CSRF attacks?
         });
-        // all info to send back to client:
         return res.json({
           username: user.username,
           displayname: user.displayname,
@@ -62,7 +62,6 @@ const login = (req, res) => {
           token: token,
           ...user,
         });
-        // assign token to user in db??
       } else {
         console.log("Password mismatch for user:", username);
         return res

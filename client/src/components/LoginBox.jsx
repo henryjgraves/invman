@@ -78,13 +78,6 @@ const LoginBox = () => {
                         >
                             Login
                         </Button>
-                        <Button success
-                            onClick={() => {
-                                setCurrentPage("/request");
-                                navigate("/request");
-                            }}>
-                            Sign in with SSO
-                        </Button>
 
                     </div>
                 </form>

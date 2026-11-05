@@ -134,11 +134,10 @@ const ItemView = () => {
       return (
         <div className="flex pt-6 mr-4">
           <FiCopy
-            className="pt-6 mr-4"
+            className="hover:cursor-pointer hover:text-gray-500"
             onClick={() => {
               handleCopyFieldValue(textValue);
             }}
-            className="text-lg hover:cursor-pointer hover:text-2xl"
           />
         </div>
       );
@@ -146,13 +145,12 @@ const ItemView = () => {
 
     const renderEditIcon = () => {
       return (
-        <div className="flex pt-6 mr-4">
+        <div className="flex pt-6 mr-4 text-lg ">
           <FiEdit
-            className="pt-6 mr-4"
+            className="hover:cursor-pointer hover:text-gray-500"
             onClick={() => {
               handleToggleEdit();
             }}
-            className="text-lg hover:cursor-pointer hover:text-2xl"
           />
         </div>
       );
@@ -169,7 +167,9 @@ const ItemView = () => {
       return item.key;
     };
 
-    return <Table config={config} data={filteredKeys} keyFn={keyFn} />;
+    return (
+      <Table config={config} data={filteredKeys} keyFn={keyFn} edit={editing} />
+    );
   };
 
   const renderItemDetailsEditing = () => {
@@ -197,7 +197,7 @@ const ItemView = () => {
               }
             }
             return (
-              <div className="p-2">
+              <div key={field.key} className="p-2">
                 <label className="flex">
                   {capitalize(field.key.toString())}
                 </label>
@@ -267,58 +267,82 @@ const ItemView = () => {
       deleteButtonText = "Done Deleting?";
     }
 
+    const generalButtonClasses = "ml-4 w-40 mt-5";
+
+    const renderDeleteControl = () => {
+      return (
+        <>
+          {userRole === ADMIN_ROLE ? (
+            <Button danger className={generalButtonClasses}>
+              DELETE ITEM
+              <FiXCircle />
+            </Button>
+          ) : (
+            <></>
+          )}
+        </>
+      );
+    };
+
     return (
       <div>
-        <div className="flex pb-5">
-          <div className="ml-5 mr-5 flex">
-            {editing ? (
-              <div className="m-2">
-                <Button
-                  success
-                  className="w-30"
-                  onClick={(e) => {
-                    handleSaveEdit(e);
-                  }}
-                >
-                  Save
-                  <FiSave />
-                </Button>
-              </div>
-            ) : (
-              <Button primary className="w-30" onClick={handleToggleEdit}>
-                Edit
-                <FiEdit />
-              </Button>
-            )}
-            <Button onClick={handleAddNewField} className="ml-4" secondary>
-              Add new Field
-              <FiPlus />
-            </Button>
-            <Button
-              onClick={handleDeleteField}
-              danger
-              className={`ml-4 ${deleteButtonClasses}`}
-            >
-              {deleteButtonText}
-              {!deleting ? <FiMinus /> : <></>}
-            </Button>
-          </div>
-        </div>
+        {editing ? (
+          <Button
+            success
+            className={generalButtonClasses}
+            onClick={(e) => {
+              handleSaveEdit(e);
+            }}
+          >
+            Save
+            <FiSave />
+          </Button>
+        ) : (
+          <Button
+            onClick={handleToggleEdit}
+            className={generalButtonClasses}
+            primary
+          >
+            Edit
+            <FiEdit />
+          </Button>
+        )}
+        <Button
+          onClick={handleAddNewField}
+          className={generalButtonClasses}
+          secondary
+        >
+          Add new Field
+          <FiPlus />
+        </Button>
+        <Button
+          onClick={handleDeleteField}
+          danger
+          className={`${deleteButtonClasses} ${generalButtonClasses}`}
+        >
+          {deleteButtonText}
+          {!deleting ? <FiMinus /> : <></>}
+        </Button>
+        {renderDeleteControl()}
       </div>
     );
   };
 
   const renderControls = () => {
-    let hiding = "text-white bg-black border border-green";
-    let showing = "";
+    let hiding = "text-white bg-black border border-green ml-4 w-40";
+    let showing = "ml-4 border border-black w-40 mt-5";
     return (
-      <div className="pb-3">
+      <div className="mx-auto">
         <Button
           className={showEmptyFields ? showing : hiding}
           onClick={() => setShowEmptyFields(!showEmptyFields)}
         >
           {showEmptyFields ? "Hide Empty Fields" : "Show Empty Fields"}
           {showEmptyFields ? <FiEye /> : <FiEyeOff />}
+        </Button>
+        <Button success className="ml-4 w-40 mt-5">
+          {" "}
+          Item History <FiBook />{" "}
         </Button>
       </div>
     );
@@ -372,41 +396,33 @@ const ItemView = () => {
         </div>
       </Button>
 
-      <div className="p-10  w-full">
-        <h1 className="text-2xl font-bold mb-4">
-          {editing ? (
-            <p className="text-red-700 text-4xl">EDITING ASSET</p>
-          ) : (
-            <p>Asset Details - {item.name}</p>
-          )}
-        </h1>
+      <center>
         <div className="flex">
-          {renderAdminControls()}
-          {renderControls()}
+          <div className="flex-col pt-20">
+            {renderControls()}
+            {renderAdminControls()}
+          </div>
+          <div className="flex-col p-10 w-full">
+            <h1 className="text-2xl font-bold mb-4">
+              {editing ? (
+                <p className="text-red-700 text-4xl">EDITING ASSET</p>
+              ) : (
+                <p>Asset Details - {item.name}</p>
+              )}
+            </h1>
+
+            <div className="">
+              <input
+                onChange={handleChange}
+                value={filter}
+                placeholder="Filter"
+                className="flex-col border p-3 ml-5"
+              />
+            </div>
+            {editing ? renderItemDetailsEditing() : renderItemDetails()}
+          </div>
         </div>
-        <div className="flex">
-          <input
-            onChange={handleChange}
-            value={filter}
-            placeholder="Filter"
-            className="flex-col"
-            className="border p-3 ml-5"
-          />
-          <Button success className="ml-5">
-            {" "}
-            Item History <FiBook />{" "}
-          </Button>
-        </div>
-        {editing ? renderItemDetailsEditing() : renderItemDetails()}
-      </div>
-      {userRole === ADMIN_ROLE ? (
-        <Button danger className="ml-4 mb-100">
-          DELETE ITEM
-          <FiXCircle />
-        </Button>
-      ) : (
-        <></>
-      )}
+      </center>
     </>
   );
 };

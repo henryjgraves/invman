@@ -20,12 +20,12 @@ const Dashboard = () => {
                     Manage your account settings and preferences.
                 </Card>
 
-                <Card route={"#"} title="Suppliers" content="View and manage suppliers." />
-                <Card route={"#"} title="Reports" content="View inventory reports and analytics." />
-                <Card route={"#"} title="Support" content="Get help and support for using the inventory manager." />
-                <Card route={"#"} title="Notifications" content="View recent notifications and alerts." />
-                <Card route={"#"} title="Calendar" content="View upcoming events and deadlines." />
-                <Card route={"#"} title="Messages" content="View and manage your messages and communications." />
+                <Card route={"#"} title="Suppliers">Under Development</Card>
+                {/* <Card route={"#"} title="Reports">Under Development</Card>
+                <Card route={"#"} title="Support">Under Development</Card>
+                <Card route={"#"} title="Notifications">Under Development</Card>
+                <Card route={"#"} title="Calendar">Under Development</Card>
+                <Card route={"#"} title="Messages">Under Development</Card> */}
             </div>
         </>
     )

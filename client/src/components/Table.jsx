@@ -2,8 +2,10 @@ import { Fragment } from "react";
 import { useNavigate } from 'react-router-dom'
 import { FiCopy } from 'react-icons/fi'
 
-const Table = ({ data, config, keyFn }) => {
-
+const Table = ({ data, config, keyFn, edit }) => {
+    if (edit) {
+        console.log("editing")
+    }
     const navigate = useNavigate();
 
     const renderedHeaders = config.map((column, index) => {
@@ -13,7 +15,7 @@ const Table = ({ data, config, keyFn }) => {
 
         return (
             <th key={column.label || index} className="p-3">
-                {column.label}
+                <p className="flex">{column.label}</p>
             </th>
         );
     });
@@ -48,7 +50,7 @@ const Table = ({ data, config, keyFn }) => {
     return (
         <>
             <table className="table-auto border-spacing-2">
-                <thead>
+                <thead >
                     <tr className="border-b-2">
                         {renderedHeaders}
                     </tr>

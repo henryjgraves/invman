@@ -2,16 +2,26 @@
 import { useNavigate } from "react-router-dom";
 
 const Navigator = () => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
+  const classes =
+    "text-white text-lg font-bold mx-4 hover:text-gray-300 hover:cursor-pointer";
 
-    return (
-        <nav className="w-full h-16 bg-gray-800 flex items-center justify-center">
-            <a onClick={() => navigate("/dashboard")} className="text-white text-lg font-bold mx-4 hover:text-gray-300">Dashboard</a>
-            <a onClick={() => navigate("/inventory")} className="text-white text-lg font-bold mx-4 hover:text-gray-300">Inventory</a>
-            <a onClick={() => navigate("#")} className="text-white text-lg font-bold mx-4 hover:text-gray-300">Orders</a>
-        </nav>
-    );
-}
+  return (
+    <nav className="w-full h-16 bg-gray-800 pt-5">
+      <center>
+        <a onClick={() => navigate("/dashboard")} className={classes}>
+          Dashboard
+        </a>
+        <a onClick={() => navigate("/inventory")} className={classes}>
+          Inventory
+        </a>
+        <a onClick={() => navigate("#")} className={classes}>
+          Orders
+        </a>
+      </center>
+    </nav>
+  );
+};
 
 export default Navigator;

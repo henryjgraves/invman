@@ -10,7 +10,6 @@ const Provider = ({ children }) => {
     const [currentPage, setCurrentPage] = useState("/login");
 
     const handleLogin = async (username, password) => {
-        // console.log("logging in with username:", username, "and password:", password)
         if (!username || !password) {
             setLoginStatus({ message: "Please enter both username and password.", status: -1 });
             return false;
@@ -30,10 +29,6 @@ const Provider = ({ children }) => {
             setLoginStatus({ message: "An error occurred during login. Please try again.", status: -1 });
             return;
         });
-
-        // const res = login(credentials);
-
-        // console.log("Login response data:", res.data);
 
         const token = res.data.token;
 

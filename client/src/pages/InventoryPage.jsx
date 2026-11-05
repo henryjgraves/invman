@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, useCallback } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Card from "../components/Card";
 import Navigator from "../components/Navigator";
 import { ADMIN_ROLE } from "../constants/userConstants";
@@ -24,25 +24,22 @@ const Inventory = () => {
   const [listStyle, setListStyle] = useState("list");
 
   const initializeListViewStyle = useCallback(() => {
+    if (!user.preferences) return;
     setListStyle(
       user.preferences.inventoryView ? user.preferences.inventoryView : "list",
     );
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     fetchQuantityOfInventory("", 50);
     initializeListViewStyle();
-    // console.log("inventory use effect called")
-  }, [fetchInventory, initializeListViewStyle]);
+  }, [fetchQuantityOfInventory, initializeListViewStyle]);
 
   const handleImportClick = async () => {
     setImporting(!importing);
 
-    // console.log("importing inventory from csv file")
-    // spawn os file dialogue
     const success = await database.uploadFileDialogue("inventory/import");
-    // console.log(success);
-    // console.log("import status:", success);
+
     if (success) {
       setImporting(!importing);
     }
@@ -50,12 +47,7 @@ const Inventory = () => {
 
   const handleChange = async (event) => {
     setSearchTerm(event.target.value);
-
-    // every time there is a change, set a new timer
-
-    // when the timer is up, fetch inventory
-    // after every keystroke, filter the inventory list
-    await wait(1000);
+    await wait(500);
 
     if (event.target.value === "") {
       fetchQuantityOfInventory("", 50);
@@ -89,10 +81,6 @@ const Inventory = () => {
     }
   };
 
-  const normalizeDatabase = () => {
-    database.normalizeDatabase();
-  };
-
   const handleAddItem = async () => {
     setAddingItemView(!addingItemView);
     let form = document.getElementById("AddItemForm");
@@ -102,21 +90,15 @@ const Inventory = () => {
     let i = 0;
     labels.forEach((label) => {
       let text = decapitalize(label.textContent);
-      // console.log(text);
       newItem[text] = form[i].value;
       i++;
     });
 
     let itemID = await database.getNewId();
-    // console.log(itemID.data)
     newItem.id = itemID.data.id;
 
     database.addNewItem(newItem);
-
-    // flow is good, getting output on server
   };
-
-  const handleShowModal = () => {};
 
   const renderModalActionBar = () => {
     return (
@@ -174,25 +156,28 @@ const Inventory = () => {
     // TODO: Generate these dynamically
     const config = [
       { label: "Name", render: (item) => item.name },
+      { label: "Model", render: (item) => item.model },
+
       { label: "Department", render: (item) => item.department },
       { label: "State", render: (item) => item.state },
-      { label: "Serial", render: (item) => item.serialnumber },
       { label: "Type", render: (item) => item.type },
       { label: "Manufacturer", render: (item) => item.manufacturer },
-      { label: "Fixed Asset Tag", render: (item) => item.fixedAssetTag },
-      { label: "Model", render: (item) => item.model },
-      { label: "Location", render: (item) => item.building },
-      { label: "MAC Address", render: (item) => item.macAddress },
-      { label: "Unlock Code", render: (item) => item.deviceUnlockCode },
+      { label: "Asset Tag", render: (item) => item.fixedAssetTag },
+      //   { label: "Serial", render: (item) => item.serialnumber },
+
+      //   { label: "Location", render: (item) => item.building },
+      //   { label: "MAC Address", render: (item) => item.macAddress },
+      //   { label: "Unlock Code", render: (item) => item.deviceUnlockCode },
       { label: "Purchase Date", render: (item) => item.purchaseDate },
-      { label: "Order Number", render: (item) => item.orderNumber },
-      { label: "BTN", render: (item) => item.btn },
-      { label: "iCloud Credentials", render: (item) => item.credentials },
+      //   { label: "Order Number", render: (item) => item.orderNumber },
+      //   { label: "BTN", render: (item) => item.btn },
+      //   { label: "iCloud Credentials", render: (item) => item.credentials },
     ];
 
     const data = items.map((item) => {
       return {
         link: linkMap(item),
+        id: item["id"],
         name: item["name"],
         department: item["department"],
         state: item["state"],
@@ -216,7 +201,7 @@ const Inventory = () => {
     };
 
     return (
-      <div className="pl-20 pr-20">
+      <div className="pl-20 pr-20 mx-auto">
         <Table config={config} data={data} keyFn={keyFn} />
       </div>
     );
@@ -225,9 +210,8 @@ const Inventory = () => {
   const renderGrid = () => {
     return items.map((item) => {
       return (
-        <Link to={`/items/${item.id}`}>
+        <Link key={item.id} to={`/items/${item.id}`}>
           <Card
-            key={item.id}
             item={item}
             title={item.name}
             content={item.name}
@@ -267,49 +251,41 @@ const Inventory = () => {
       {addingItemView ? renderAddItemForm() : <></>}
       <Navigator />
       {/* Add an "Add Item" button */}
+      <Button onClick={handleToggleListView} className="p-4 ml-5 w-40 mt-5">
+        {listStyle === "grid" ? "List View" : "Grid View"}
+      </Button>
       {user.role === ADMIN_ROLE ? (
-        <div className="pb-5 pt-1">
-          <button
-            command="show-modal"
-            onClick={() => setAddingItemView(true)}
-            className="active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-          >
-            {addingItemView ? "Adding Item..." : "Add Item"}
-          </button>
-          <button
-            onClick={handleImportClick}
-            className="active:bg-green-300 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded ml-4"
-          >
-            {importing ? "Importing..." : "Import Inventory via Excel file"}
-          </button>
-          <button
-            onClick={normalizeDatabase}
-            className="active:bg-red-300 bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded ml-4"
-          >
-            Normalize Database (dev build)
-          </button>
-          <button className="mt-2 active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded ml-4">
-            Execute Database Backup (dev build)
-          </button>
-        </div>
+        <center>
+          <div className="pb-5 pt-1">
+            <button
+              command="show-modal"
+              onClick={() => setAddingItemView(true)}
+              className="active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            >
+              {addingItemView ? "Adding Item..." : "Add Item"}
+            </button>
+            <button
+              onClick={handleImportClick}
+              className="active:bg-green-300 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded ml-4"
+            >
+              Import Inventory via Excel file
+            </button>
+
+            <button className="mt-2 active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded ml-4">
+              Execute Database Backup (dev build)
+            </button>
+          </div>
+        </center>
       ) : (
         <></>
       )}
-      <div className="flex p-2">
-        <Button onClick={handleToggleListView} className="m-1">
-          {listStyle === "grid" ? "View as List" : "View as Grid"}
-        </Button>
-      </div>
       <div className="flex m-5 pt-4 ">
-        <div className="flex flex-row w-full"></div>
-
         <input
           onChange={(e) => handleChange(e)}
           value={searchTerm}
           placeholder="Search..."
-          className="flex border w-900 p-4"
+          className="flex border p-4 w-5/6 mx-auto"
         />
-        <div className="flex flex-row w-full"></div>
       </div>
 
       <div className={renderStyleJSX}>
