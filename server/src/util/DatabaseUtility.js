@@ -1,5 +1,5 @@
-import fs from "fs";
-import { databaseFilePath, transformationMap } from "../Constants.js";
+const fs = require("fs");
+const { databaseFilePath } = require("../Constants.js")
 
 const decapitalize = (string) => {
   if (!string) return "";
@@ -112,4 +112,8 @@ const applyTransformationLayer = (database) => {
   console.log("applying transformation layer to keys");
 };
 
-export { writeDatabase, readDatabase, normalize, applyTransformationLayer };
+module.exports = {
+  writeDatabase,
+  readDatabase,
+
+}

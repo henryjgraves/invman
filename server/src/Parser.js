@@ -1,6 +1,5 @@
-// const fs = require('fs');
-import fs from "fs";
-import xlsx from 'xlsx';
+const fs = require("fs");
+const xlsx = require("xlsx")
 
 const parseCSV = (file) => {
     return new Promise((resolve, reject) => {
@@ -52,5 +51,3 @@ const parseXLSX = (file) => {
         resolve(importedData);
     });
 }
-
-export { parseXLSX, parseCSV };

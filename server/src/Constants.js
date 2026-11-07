@@ -1,8 +1,14 @@
 
-export const databaseFilePath = "../database/db.json"
-export const configFilePath = "./config.json"
+const databaseFilePath = "../database/db.json"
+const configFilePath = "./config.json"
 
-export const transformationMap = {
+const transformationMap = {
     "fixedAssetTag": ["Fixed Asset Num.", "Fixed Asset Tag"],
     "macAddress": ["MAC Address", "MACAddress"]
+}
+
+module.exports = {
+    databaseFilePath,
+    configFilePath,
+    transformationMap
 }

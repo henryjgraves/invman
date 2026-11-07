@@ -1,17 +1,15 @@
 // server.js
-import express from "express";
-import cors from "cors";
-import fs from "fs";
-import multer from "multer";
-import handleImport from "./src/HandleImport.js";
-import {
-  readDatabase,
-  writeDatabase,
-  normalize,
-} from "./src/util/DatabaseUtility.js";
-import { login, check, logout } from "./src/Auth.js";
-import { configFilePath } from "./src/Constants.js";
-import cookieParser from "cookie-parser";
+require("dotenv").config()
+const express = require("express")
+const cors = require("cors")
+const fs = require("fs")
+const multer = require("multer");
+const jwt = require("jsonwebtoken")
+const handleImport = require("./src/HandleImport.js")
+const { readDatabase, writeDatabase, normalize } = require("./src/util/DatabaseUtility.js")
+const { login, check, logout } = require("./src/Auth.js")
+const { configFilePath } = require("./src/Constants.js")
+const cookieParser = require("cookie-parser")
 const port = 3004;
 const dataPath = "../database/db.json";
 const server = express();
@@ -46,6 +44,22 @@ const upload = multer({
   },
 });
 
+const validateSession = (request) => {
+  const session = jwt.verify(request.cookies.token, process.env.JWT_SECRET);
+  if (!session) return false;
+
+  return true;
+}
+
+const validateAdmin = (request) => {
+  const session = jwt.verify(request.cookies.token, process.env.JWT_SECRET);
+
+  if (!session) return false;
+  if (session.role === "user") return false;
+
+  return true;
+}
+
 // login auth post == form submission
 server.post("/auth/login", (req, res) => {
   return login(req, res);
@@ -65,12 +79,16 @@ server.get("/users", async (req, res) => {
 });
 
 server.get("/newid", async (req, res) => {
+  if (!validateAdmin(req)) return;
+
   const database = await readDatabase();
   let items = database.items;
   res.json({ id: items[items.length - 1].id + 1 });
 });
 
 server.get("/items", (req, res) => {
+  if (!validateSession(req)) return res.json({message: "invalid"});
+
   fs.readFile(dataPath, "utf8", (err, data) => {
     if (err) {
       console.error("Error reading user data:", err);
@@ -86,6 +104,8 @@ server.get("/items", (req, res) => {
 });
 
 server.get("/items/:id", (req, res) => {
+  if (!validateSession(req)) return res.json({message: "invalid"});
+
   fs.readFile(dataPath, "utf8", (err, data) => {
     if (err) {
       console.error("Error reading user data:", err);
@@ -130,6 +150,9 @@ const updateItem = (item, newItem) => {
 };
 
 server.post("/items/:id/edit", (req, res) => {
+  // access control check, make sure user is authenticated as admin
+  if (!validateAdmin(req)) return res.json({message: "invalid"});
+
   console.log("items/id/edit endpoint hit!");
   fs.readFile(dataPath, "utf8", (err, data) => {
     if (err) {
@@ -157,6 +180,7 @@ server.post("/items/:id/edit", (req, res) => {
 });
 
 server.post("/items/add", async (req, res) => {
+  if (!validateAdmin(req)) return res.json({message:"invalid"})
   console.log("Add new item endpoint hit!");
   const database = await readDatabase();
   let items = database.items;
@@ -168,6 +192,7 @@ server.post("/items/add", async (req, res) => {
 });
 
 server.post("/items/filter", (req, res) => {
+  if (!validateSession(req)) return res.json({message: "invalid"})
   // real time filtering via api request,
   // this is super inneficient, every keystroke makes an
   // api call. But it makes for pretty clean UI/UX .. lol.
@@ -199,6 +224,8 @@ server.post("/items/filter", (req, res) => {
 });
 
 server.post("/items/filter/quantity", (req, res) => {
+  if (!validateSession(req)) return res.json({message: "invalid"})
+
   // console.log("item search(filter) with quantity!")
   // console.log(req.body)
   fs.readFile(dataPath, "utf8", (err, data) => {
@@ -222,6 +249,8 @@ server.post("/items/filter/quantity", (req, res) => {
 });
 
 server.get("/", (req, res) => {
+  if (!validateSession(req)) return res.json({message: "invalid"})
+
   console.log("/ root endpoint hit");
 });
 
@@ -235,22 +264,29 @@ server.get("/config", (request, response) => {
 
 // logic for creating a user
 server.post("/users/create", (req, res) => {
+  if (!validateAdmin(req)) return res.json({message:"invalid"})
   const { username, password } = req.body;
   console.log("Received user creation request for username:", username);
 });
 
 // logic for creating a user
 server.post("/users/create", (req, res) => {
+  if (!validateAdmin(req)) return res.json({message:"invalid"})
+
   const { username, password } = req.body;
   console.log("Received user creation request for username:", username);
   // prisma code here to interface with postgresql
 });
 
 server.post("/inventory/import", upload.single("file"), (req, res) => {
+  if (!validateAdmin(req)) return res.json({message:"invalid"})
+
   res.json(handleImport(req, res));
 });
 
 server.post("/field/add", (req, res) => {
+  if (!validateAdmin(req)) return res.json({message:"invalid"})
+
   console.log("item field add endpoint hit");
   const { field, value, item, addToAll } = req.body;
   console.log(item);
@@ -283,6 +319,8 @@ server.post("/field/add", (req, res) => {
 });
 
 server.get("/normalize", async (req, res) => {
+  if (!validateAdmin(req)) return res.json({message:"invalid"})
+
   console.log("normalizing data...");
 
   let database = await readDatabase();

@@ -1,7 +1,6 @@
-import bcrypt from "bcryptjs";
-import fs from "fs";
-import jwt from "jsonwebtoken";
-
+const bcrypt = require("bcryptjs")
+const fs = require("fs");
+const jwt = require("jsonwebtoken")
 const dataPath = "../database/db.json";
 
 const login = (req, res) => {
@@ -44,8 +43,7 @@ const login = (req, res) => {
           name: user.username,
           role: user.role,
         };
-        // const secretKey = process.env.JWT_SECRET;
-        const secretKey = "secretSauce";
+        const secretKey = process.env.JWT_SECRET;
 
         const token = jwt.sign(payload, secretKey, { expiresIn: "3h" });
         // set up cookie
@@ -87,7 +85,7 @@ const check = (req, res) => {
   }
 
   try {
-    const session = jwt.verify(token, "secretSauce");
+    const session = jwt.verify(token, process.env.JWT_SECRET);
     return res.status(200).json({
       authenticated: true,
       user: {
@@ -100,4 +98,8 @@ const check = (req, res) => {
   }
 };
 
-export { login, check, logout };
+module.exports = {
+  login,
+  check,
+  logout
+}

@@ -1,27 +1,7 @@
-import fs from "fs";
-import { databaseFilePath } from "./Constants.js";
-import excelToJson from "convert-excel-to-json";
-import { parseCSV, parseXLSX } from "./Parser.js";
-import { hash } from "hash-it";
-import {
-  readDatabase,
-  writeDatabase,
-  normalize,
-} from "./util/DatabaseUtility.js";
-
-const readImportedJson = (filePath) => {
-  return new Promise((resolve, reject) => {
-    fs.readFile(filePath, "utf8", (err, data) => {
-      resolve(JSON.parse(data));
-    });
-  });
-};
-
-const generateNewItemId = async () => {
-  const database = await readDatabase();
-  let items = database.items;
-  return items[items.length - 1].id + 1;
-};
+const fs = require("fs");
+const { parseXLSX } = require("./Parser.js")
+const { hash } = require("hash-it")
+const { readDatabase, writeDatabase, normalize } = require("./util/DatabaseUtility.js")
 
 const handleImport = async (req, res) => {
   console.log("server: inventory import endpoint hit");
@@ -75,4 +55,6 @@ const handleImport = async (req, res) => {
   return success;
 };
 
-export default handleImport;
+module.exports = {
+  handleImport
+}

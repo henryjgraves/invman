@@ -16,9 +16,6 @@ const Navigator = () => {
         <a onClick={() => navigate("/inventory")} className={classes}>
           Inventory
         </a>
-        <a onClick={() => navigate("#")} className={classes}>
-          Orders
-        </a>
       </center>
     </nav>
   );
