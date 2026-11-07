@@ -5,7 +5,7 @@ import Navigator from "../components/Navigator";
 import { ADMIN_ROLE } from "../constants/userConstants";
 import InventoryContext from "../context/InventoryContext";
 import { useAuth } from "../hooks/useAuth";
-import { DatabaseAPI as database } from "../utility/DatabaseAPI";
+import { ServerAPI } from "../utility/DatabaseAPI";
 import Button from "../components/Button";
 import Table from "../components/Table";
 import { wait, createArray, decapitalize } from "../utility/util";
@@ -38,7 +38,7 @@ const Inventory = () => {
   const handleImportClick = async () => {
     setImporting(!importing);
 
-    const success = await database.uploadFileDialogue("inventory/import");
+    const success = await ServerAPI.uploadFileDialogue("inventory/import");
 
     if (success) {
       setImporting(!importing);
@@ -94,10 +94,10 @@ const Inventory = () => {
       i++;
     });
 
-    let itemID = await database.getNewId();
+    let itemID = await ServerAPI.getNewId();
     newItem.id = itemID.data.id;
 
-    database.addNewItem(newItem);
+    ServerAPI.addNewItem(newItem);
   };
 
   const renderModalActionBar = () => {
@@ -272,7 +272,7 @@ const Inventory = () => {
             </button>
 
             <button className="mt-2 active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded ml-4">
-              Execute Database Backup (dev build)
+              Execute ServerAPI Backup (dev build)
             </button>
           </div>
         </center>

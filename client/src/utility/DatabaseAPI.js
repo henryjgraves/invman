@@ -2,7 +2,12 @@ import axios from "axios";
 
 const endpointBase = "http://localhost:3004";
 
-class DatabaseAPI {
+const api = axios.create({
+  baseURL: endpointBase,
+  withCredentials: true,
+});
+
+class ServerAPI {
   static uploadFileDialogue = async (endpoint) => {
     return new Promise((res, rej) => {
       const fileInput = document.createElement("input");
@@ -14,7 +19,7 @@ class DatabaseAPI {
         const formData = new FormData();
         formData.append("file", file);
 
-        await axios
+        await api
           .post(endpointBase + endpoint, formData, {})
           .then((response) => {
             res(response.data);
@@ -32,7 +37,7 @@ class DatabaseAPI {
       item,
       id,
     };
-    return await axios.post(`${endpointBase}/items/${id}/edit`, request, {
+    return await api.post(`/items/${id}/edit`, request, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -40,11 +45,11 @@ class DatabaseAPI {
   };
 
   static get = async (endpoint) => {
-    return await axios.get(endpointBase + "/" + endpoint);
+    return await api.get("/" + endpoint);
   };
 
   static getItem = async (id) => {
-    return await axios.get(`${endpointBase}/items/${id}`);
+    return await api.get(`/items/${id}`);
   };
 
   static getAllItems = async (searchTerm, quantity = 0) => {
@@ -54,23 +59,19 @@ class DatabaseAPI {
         quantity,
       };
       if (quantity) {
-        return await axios.post(
-          `${endpointBase}/items/filter/quantity`,
-          request,
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
+        return await api.post(`/items/filter/quantity`, request, {
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
+        });
       }
-      return await axios.post(`${endpointBase}/items/filter`, request, {
+      return await api.post(`/items/filter`, request, {
         headers: {
           "Content-Type": "application/json",
         },
       });
     }
-    return await axios.get(`${endpointBase}/items/`);
+    return await api.get(`/items/`);
   };
 
   static getQuantityOfItems = async (searchTerm, quantity) => {
@@ -79,7 +80,7 @@ class DatabaseAPI {
       searchTerm,
       quantity,
     };
-    return await axios.post(`${endpointBase}/items/filter/quantity`, request, {
+    return await api.post(`/items/filter/quantity`, request, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -87,7 +88,7 @@ class DatabaseAPI {
   };
 
   static addNewItemField = async (itemField) => {
-    return await axios.post(`${endpointBase}/field/add`, itemField, {
+    return await api.post(`/field/add`, itemField, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -96,7 +97,7 @@ class DatabaseAPI {
 
   static addNewItem = async (item) => {
     // console.log(item);
-    return await axios.post(`${endpointBase}/items/add`, item, {
+    return await api.post(`/items/add`, item, {
       headers: {
         "Content-Type": "application/json",
       },
@@ -104,17 +105,37 @@ class DatabaseAPI {
   };
 
   static getConfig = async () => {
-    return await axios.get(`${endpointBase}/config`);
+    return await api.get(`/config`);
   };
 
   static getNewId = async () => {
-    return await axios.get(`${endpointBase}/newid`);
+    return await api.get(`/newid`);
   };
 
   static normalizeDatabase = async () => {
-    return await axios.get(`${endpointBase}/normalize`);
+    return await api.get(`/normalize`);
+  };
+
+  static authCheck = async () => {
+    return await api.get("/auth/check");
+  };
+
+  static login = async (credentials) => {
+    return await api
+      .post("/auth/login", credentials, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+      .catch((err) => {
+        console.error("Error during login request:", err);
+      });
+  };
+
+  static logout = async () => {
+    return await api.post("/auth/logout");
   };
 }
 
-export default DatabaseAPI;
-export { DatabaseAPI };
+export default ServerAPI;
+export { ServerAPI };

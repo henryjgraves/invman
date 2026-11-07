@@ -1,3 +1,4 @@
+// server.js
 import express from "express";
 import cors from "cors";
 import fs from "fs";
@@ -8,11 +9,25 @@ import {
   writeDatabase,
   normalize,
 } from "./src/util/DatabaseUtility.js";
-import { login } from "./src/Auth.js";
+import { login, check, logout } from "./src/Auth.js";
+import { configFilePath } from "./src/Constants.js";
+import cookieParser from "cookie-parser";
 const port = 3004;
 const dataPath = "../database/db.json";
-import { configFilePath } from "./src/Constants.js";
 const server = express();
+
+server.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  }),
+  cookieParser(),
+);
+
+server.use(express.json());
+server.use(express.urlencoded({ extended: true }));
 
 // Set up multer for handling file uploads
 const storage = multer.diskStorage({
@@ -31,21 +46,17 @@ const upload = multer({
   },
 });
 
-server.use(
-  cors({
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-  }),
-);
-
-server.use(express.json());
-server.use(express.urlencoded({ extended: true }));
-
 // login auth post == form submission
 server.post("/auth/login", (req, res) => {
   return login(req, res);
+});
+
+server.get("/auth/check", (req, res) => {
+  return check(req, res);
+});
+
+server.post("/auth/logout", (req, res) => {
+  return logout(req, res);
 });
 
 server.get("/users", async (req, res) => {

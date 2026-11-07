@@ -1,5 +1,5 @@
 import { createContext, useState, useCallback } from 'react';
-import { DatabaseAPI as database } from '../utility/DatabaseAPI.js'
+import { ServerAPI } from '../utility/DatabaseAPI.js'
 
 const ConfigContext = createContext();
 
@@ -8,7 +8,7 @@ const Provider = ({ children }) => {
 
     const fetchConfig = useCallback(async () => {
         console.log("fetching config")
-        const res = await database.getConfig();
+        const res = await ServerAPI.getConfig();
         setConfig(res.data);
     }, []);
 
