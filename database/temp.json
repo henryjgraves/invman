@@ -1,0 +1,59 @@
+{
+	"users": [
+		{
+			"username": "hgraves",
+			"password": "$2a$10$AfnBgE9ARPmJZAK2BdJBiOw2FIuHiOTvrKueQgDiTX3Wz5uiJxpr2",
+			"role": "admin",
+			"preferences": {
+				"inventoryView": "grid"
+			}
+		},
+		{
+			"username": "tuser",
+			"password": "$2a$10$AfnBgE9ARPmJZAK2BdJBiOw2FIuHiOTvrKueQgDiTX3Wz5uiJxpr2",
+			"role": "user",
+			"preferences": {
+				"inventoryView": "grid"
+			}
+		}
+	],
+	"items": [
+		{
+			"name": "Portable Projector",
+			"department": "Training",
+			"state": "Available",
+			"serial": "PRJ1024",
+			"type": "Display",
+			"manufacturer": "Epson",
+			"fixedAssetTag": "10987",
+			"model": "PowerLite X3",
+			"location": "Training Room",
+			"unlockCode": "678901",
+			"purchaseDate": "11/05/2023",
+			"orderNumber": "ORD1111",
+			"bTN": "530-435-7777",
+			"id": 9,
+			"history": [
+				{
+					"id": 9,
+					"name": "Portable Projector",
+					"department": "Training",
+					"state": "Available",
+					"serial": "PRJ1024",
+					"type": "Display",
+					"manufacturer": "Epson",
+					"fixedAssetTag": "10987",
+					"model": "PowerLite X3",
+					"location": "Training Room",
+					"macAddress": "",
+					"unlockCode": "678901",
+					"purchaseDate": "11/05/2023",
+					"orderNumber": "ORD1111",
+					"BTN": "530-435-7777",
+					"iCloudCredentials": "",
+					"editDate": "10-4-2026::13:57:23:164"
+				}
+			]
+		}
+	]
+}
