@@ -95,6 +95,29 @@ class ServerAPI {
     });
   };
 
+  static deleteItemField = async (itemField, itemID) => {
+    const details = {
+      itemField,
+      itemID,
+    };
+    return await api.post("/field/delete", details, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  };
+
+  static deleteItemByID = async (itemID) => {
+    const body = {
+      itemID,
+    };
+    return await api.post("/items/delete", body, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  };
+
   static addNewItem = async (item) => {
     // console.log(item);
     return await api.post(`/items/add`, item, {

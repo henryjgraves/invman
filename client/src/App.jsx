@@ -6,6 +6,7 @@ import Inventory from './pages/InventoryPage.jsx'
 import ItemView from './pages/ItemPage.jsx';
 import Request from './pages/RequestPage.jsx';
 import Profile from './pages/ProfilePage.jsx';
+import ItemHistoryPage from './pages/ItemHistoryPage.jsx';
 
 const App = () => {
 
@@ -21,6 +22,7 @@ const App = () => {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/inventory" element={<Inventory />} />
                 <Route path="/items/:id" element={<ItemView id={useParams().id} />} />
+                <Route path="/items/history/:id" element={<ItemHistoryPage id={useParams().id} />} />
                 <Route path="/request" element={<Request />} />
                 <Route path="/profile" element={<Profile />} />
             </Routes>

@@ -14,10 +14,10 @@ const Dashboard = () => {
                 </Link>
                 {/* Need to remove route from Card and create new <Link />s */}
                 <Card route={"#"} title="Orders" content="">
-                    View and manage orders.
+                    View and manage orders. <br />(Under Development)
                 </Card>
                 <Card route={"#"} title="Settings" content="">
-                    Manage your account settings and preferences.
+                    Manage your account settings and preferences. <br /> (Under Development)
                 </Card>
 
                 <Card route={"#"} title="Suppliers">Under Development</Card>

@@ -94,9 +94,6 @@ const Inventory = () => {
       i++;
     });
 
-    let itemID = await ServerAPI.getNewId();
-    newItem.id = itemID.data.id;
-
     ServerAPI.addNewItem(newItem);
   };
 
@@ -111,6 +108,7 @@ const Inventory = () => {
   const renderAddItemForm = () => {
     const renderForm = createArray(itemTemplateJSON).map((field) => {
       if (field.key === "id") return;
+      if (field.key === "customFields") return;
       return (
         <div className="space-y-1">
           <div className="block text-sm/6 font-medium">

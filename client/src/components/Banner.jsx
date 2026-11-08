@@ -55,10 +55,9 @@ const Banner = () => {
 
     const handleAuthClick = () => {
         if (isAuthenticated) {
-            
             handleLogout({ message: "Logged out successfully", status: 9 });
         }
-        navigate('/');
+        navigate('/login');
     }
 
     return (

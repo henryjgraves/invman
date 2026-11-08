@@ -13,9 +13,7 @@ const LoginBox = () => {
     useEffect(() => {
         const isHydrated = () => {
             if (isAuthenticated) {
-
-                // navigate('/dashboard')
-                console.log("is hydrated")
+                navigate('/dashboard')
             }
         }
         isHydrated()

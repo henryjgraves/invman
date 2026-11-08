@@ -1,5 +1,6 @@
 import { createContext, useState, useCallback, useEffect } from "react";
 import { ServerAPI } from "../utility/DatabaseAPI";
+import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext();
 
@@ -8,24 +9,24 @@ const Provider = ({ children }) => {
   const [loginStatus, setLoginStatus] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentPage, setCurrentPage] = useState("/login");
+  const navigate = useNavigate();
   useEffect(() => {
-    console.log("auth context mount");
     const hydrate = async () => {
       try {
         const res = await ServerAPI.authCheck();
-        console.log(res);
         setUser(res.data.user);
         setLoginStatus({ message: res.data.authenticated, status: 1 });
         setIsAuthenticated(res.data.authenticated);
-      } catch (error) {
-        console.error(error);
+      } catch (e) {
         setUser({});
-      } finally {
-        console.log(console); // lol
+        setLoginStatus({ message: "" });
+        setIsAuthenticated(false);
+        if (currentPage === "/request") return;
+        navigate("/login");
       }
     };
     hydrate();
-  }, []);
+  }, [navigate]);
 
   const handleLogin = async (username, password) => {
     if (!username || !password) {
@@ -42,15 +43,13 @@ const Provider = ({ children }) => {
     };
 
     const response = await ServerAPI.login(credentials);
-    const token = response.data.token;
+    const token = response?.data.token;
 
     // get a returned token and set state accordingly
     if (token) {
       setUser(response.data);
       setLoginStatus({ message: "Login successful!", status: 1 });
       setIsAuthenticated(true);
-      // console.log(token)
-      // store token in a browser cookie? What is best practice here
       return true;
     } else {
       setLoginStatus({ message: "Invalid username or password.", status: -1 });
@@ -64,8 +63,6 @@ const Provider = ({ children }) => {
       setUser("");
       setLoginStatus(logoutStatus);
       setIsAuthenticated(false);
-      setCurrentPage("/login");
-      console.log("logged out");
     }
   };
 
