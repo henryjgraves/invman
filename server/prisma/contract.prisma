@@ -1,0 +1,47 @@
+// use prisma-8
+
+enum Role {
+    admin
+    user
+}
+
+model User {
+    id           Int      @id @default(autoincrement())
+    username     String   @unique
+    passwordHash String
+    role         Role     @default(user)
+    preferences  Json     @default(json`{}`)
+    createdAt    DateTime @default(now())
+}
+
+model Item {
+    id                Int           @id @default(autoincrement())
+    name              String
+    department        String?
+    state             String        @default("Available")
+    serial            String?       @unique
+    type              String?
+    manufacturer      String?
+    fixedAssetTag     String?
+    model             String?
+    location          String?
+    macAddress        String?
+    unlockCode        String?
+    purchaseDate      String?
+    orderNumber       String?
+    btn               String?
+    iCloudCredentials String?
+    // user-created dynamic fields live here
+    customFields      Json          @default(json"{}")
+    createdAt         String?      @default(now())
+    updatedAt         String?      @default(now())
+    history           ItemHistory[]
+}
+
+model ItemHistory {
+    id       Int      @id @default(autoincrement())
+    item     Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+    itemId   Int
+    snapshot Json // full item state at edit time
+    editDate DateTime @default(now())
+}

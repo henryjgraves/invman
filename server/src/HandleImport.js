@@ -1,7 +1,11 @@
-const fs = require("fs");
-const { parseXLSX } = require("./Parser.js")
-const { hash } = require("hash-it")
-const { readDatabase, writeDatabase, normalize } = require("./util/DatabaseUtility.js")
+import fs from "fs";
+import { parseXLSX } from "./Parser.js";
+import { hash } from "hash-it";
+import {
+  readDatabase,
+  writeDatabase,
+  normalize,
+} from "./util/DatabaseUtility.js";
 
 const handleImport = async (req, res) => {
   console.log("server: inventory import endpoint hit");
@@ -55,6 +59,4 @@ const handleImport = async (req, res) => {
   return success;
 };
 
-module.exports = {
-  handleImport
-}
+export { handleImport };

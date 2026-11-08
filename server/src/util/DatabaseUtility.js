@@ -1,5 +1,6 @@
-const fs = require("fs");
-const { databaseFilePath } = require("../Constants.js")
+import fs from "fs";
+import { databaseFilePath } from "../Constants.js";
+import { database } from "../../prisma/db.ts";
 
 const decapitalize = (string) => {
   if (!string) return "";
@@ -17,6 +18,15 @@ const capitalize = (string) => {
   string[0] = string[0].toUpperCase();
 
   return string.join("");
+};
+
+const createArray = (object) => {
+  let array = [];
+  for (const [key, val] of Object.entries(object)) {
+    array.push({ key, val });
+  }
+
+  return array;
 };
 
 const readDatabase = () => {
@@ -112,8 +122,114 @@ const applyTransformationLayer = (database) => {
   console.log("applying transformation layer to keys");
 };
 
-module.exports = {
+const getAllItems = async () => {
+  const items = await database.orm.public.Item.all();
+  return items;
+};
+
+const getItemByID = async (id) => {
+  const item = await database.orm.public.Item.where({ id }).first();
+  return item;
+};
+
+const getItemsFiltered = async (searchTerm) => {
+  const items = await database.orm.public.Item.all();
+  const filtered = items.filter((item) => {
+    for (let key in item) {
+      if (
+        item[key]?.toString().toLowerCase().includes(searchTerm.toLowerCase())
+      ) {
+        return true;
+      }
+    }
+  });
+  return filtered;
+};
+
+const getQuantityofItems = async (searchTerm, quantity) => {
+  const items = await database.orm.public.Item.limit(quantity).all();
+  const filtered = items.filter((item) => {
+    for (let key in item) {
+      if (
+        item[key]?.toString().toLowerCase().includes(searchTerm.toLowerCase())
+      ) {
+        return true;
+      }
+    }
+  });
+  return filtered;
+};
+
+// Parses "MM/DD/YYYY" (and falls back to Date() for ISO-ish strings).
+// MM/DD is assumed since your example reads as a US-format date.
+const parseDate = (value) => {
+  if (!value) return null;
+  const m = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) {
+    const d = new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  const d = new Date(value);
+  return isNaN(d.getTime()) ? null : d;
+};
+
+const addItem = async (item) => {
+  try {
+    const result = await database.orm.public.Item.create({
+      name: item.name,
+      department: item.department,
+      state: item.state ?? "Available",
+      serial: item.serial,
+      type: item.type,
+      manufacturer: item.manufacturer,
+      fixedAssetTag: item.fixedAssetTag,
+      model: item.model,
+      location: item.location,
+      macAddress: item.macAddress,
+      unlockCode: item.unlockCode,
+      purchaseDate: parseDate(item.purchaseDate),
+      orderNumber: item.orderNumber,
+      btn: item.btn ?? item.bTN ?? item.BTN,
+      iCloudCredentials: item.iCloudCredentials,
+      customFields: item.customFields,
+      updatedAt: new Date(),
+      history: (h) =>
+        h.create(
+          (item.history ?? []).map((snapshot) => {
+            // pull history out of the object instead of setting it to undefined
+            const { history, ...rest } = snapshot;
+            // JSON round-trip guarantees everything left is a legal JsonValue
+            return { snapshot: JSON.parse(JSON.stringify(rest)) };
+          }),
+        ),
+    });
+    return result;
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+};
+
+const deleteItemByID = async (id) => {
+  return await database.orm.public.Item.where({ id }).delete();
+};
+
+const updateItem = async (newItem) => {
+  return await database.orm.public.Item.where({ id: newItem.id }).update({
+    btn: newItem.btn ?? newItem.bTN ?? newItem.BTN,
+    ...newItem,
+  });
+};
+
+export {
+  addItem,
+  updateItem,
+  getQuantityofItems,
+  deleteItemByID,
   writeDatabase,
   readDatabase,
-
-}
+  normalize,
+  getAllItems,
+  getItemByID,
+  getItemsFiltered,
+};
