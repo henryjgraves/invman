@@ -26,7 +26,7 @@ const Provider = ({ children }) => {
       }
     };
     hydrate();
-  }, [navigate]);
+  }, [navigate, currentPage]);
 
   const handleLogin = async (username, password) => {
     if (!username || !password) {
