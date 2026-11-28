@@ -1,6 +1,6 @@
-import axios from "axios";
+import axios from 'axios';
 
-const endpointBase = "http://localhost:3004";
+const endpointBase = 'http://localhost:3004';
 
 const api = axios.create({
   baseURL: endpointBase,
@@ -8,16 +8,18 @@ const api = axios.create({
 });
 
 class ServerAPI {
+  // this needs to be completel re-worked
   static uploadFileDialogue = async (endpoint) => {
     return new Promise((res, rej) => {
-      const fileInput = document.createElement("input");
-      fileInput.type = "file";
-      fileInput.accept = "*";
-      console.log("file opening!");
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = '*';
+      console.log('file opening!');
+
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append('file', file);
 
         await api
           .post(endpointBase + endpoint, formData, {})
@@ -39,13 +41,13 @@ class ServerAPI {
     };
     return await api.post(`/items/${id}/edit`, request, {
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   };
 
   static get = async (endpoint) => {
-    return await api.get("/" + endpoint);
+    return await api.get('/' + endpoint);
   };
 
   static getItem = async (id) => {
@@ -61,13 +63,13 @@ class ServerAPI {
       if (quantity) {
         return await api.post(`/items/filter/quantity`, request, {
           headers: {
-            "Content-Type": "application/json",
+            'Content-Type': 'application/json',
           },
         });
       }
       return await api.post(`/items/filter`, request, {
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       });
     }
@@ -82,7 +84,7 @@ class ServerAPI {
     };
     return await api.post(`/items/filter/quantity`, request, {
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   };
@@ -90,7 +92,7 @@ class ServerAPI {
   static addNewItemField = async (itemField) => {
     return await api.post(`/field/add`, itemField, {
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   };
@@ -100,9 +102,9 @@ class ServerAPI {
       itemField,
       itemID,
     };
-    return await api.post("/field/delete", details, {
+    return await api.post('/field/delete', details, {
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   };
@@ -111,9 +113,9 @@ class ServerAPI {
     const body = {
       itemID,
     };
-    return await api.post("/items/delete", body, {
+    return await api.post('/items/delete', body, {
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   };
@@ -122,7 +124,7 @@ class ServerAPI {
     // console.log(item);
     return await api.post(`/items/add`, item, {
       headers: {
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
   };
@@ -140,23 +142,23 @@ class ServerAPI {
   };
 
   static authCheck = async () => {
-    return await api.get("/auth/check");
+    return await api.get('/auth/check');
   };
 
   static login = async (credentials) => {
     return await api
-      .post("/auth/login", credentials, {
+      .post('/auth/login', credentials, {
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
       })
       .catch((err) => {
-        console.error("Error during login request:", err);
+        console.error('Error during login request:', err);
       });
   };
 
   static logout = async () => {
-    return await api.post("/auth/logout");
+    return await api.post('/auth/logout');
   };
 }
 
