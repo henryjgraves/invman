@@ -11,6 +11,11 @@ interface User {
   createdAt: Date;
 }
 
+export interface Session extends jwt.JwtPayload {
+  name: string;
+  role: string;
+}
+
 interface ErrorResponse {
   message: string;
 }
@@ -85,13 +90,6 @@ const logout = (_req: Request, res: Response) => {
   return res.status(200).json({ message: 'logged out' });
 };
 
-const verifySession = (session: string | jwt.JwtPayload): jwt.JwtPayload => {
-  if (typeof session == 'string') {
-    throw new Error('Invalid payload');
-  }
-  return session;
-};
-
 const check = (req: Request, res: Response) => {
   console.log('/auth/check endpoint hit');
   const token = req.cookies.token;
@@ -101,7 +99,7 @@ const check = (req: Request, res: Response) => {
 
   try {
     const secret = validateSecret(process.env.JWT_SECRET);
-    const session = verifySession(jwt.verify(token, secret));
+    const session = jwt.verify(token, secret) as Session;
     return res.status(200).json({
       authenticated: true,
       user: {
@@ -114,4 +112,16 @@ const check = (req: Request, res: Response) => {
   }
 };
 
-export { login, check, logout };
+const getSession = (request: Request): Session => {
+  return jwt.verify(
+    request.cookies.token,
+    process.env.JWT_SECRET as string,
+  ) as Session;
+};
+
+const validateSession = (session: string | Session) => {
+  if (!session) return false;
+  return true;
+};
+
+export { login, check, logout, getSession, validateSession };
