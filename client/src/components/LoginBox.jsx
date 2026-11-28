@@ -6,8 +6,8 @@ import Button from "./Button.jsx";
 
 const LoginBox = () => {
     const { handleLogin, loginStatus, setCurrentPage, isAuthenticated, currentPage } = useContext(AuthContext);
-    const [username, setUsername] = useState('hgraves')
-    const [password, setPassword] = useState('password')
+    const [username, setUsername] = useState('')
+    const [password, setPassword] = useState('')
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -41,10 +41,12 @@ const LoginBox = () => {
 
     let loginStatusColor = "text-red-700";
 
+    // what the hell do these numbers mean?
     if (loginStatus.status === 1) {
         loginStatusColor = "text-green-700";
     }
 
+    // more nonsense numbers
     if (loginStatus.status === 9) {
         loginStatusColor = "text-green-700";
     }
