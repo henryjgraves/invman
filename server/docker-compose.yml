@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: localdevpw
       POSTGRES_DB: inventory
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - inventory_pgdata:/var/lib/postgresql/data
 
