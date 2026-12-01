@@ -14,27 +14,12 @@ model User {
 }
 
 model Item {
-  id                Int           @id @default(autoincrement())
-  name              String
-  department        String?
-  state             String        @default("Available")
-  serial            String?       @unique
-  type              String?
-  manufacturer      String?
-  fixedAssetTag     String?
-  model             String?
-  location          String?
-  macAddress        String?
-  unlockCode        String?
-  purchaseDate      String?
-  orderNumber       String?
-  btn               String?
-  iCloudCredentials String?
-  // user-created dynamic fields live here
-  customFields      Json          @default(json"{}")
-  createdAt         String?       @default(now())
-  updatedAt         String?       @default(now())
-  history           ItemHistory[]
+  id        Int           @id @default(autoincrement())
+  name      String
+  fields    Json          @default(json"{}")
+  createdAt String?       @default(now())
+  updatedAt String?       @default(now())
+  history   ItemHistory[]
 }
 
 model ItemHistory {
