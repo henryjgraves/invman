@@ -34,12 +34,11 @@ class ServerAPI {
     });
   };
 
-  static editItem = async (item, id) => {
+  static editItem = async (item) => {
     const request = {
       item,
-      id,
     };
-    return await api.post(`/items/${id}/edit`, request, {
+    return await api.post(`/items/${item.id}/edit`, request, {
       headers: {
         'Content-Type': 'application/json',
       },

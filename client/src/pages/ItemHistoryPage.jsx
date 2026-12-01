@@ -18,7 +18,7 @@ import Modal from "../components/Modal";
 import { createArray } from "../utility/util";
 import Card from "../components/Card";
 
-const ItemHistoryPage = () => {
+const ItemHistoryPage = (itemID) => {
     const itemParam = useParams();
     const { item, fetchItem } = useContext(InventoryContext)
     const [ historyModalShowing, setHistoryModalShowing] = useState(false)

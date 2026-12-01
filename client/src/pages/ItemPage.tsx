@@ -1,9 +1,9 @@
-import Navigator from "../components/Navigator";
-import { useContext, useEffect, useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
-import InventoryContext from "../context/InventoryContext";
-import { useAuth } from "../hooks/useAuth";
-import { ADMIN_ROLE } from "../constants/userConstants";
+import Navigator from '../components/Navigator';
+import { useContext, useEffect, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import InventoryContext from '../context/InventoryContext';
+import { useAuth } from '../hooks/useAuth';
+import { ADMIN_ROLE } from '../constants/userConstants';
 import {
   FiEdit,
   FiPlus,
@@ -16,17 +16,17 @@ import {
   FiArrowLeft,
   FiBook,
   FiDelete,
-} from "react-icons/fi";
-import { capitalize, createArray, decapitalize } from "../utility/util";
-import Card from "../components/Card";
-import Button from "../components/Button";
-import Modal from "../components/Modal";
-import Table from "../components/Table";
-import ServerAPI from "../utility/DatabaseAPI";
+} from 'react-icons/fi';
+import { capitalize, createArray, decapitalize } from '../../../utilities/util';
+import type { Item } from '../../../utilities/types';
 
-const ItemView = () => {
-  // api request for item id
-  const itemParam = useParams();
+import Button from '../components/Button';
+import Modal from '../components/Modal';
+import ServerAPI from '../utility/DatabaseAPI';
+
+const ItemPage = () => {
+  const { id } = useParams();
+
   const {
     fetchItem,
     item,
@@ -48,7 +48,7 @@ const ItemView = () => {
 
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState('');
   const [showEmptyFields, setShowEmptyFields] = useState(true);
 
   const navigate = useNavigate();
@@ -62,38 +62,46 @@ const ItemView = () => {
   // any fields that didn't get edited will have the default value of current value
 
   useEffect(() => {
-    fetchItem(itemParam.id);
-  }, [fetchItem, itemParam]);
+    fetchItem(id);
+  }, [fetchItem, id]);
 
   const handleToggleEdit = () => {
     setEditing(true);
   };
 
-  const handleChange = (event) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setFilter(event.target.value);
   };
 
-  const handleSaveEdit = () => {
-    let form = document.getElementById("EditItemForm");
-    let labels = form.querySelectorAll("label");
-    let newItem = {};
+  const handleSaveEdit = (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    console.log('form edit submit');
+
+    const formData = new FormData(event.currentTarget as HTMLFormElement);
+    console.log(formData);
+    const fields: Record<string, string> = {};
+    for (const [key, value] of formData.entries()) {
+      if (typeof value === 'string') {
+        fields[key] = value;
+        console.log(fields[key]);
+      }
+    }
+
+    const newItem: Item = {
+      ...item,
+      ...fields,
+      updatedAt: new Date().toISOString(),
+    };
 
     // get values from form (formData.append(form[i]))
-
-    let i = 0;
-    labels.forEach((label) => {
-      let text = decapitalize(label.textContent);
-      newItem[text] = form[i].value;
-      i++;
-    });
 
     newItem.id = item.id;
 
     setItem(newItem);
     setEditing(false);
 
-    // make network call
-    ServerAPI.editItem(newItem, parseInt(newItem.id));
+    // make network call -- error here atm
+    ServerAPI.editItem(newItem);
   };
 
   const handleDeleteField = async (fieldToDelete) => {
@@ -106,10 +114,10 @@ const ItemView = () => {
     navigator.clipboard.writeText(textValue).then(
       () => {
         // success
-        console.log("success! text copied!");
+        console.log('success! text copied!');
       },
       () => {
-        console.error("ruh roh raggy!");
+        console.error('ruh roh raggy!');
       },
     );
   };
@@ -118,9 +126,9 @@ const ItemView = () => {
     const result = await ServerAPI.deleteItemByID(itemID);
     console.log(result);
     if (result) {
-      navigate("/inventory");
+      navigate('/inventory');
     } else {
-      console.error("critical oopsies");
+      console.error('critical oopsies');
     }
   };
 
@@ -141,10 +149,10 @@ const ItemView = () => {
 
   const renderItemDetails = () => {
     let filteredKeys = createArray(item).filter((item) => {
-      if (item.key === "id") return;
-      if (item.key === "history") return;
-      if (item.key === "customFields") return;
-      if (!showEmptyFields && item.val === "") return;
+      if (item.key === 'id') return;
+      if (item.key === 'history') return;
+      if (item.key === 'customFields') return;
+      if (!showEmptyFields && item.val === '') return;
       if (item.key.toLowerCase().includes(filter.toLowerCase())) {
         item.key = capitalize(item.key);
         return true;
@@ -167,7 +175,7 @@ const ItemView = () => {
     };
 
     const renderEditIcon = () => {
-      if (user.role !== "admin") return;
+      if (user.role !== 'admin') return;
       return (
         <FiEdit
           className="hover:cursor-pointer hover:text-gray-500"
@@ -188,7 +196,7 @@ const ItemView = () => {
       // <Table config={config} data={filteredKeys} keyFn={keyFn} edit={editing} />
       filteredKeys.map((item) => {
         let generalClasses =
-          "p-2 w-4/6 flex hover:cursor-pointer hover:bg-gray-200";
+          'p-2 w-4/6 flex hover:cursor-pointer hover:bg-gray-200';
         let bgClass = generalClasses;
         index % 2 == 0
           ? (bgClass = generalClasses)
@@ -213,10 +221,10 @@ const ItemView = () => {
     let formFields = createArray(item).map((itemData) => {
       if (!itemData || !itemData.key) return;
       if (itemData.key === undefined) return;
-      if (itemData.key === "id") return;
-      if (itemData.key === "customFields") return;
-      if (itemData.key === "createdAt") return;
-      if (itemData.key === "updatedAt") return;
+      if (itemData.key === 'id') return;
+      if (itemData.key === 'customFields') return;
+      if (itemData.key === 'createdAt') return;
+      if (itemData.key === 'updatedAt') return;
       return itemData;
     });
     let index = 0;
@@ -230,20 +238,19 @@ const ItemView = () => {
         <form
           id="EditItemForm"
           onSubmit={(e) => {
-            e.preventDefault();
-            console.log("form submitted");
+            handleSaveEdit(e);
           }}
         >
           {formFields.map((field) => {
             if (!field || !field.key) return;
-            if (field.key == "history") return;
+            if (field.key == 'history') return;
             if (!showEmptyFields) {
-              if (field.val.toString() === "") {
+              if (field.val.toString() === '') {
                 return;
               }
             }
             let generalClasses =
-              "p-2 w-4/6 flex hover:cursor-pointer hover:bg-gray-200";
+              'p-2 w-4/6 flex hover:cursor-pointer hover:bg-gray-200';
             let bgClass = generalClasses;
             index % 2 == 0
               ? (bgClass = generalClasses)
@@ -258,6 +265,7 @@ const ItemView = () => {
                   </label>
                   <div className="flex-row flex-1">
                     <input
+                      name={field.key.toString()}
                       defaultValue={field.val.toString()}
                       className="float-right text-right bg-blue-100 p-1"
                     />
@@ -265,9 +273,11 @@ const ItemView = () => {
                   <div className="pl-5 mt-1" onClick={handleCopyFieldValue}>
                     <FiCopy />
                   </div>
-                  <div className="pl-5 mt-1" onClick={handleSaveEdit}>
-                    <FiSave />
-                  </div>
+                  <button type="submit">
+                    <div className="pl-5 mt-1">
+                      <FiSave />
+                    </div>
+                  </button>
                 </div>
               </div>
             );
@@ -278,7 +288,7 @@ const ItemView = () => {
   };
 
   const renderModal = () => {
-    let inputClassNames = "border p-2 m-3";
+    let inputClassNames = 'border p-2 m-3';
     return (
       <form>
         <div className="flex pb-10">
@@ -302,7 +312,7 @@ const ItemView = () => {
           </div>
         </div>
 
-        {invalidFieldName !== "" ? (
+        {invalidFieldName !== '' ? (
           <p className="text-red-500 text-lg">{invalidFieldName}</p>
         ) : (
           <></>
@@ -313,15 +323,15 @@ const ItemView = () => {
 
   const renderAdminControls = () => {
     if (userRole !== ADMIN_ROLE) return;
-    let deleteButtonClasses = "text-white bg-red-500";
-    let deleteButtonText = "Delete Fields";
+    let deleteButtonClasses = 'text-white bg-red-500';
+    let deleteButtonText = 'Delete Fields';
 
     if (deleting) {
-      deleteButtonClasses = "text-black bg-green-200 h-10 hover:bg-green-300";
-      deleteButtonText = "Done Deleting";
+      deleteButtonClasses = 'text-black bg-green-200 h-10 hover:bg-green-300';
+      deleteButtonText = 'Done Deleting';
     }
 
-    const generalButtonClasses = "ml-4 w-40 mt-5";
+    const generalButtonClasses = 'ml-4 w-40 mt-5';
 
     const renderDeleteControl = () => {
       return (
@@ -386,15 +396,15 @@ const ItemView = () => {
   };
 
   const renderControls = () => {
-    let hiding = "text-white bg-black border border-green ml-4 w-40";
-    let showing = "ml-4 border border-black w-40 mt-5";
+    let hiding = 'text-white bg-black border border-green ml-4 w-40';
+    let showing = 'ml-4 border border-black w-40 mt-5';
     return (
       <div className="mx-auto">
         <Button
           className={showEmptyFields ? showing : hiding}
           onClick={() => setShowEmptyFields(!showEmptyFields)}
         >
-          {showEmptyFields ? "Hide Empty Fields" : "Show Empty Fields"}
+          {showEmptyFields ? 'Hide Empty Fields' : 'Show Empty Fields'}
           {showEmptyFields ? <FiEye /> : <FiEyeOff />}
         </Button>
         <Link key={item.id} to={`/items/history/${item.id}`}>
@@ -453,7 +463,7 @@ const ItemView = () => {
         className="m-4"
         secondary
         onClick={() => {
-          navigate("/inventory");
+          navigate('/inventory');
         }}
       >
         <div className="flex">
@@ -493,4 +503,4 @@ const ItemView = () => {
   );
 };
 
-export default ItemView;
+export default ItemPage;
