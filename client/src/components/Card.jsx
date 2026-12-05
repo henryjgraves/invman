@@ -16,7 +16,7 @@ const Card = ({ children, title, className, ...rest }) => {
     }
 
     return (
-        <div className={className} props={rest} >
+        <div className={className} {...rest} >
             <h3 className="text-lg font-bold mb-2 hover:text-white">{title}</h3>
             {children}
         </div >
