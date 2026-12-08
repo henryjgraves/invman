@@ -1,4 +1,5 @@
 {
     "logoPath": "",
-    "bannerText": "My Inventory"
+    "bannerText": "Customizable Inventory Banner Text",
+    "softwareInit": "false"
 }

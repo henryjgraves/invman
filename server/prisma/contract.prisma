@@ -17,8 +17,10 @@ model Item {
   id        Int           @id @default(autoincrement())
   name      String
   fields    Json          @default(json"{}")
-  createdAt String?       @default(now())
-  updatedAt String?       @default(now())
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @default(now())
+  createdBy String
+  updatedBy String
   history   ItemHistory[]
 }
 
