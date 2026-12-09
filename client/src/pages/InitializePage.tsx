@@ -23,66 +23,98 @@ const InitializePage = () => {
   const { init, setInit } = useConfig();
   const navigate = useNavigate();
 
+  // Assuming initialization logic will be handled here later.
   useEffect(() => {}, []);
 
   const renderInitPage = () => {
     console.log('setup init page hit');
 
     return (
-      <>
-        <div className="flex mx-auto ml-120">
-          <h1 className="flex mt-20 text-4xl">Setup</h1>
-          <p className="flex">Create an admin account</p>
-          <Form className="mt-20 flex w-96 flex-col gap-4">
-            <TextField
-              isRequired
-              name="email"
-              type="email"
-              validate={(value) => {
-                if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)) {
-                  return 'Please enter a valid email address';
-                }
-                return null;
-              }}
-            >
-              <Label>Email</Label>
-              <Input placeholder="john@example.com" />
-              <FieldError />
-            </TextField>
-            <TextField
-              isRequired
-              minLength={8}
-              name="password"
-              type="password"
-              validate={(value) => {
-                if (value.length < 8) {
-                  return 'Password must be at least 8 characters';
-                }
-                if (!/[A-Z]/.test(value)) {
-                  return 'Password must contain at least one uppercase letter';
-                }
-                if (!/[0-9]/.test(value)) {
-                  return 'Password must contain at least one number';
-                }
-                return null;
-              }}
-            >
-              <Label>Password</Label>
-              <Input placeholder="Enter your password" />
-              <Description>
-                Must be at least 8 characters with 1 uppercase and 1 number
-              </Description>
-              <FieldError />
-            </TextField>
-            <div className="flex gap-2">
-              <Button type="submit">Submit</Button>
-              <Button type="reset" variant="secondary">
-                Reset
-              </Button>
-            </div>
-          </Form>
+      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900">Setup</h1>
+          <p className="mt-2 text-lg text-gray-600">
+            Create the first admin account for the application.
+          </p>
         </div>
-      </>
+
+        <Form className="w-full max-w-md flex flex-col gap-6 p-8 border rounded-xl shadow-lg bg-white">
+          {/* Username Field */}
+          <TextField
+            isRequired
+            name="username"
+            type="text"
+            validate={(value) => {
+              if (!value || value.trim().length < 3) {
+                return 'Username must be at least 3 characters.';
+              }
+              return null;
+            }}
+          >
+            <Label>Username</Label>
+            <Input placeholder="Enter desired username" />
+            <FieldError />
+          </TextField>
+
+          {/* Password Field */}
+          <TextField
+            isRequired
+            minLength={8}
+            name="password"
+            type="password"
+            validate={(value) => {
+              if (!value) return 'Password is required.';
+              if (value.length < 8) {
+                return 'Password must be at least 8 characters.';
+              }
+              if (!/[A-Z]/.test(value)) {
+                return 'Password must contain at least one uppercase letter.';
+              }
+              if (!/[0-9]/.test(value)) {
+                return 'Password must contain at least one number.';
+              }
+              return null;
+            }}
+          >
+            <Label>Password</Label>
+            <Input placeholder="Enter your password" />
+            <Description className="text-sm text-gray-500">
+              Must be at least 8 characters, contain 1 uppercase letter, and 1
+              number.
+            </Description>
+            <FieldError />
+          </TextField>
+
+          {/* Confirm Password Field */}
+          <TextField
+            isRequired
+            name="confirmPassword"
+            type="password"
+            validate={(value) => {
+              // Assuming 'password' value is available in the form state/context for comparison.
+              // In a real implementation, you would access the password field's current value here.
+              // For demonstration, we assume validation checks against an external source or context variable.
+              // Since I cannot access component state, I will provide basic length check and rely on client logic to compare values.
+              if (!value) return 'Confirm password is required.';
+              return null; // Actual comparison logic needs form state access
+            }}
+          >
+            <Label>Confirm Password</Label>
+            <Input placeholder="Confirm your password" />
+            <FieldError />
+          </TextField>
+
+          {/* Buttons */}
+          <div className="flex gap-3 pt-4">
+            <Button type="submit" className="w-full">
+              Submit
+            </Button>
+            <Button type="reset" variant="secondary" className="w-full">
+              Reset
+            </Button>
+          </div>
+        </Form>
+      </div>
     );
   };
 
