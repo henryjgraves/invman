@@ -1,12 +1,11 @@
 import { useContext, useEffect } from 'react';
-import AuthContext from '../context/AuthContext.jsx';
+import AuthContext from '@/context/AuthContext.jsx';
 import { useNavigate } from 'react-router-dom';
-import { CONFIG_PATH } from '../constants/userConstants.js'
-import { useConfig } from '../hooks/useConfig.jsx'
+import { useConfig } from '@/hooks/useConfig.jsx'
 
 const Banner = () => {
     const { isAuthenticated, handleLogout, user } = useContext(AuthContext);
-    const { fetchConfig, config } = useConfig();
+    const { fetchConfig, config, init } = useConfig();
     let defaultConfig = {}
 
     // pull config from server:
@@ -60,6 +59,17 @@ const Banner = () => {
         navigate('/login');
     }
 
+    const renderLoginButton = () => {
+        if (init !== "true") {
+            // software still needs to be init
+            return (
+                <button onClick={handleAuthClick} className="text-white text-lg font-bold mx-4 hover:text-gray-300">{auth}</button>
+            )
+        } else {
+            return <></>
+        }
+    }
+
     return (
         <div className="w-full h-24 bg-black flex items-center justify-center">
             <div className="absolute left-0 mr-4 p-5">{userText}</div>
@@ -68,7 +78,7 @@ const Banner = () => {
             {/* on the right hand side of the banner, add a logout button or user profile icon */}
             <div className="absolute right-0 mr-4">
                 {profileButtonJsx}
-                <button onClick={handleAuthClick} className="text-white text-lg font-bold mx-4 hover:text-gray-300">{auth}</button>
+                {renderLoginButton()}
             </div>
         </div>
     )

@@ -1,6 +1,7 @@
-import { createContext, useState, useCallback, useEffect } from "react";
-import { ServerAPI } from "../utility/DatabaseAPI";
-import { useNavigate } from "react-router-dom";
+import { createContext, useState, useCallback, useEffect } from 'react';
+import { ServerAPI } from '../api';
+import { useNavigate } from 'react-router-dom';
+import { useConfig } from '../hooks/useConfig';
 
 const AuthContext = createContext();
 
@@ -8,10 +9,17 @@ const Provider = ({ children }) => {
   const [user, setUser] = useState({});
   const [loginStatus, setLoginStatus] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentPage, setCurrentPage] = useState("/login");
+  const [currentPage, setCurrentPage] = useState('/login');
   const navigate = useNavigate();
+  const { init } = useConfig();
   useEffect(() => {
     const hydrate = async () => {
+      console.log('auth hydrate');
+      if (init === 'true') {
+        console.log('from auth: need to init first');
+        navigate('/setup');
+        return;
+      }
       try {
         const res = await ServerAPI.authCheck();
         setUser(res.data.user);
@@ -19,10 +27,9 @@ const Provider = ({ children }) => {
         setIsAuthenticated(res.data.authenticated);
       } catch (e) {
         setUser({});
-        setLoginStatus({ message: "" });
+        setLoginStatus({ message: '' });
         setIsAuthenticated(false);
-        if (currentPage === "/request") return;
-        navigate("/login");
+        navigate('/login');
       }
     };
     hydrate();
@@ -31,7 +38,7 @@ const Provider = ({ children }) => {
   const handleLogin = async (username, password) => {
     if (!username || !password) {
       setLoginStatus({
-        message: "Please enter both username and password.",
+        message: 'Please enter both username and password.',
         status: -1,
       });
       return false;
@@ -48,11 +55,11 @@ const Provider = ({ children }) => {
     // get a returned token and set state accordingly
     if (token) {
       setUser(response.data);
-      setLoginStatus({ message: "Login successful!", status: 1 });
+      setLoginStatus({ message: 'Login successful!', status: 1 });
       setIsAuthenticated(true);
       return true;
     } else {
-      setLoginStatus({ message: "Invalid username or password.", status: -1 });
+      setLoginStatus({ message: 'Invalid username or password.', status: -1 });
       return false;
     }
   };
@@ -60,7 +67,7 @@ const Provider = ({ children }) => {
   const handleLogout = async (logoutStatus) => {
     const response = await ServerAPI.logout();
     if (response) {
-      setUser("");
+      setUser('');
       setLoginStatus(logoutStatus);
       setIsAuthenticated(false);
     }

@@ -12,11 +12,11 @@
 //
 import { useEffect, useContext, useState } from "react";
 import { useParams } from "react-router-dom";
-import InventoryContext from "../context/InventoryContext";
-import Navigator from "../components/Navigator";
-import Modal from "../components/Modal";
-import { createArray } from "../utility/util";
-import Card from "../components/Card";
+import InventoryContext from "@/context/InventoryContext";
+import Navigator from "@/components/Navigator";
+import Modal from "@/components/Modal";
+import { createArray } from "@/utils/util";
+import Card from "@/components/Card";
 
 const ItemHistoryPage = (itemID) => {
     const itemParam = useParams();

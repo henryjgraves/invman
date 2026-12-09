@@ -1,9 +1,9 @@
-import Navigator from '../components/Navigator';
+import Navigator from '@/components/Navigator';
 import { useContext, useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import InventoryContext from '../context/InventoryContext';
-import { useAuth } from '../hooks/useAuth';
-import { ADMIN_ROLE } from '../constants/userConstants';
+import InventoryContext from '@/context/InventoryContext';
+import { useAuth } from '@/hooks/useAuth';
+import { ADMIN_ROLE } from '@/constants/userConstants';
 import {
   FiEdit,
   FiPlus,
@@ -17,12 +17,12 @@ import {
   FiBook,
   FiDelete,
 } from 'react-icons/fi';
-import { capitalize, createArray, decapitalize } from '../../../utilities/util';
-import type { Item } from '../../../utilities/types';
+import { capitalize, createArray, decapitalize } from '@/utils/util';
+import type { Item } from '../utils/types';
 
-import Button from '../components/Button';
-import Modal from '../components/Modal';
-import ServerAPI from '../utility/DatabaseAPI';
+import Button from '@/components/Button';
+import Modal from '@/components/Modal';
+import ServerAPI from '@/api/index.js';
 
 const ItemPage = () => {
   const { id } = useParams();

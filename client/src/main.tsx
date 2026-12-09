@@ -13,13 +13,13 @@ const root: Container = document.getElementById('root') as Container;
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <AuthProvider>
-        <ConfigProvider>
+      <ConfigProvider>
+        <AuthProvider>
           <InventoryProvider>
             <App />
           </InventoryProvider>
-        </ConfigProvider>
-      </AuthProvider>
+        </AuthProvider>
+      </ConfigProvider>
     </BrowserRouter>
   </StrictMode>,
 );

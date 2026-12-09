@@ -1,8 +1,8 @@
 FROM node:26-alpine
 
-WORKDIR '/usr/app'
+WORKDIR '/app/client'
 
-COPY package.json .
+COPY ./package.json .
 RUN npm install
 COPY . .
 

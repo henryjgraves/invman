@@ -5,13 +5,13 @@ import Navigator from "../components/Navigator";
 import { ADMIN_ROLE } from "../constants/userConstants";
 import InventoryContext from "../context/InventoryContext";
 import { useAuth } from "../hooks/useAuth";
-import { ServerAPI } from "../utility/DatabaseAPI";
+import { ServerAPI } from "../api";
 import Button from "../components/Button";
 import Table from "../components/Table";
-import { wait, createArray, decapitalize } from "../utility/util";
+import { wait, createArray, decapitalize } from "../utils/util";
 import Modal from "../components/Modal";
-import itemTemplateJSON from "../utility/itemTemplate.json";
-import { capitalize } from "../utility/util";
+import itemTemplateJSON from "../utils/itemTemplate.json";
+import { capitalize } from "../utils/util";
 
 const Inventory = () => {
   const { fetchInventory, fetchQuantityOfInventory, items } =

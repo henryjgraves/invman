@@ -1,6 +1,6 @@
 import { createContext, useState, useCallback } from 'react';
-import DatabaseAPI from '../utility/DatabaseAPI'
-import { wait } from '../utility/util'
+import DatabaseAPI from '../api'
+import { wait } from '../utils/util'
 
 const InventoryContext = createContext();
 

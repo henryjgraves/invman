@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useContext } from "react";
 import AuthContext from "../context/AuthContext.jsx";
-import Button from "./Button.jsx";
+import Button from "../components/Button.jsx";
 
 const LoginBox = () => {
     const { handleLogin, loginStatus, setCurrentPage, isAuthenticated, currentPage } = useContext(AuthContext);
