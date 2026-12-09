@@ -30,13 +30,13 @@ import {
   validateSession,
 } from './src/Auth.ts';
 import type { Session } from './src/Auth.ts';
-import { decapitalize } from '../utilities/util.ts';
+import { decapitalize } from './src/utility/util.ts';
 import { handleImport } from './src/HandleImport.ts';
 import configFile from './config.json';
 
 const port = 3004;
-const dataPath = '../database/db.json';
 const server = express();
+import { database } from './prisma/db.ts';
 
 server.use(
   cors({
@@ -74,6 +74,25 @@ const validateAdmin = (request: Request) => {
   if (session.role === 'user') return false;
   return true;
 };
+
+const healthcheck = async () => {
+  const connection = await database.connect();
+
+  if (connection) {
+    console.log('healthcheck good');
+    return true;
+  }
+  console.log('healthcheck failures');
+  return false;
+};
+
+server.get('/status', async (req, res) => {
+  if (await healthcheck()) {
+    res.send(true);
+  } else {
+    res.send(false);
+  }
+});
 
 // login auth post == form submission
 server.post('/auth/login', (req, res) => {
@@ -261,6 +280,7 @@ server.post('/field/delete', async (req, res) => {
   res.json({ message: 'invalid' });
 });
 
-server.listen(port, () => {
+server.listen(port, async () => {
+  console.log(await healthcheck());
   console.log(`Server is running on http://localhost:${port}`);
 });

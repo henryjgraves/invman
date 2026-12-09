@@ -1,6 +1,6 @@
 import type { JsonValue } from '@prisma/orm-postgres/target/codec-types';
 import { database } from '../../prisma/db.ts';
-import type { Item } from '../../../utilities/types.ts';
+import type { Item } from '../utility/types.ts';
 
 interface ItemHistory {
   id: number;
