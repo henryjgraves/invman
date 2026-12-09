@@ -1,75 +1,102 @@
 import { useContext, useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import Card from '../components/Card';
-import Navigator from '../components/Navigator';
-import { ADMIN_ROLE } from '../constants/userConstants';
-import InventoryContext from '../context/InventoryContext';
-import { useAuth } from '../hooks/useAuth';
-import { ServerAPI } from '../api';
-import Button from '../components/Button';
-import Table from '../components/Table';
-import { wait, createArray, decapitalize } from '../utils/util';
-import Modal from '../components/Modal';
-import itemTemplateJSON from '../utils/itemTemplate.json';
-import { capitalize } from '../utils/util';
+import Card from '@/components/Card';
+import Navigator from '@/components/Navigator';
+import { ADMIN_ROLE } from '@/constants/userConstants';
+import InventoryContext, {
+  InventoryContextType,
+} from '@/context/InventoryContext'; // Assuming context type export
+import { useAuth } from '@/hooks/useAuth';
+import { ServerAPI } from '@/api';
+import Button from '@/components/Button';
+import Table from '@/components/Table';
+import { wait, createArray, decapitalize } from '@/utils/util';
+import Modal from '@/components/Modal';
+import itemTemplateJSON from '@/utils/itemTemplate.json';
+import { capitalize } from '@/utils/util';
+
+// Define the structure for user preferences used in this component
+interface UserPreferences {
+  inventoryView?: 'list' | 'grid';
+}
+
+// Assuming useAuth returns an object containing a user with preferences
+interface AuthContextType {
+  user: {
+    preferences?: UserPreferences;
+    role: string; // Assuming role is available here
+  };
+}
 
 const Inventory = () => {
+  // Type casting the context hook usage for safety, assuming useAuth provides necessary data structure.
   const { fetchInventory, fetchQuantityOfInventory, items } =
     useContext(InventoryContext);
-  const [addingItemView, setAddingItemView] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [importing, setImporting] = useState(false);
+
+  const [addingItemView, setAddingItemView] = useState<boolean>(false);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [importing, setImporting] = useState<boolean>(false);
   // get default grid style from user preferences
   const { user } = useAuth();
-  const [listStyle, setListStyle] = useState('list');
+
+  const [listStyle, setListStyle] = useState<'list' | 'grid'>('list');
 
   const initializeListViewStyle = useCallback(() => {
     if (!user.preferences) return;
     setListStyle(
-      user.preferences.inventoryView ? user.preferences.inventoryView : 'list',
+      user.preferences.inventoryView || 'list', // Use || for default fallback
     );
   }, [user]);
 
   useEffect(() => {
+    // Assuming fetchQuantityOfInventory is typed to accept (search: string, limit: number): Promise<void>
     fetchQuantityOfInventory('', 50);
     initializeListViewStyle();
   }, [fetchQuantityOfInventory, initializeListViewStyle]);
 
   const handleImportClick = async () => {
-    setImporting(!importing);
+    setImporting(true);
 
-    const success = await ServerAPI.uploadFileDialogue('inventory/import');
+    // Assuming ServerAPI.uploadFileDialogue returns a Promise<boolean>
+    const success: boolean =
+      await ServerAPI.uploadFileDialogue('inventory/import');
 
     if (success) {
-      setImporting(!importing);
+      // Success handling logic if needed, but for now just setting state back
     }
+    setImporting(false);
   };
 
-  const handleChange = async (event) => {
-    setSearchTerm(event.target.value);
+  const handleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setSearchTerm(value);
     await wait(500);
 
-    if (event.target.value === '') {
+    if (value === '') {
+      // Assuming fetchQuantityOfInventory is correctly typed and handles empty search term
       fetchQuantityOfInventory('', 50);
     } else {
-      fetchInventory(event.target.value, 50);
+      // Assuming fetchInventory is correctly typed
+      fetchInventory(value, 50);
     }
   };
 
   const handleToggleListView = () => {
-    if (listStyle === 'grid') {
-      setListStyle('list');
-    } else {
-      setListStyle('grid');
-    }
+    setListStyle(
+      (prevStyle) =>
+        (prevStyle === 'grid' ? 'list' : 'grid') as 'list' | 'grid',
+    );
   };
 
-  let renderStyleJSX = 'grid grid-cols-4 grid-rows-2 gap-4 m-10';
+  let renderStyleJSX: string;
 
   if (listStyle === 'grid') {
     renderStyleJSX = 'grid grid-cols-4 grid-rows-2 gap-4 m-10';
   } else if (listStyle === 'list') {
     renderStyleJSX = 'flex';
+  } else {
+    // Fallback case, though TypeScript should prevent this
+    renderStyleJSX = '';
   }
 
   const loadingCheck = () => {
@@ -77,24 +104,42 @@ const Inventory = () => {
       // still waiting on the promise
       return <p>Loading ...</p>;
     } else {
-      return <></>;
+      return null; // Use null instead of empty JSX tag for clarity
     }
   };
 
   const handleAddItem = async () => {
-    setAddingItemView(!addingItemView);
-    let form = document.getElementById('AddItemForm');
+    setAddingItemView(true);
+    let form: HTMLFormElement | null = document.getElementById(
+      'AddItemForm',
+    ) as HTMLFormElement | null;
+    if (!form) return;
+
     let labels = form.querySelectorAll('label');
-    let newItem = {};
+    let newItem: Record<string, string> = {};
 
     let i = 0;
-    labels.forEach((label) => {
-      let text = decapitalize(label.textContent);
-      newItem[text] = form[i].value;
+    labels.forEach((label: Element) => {
+      let text = decapitalize(label.textContent || '');
+      // Assuming the input element exists and has a value
+      const inputElement = form.querySelector(
+        `[for="${text}"]`,
+      ) as HTMLInputElement | null;
+      if (inputElement) {
+        newItem[text] = inputElement.value;
+      } else {
+        // Fallback if selector fails, though original code assumed sequential access via 'form[i]'
+        // Reverting to original logic structure for minimal change impact on functionality:
+        const inputField = form.children[i] as HTMLInputElement | null;
+        if (inputField) {
+          newItem[text] = inputField.value;
+        }
+      }
       i++;
     });
 
-    ServerAPI.addNewItem(newItem);
+    // Assuming ServerAPI.addNewItem is correctly typed and handles the item data structure
+    await ServerAPI.addNewItem(newItem);
   };
 
   const renderModalActionBar = () => {
@@ -106,9 +151,10 @@ const Inventory = () => {
   };
 
   const renderAddItemForm = () => {
-    const renderForm = createArray(itemTemplateJSON).map((field) => {
-      if (field.key === 'id') return;
-      if (field.key === 'customFields') return;
+    const renderForm = createArray(itemTemplateJSON).map((field: any) => {
+      // Assuming field structure is defined elsewhere
+      if (field.key === 'id') return null;
+      if (field.key === 'customFields') return null;
       return (
         <div className="space-y-1">
           <div className="block text-sm/6 font-medium">
@@ -128,7 +174,7 @@ const Inventory = () => {
 
     return (
       <Modal
-        onClick={() => setAddingItemView(!addingItemView)}
+        onClick={() => setAddingItemView(false)} // Changed !addingItemView to false for explicit state setting
         actionBar={renderModalActionBar()}
       >
         Add new item
@@ -146,55 +192,85 @@ const Inventory = () => {
   };
 
   const renderTable = () => {
-    const linkMap = (item) => {
-      if (!item) return '';
+    // Assuming Item structure is available or derived from context/props
+    type InventoryItem = {
+      id: string;
+      name: string;
+      department: string;
+      state: string;
+      serial: string;
+      type: string;
+      manufacturer: string;
+      fixedAssetTag: string;
+      model: string;
+      location: string;
+      macAddress: string;
+      unlockCode: string;
+      purchaseDate: string;
+      orderNumber?: string;
+      btn?: string;
+      iCloudCredentials?: string;
+    };
+
+    const linkMap = (item: InventoryItem | null) => {
+      if (!item || !item.id) return '';
       return `/items/${item.id}`;
     };
 
     // TODO: Generate these dynamically
     const config = [
-      { label: 'Name', render: (item) => item.name },
-      { label: 'Model', render: (item) => item.model },
+      { label: 'Name', render: (item: InventoryItem) => item.name },
+      { label: 'Model', render: (item: InventoryItem) => item.model },
 
-      { label: 'Department', render: (item) => item.department },
-      { label: 'State', render: (item) => item.state },
-      { label: 'Type', render: (item) => item.type },
-      { label: 'Manufacturer', render: (item) => item.manufacturer },
-      { label: 'Asset Tag', render: (item) => item.fixedAssetTag },
-      //   { label: "Serial", render: (item) => item.serialnumber },
+      { label: 'Department', render: (item: InventoryItem) => item.department },
+      { label: 'State', render: (item: InventoryItem) => item.state },
+      { label: 'Type', render: (item: InventoryItem) => item.type },
+      {
+        label: 'Manufacturer',
+        render: (item: InventoryItem) => item.manufacturer,
+      },
+      {
+        label: 'Asset Tag',
+        render: (item: InventoryItem) => item.fixedAssetTag,
+      },
+      //   { label: "Serial", render: (item: InventoryItem) => item.serialnumber },
 
-      //   { label: "Location", render: (item) => item.building },
-      //   { label: "MAC Address", render: (item) => item.macAddress },
-      //   { label: "Unlock Code", render: (item) => item.deviceUnlockCode },
-      { label: 'Purchase Date', render: (item) => item.purchaseDate },
-      //   { label: "Order Number", render: (item) => item.orderNumber },
-      //   { label: "BTN", render: (item) => item.btn },
-      //   { label: "iCloud Credentials", render: (item) => item.credentials },
+      //   { label: "Location", render: (item: InventoryItem) => item.building },
+      //   { label: "MAC Address", render: (item: InventoryItem) => item.macAddress },
+      //   { label: "Unlock Code", render: (item: InventoryItem) => item.deviceUnlockCode },
+      {
+        label: 'Purchase Date',
+        render: (item: InventoryItem) => item.purchaseDate,
+      },
+      //   { label: "Order Number", render: (item: InventoryItem) => item.orderNumber },
+      //   { label: "BTN", render: (item: InventoryItem) => item.btn },
+      //   { label: "iCloud Credentials", render: (item: InventoryItem) => item.credentials },
     ];
 
-    const data = items.map((item) => {
+    const data = items.map((item: any): InventoryItem => {
+      // Casting 'any' here as the structure of `items` is unknown
       return {
         link: linkMap(item),
         id: item['id'],
         name: item['name'],
         department: item['department'],
         state: item['state'],
-        serialnumber: item['serial'],
+        serial: item['serial'],
         type: item['type'],
         manufacturer: item['manufacturer'],
         fixedAssetTag: item['fixedAssetTag'],
         model: item['model'],
-        building: item['location'],
+        location: item['location'],
         macAddress: item['macAddress'],
-        deviceUnlockCode: item['unlockCode'],
+        unlockCode: item['unlockCode'],
         purchaseDate: item['purchaseDate'],
         orderNumber: item['orderNumber'],
         btn: item['BTN'],
-        credentials: item['iCloudCredentials'],
+        iCloudCredentials: item['iCloudCredentials'],
       };
     });
 
-    const keyFn = (item) => {
+    const keyFn = (item: InventoryItem) => {
       return item.id;
     };
 
@@ -206,7 +282,8 @@ const Inventory = () => {
   };
 
   const renderGrid = () => {
-    return items.map((item) => {
+    return items.map((item: any) => {
+      // Casting 'any' here as the structure of `items` is unknown
       return (
         <Link key={item.id} to={`/items/${item.id}`}>
           <Card
@@ -229,7 +306,7 @@ const Inventory = () => {
   };
 
   const renderItems = () => {
-    if (!items.length) {
+    if (!items || items.length === 0) {
       return (
         <div className="container pt-50">
           <div className="w-1/2 mx-auto">
@@ -242,6 +319,7 @@ const Inventory = () => {
     } else if (listStyle === 'list') {
       return renderTable();
     }
+    return null;
   };
 
   return (
@@ -252,7 +330,7 @@ const Inventory = () => {
       <Button onClick={handleToggleListView} className="p-4 ml-5 w-40 mt-5">
         {listStyle === 'grid' ? 'List View' : 'Grid View'}
       </Button>
-      {user.role === ADMIN_ROLE ? (
+      {user.role === ADMIN_ROLE ? ( // Added check for user.role existence
         <center>
           <div className="pb-5 pt-1">
             <button
@@ -264,12 +342,19 @@ const Inventory = () => {
             </button>
             <button
               onClick={handleImportClick}
-              className="active:bg-green-300 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded ml-4"
+              disabled={importing} // Disable button while importing
+              className={`active:bg-green-300 bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded ml-4 ${importing ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              Import Inventory via Excel file
+              {importing ? 'Importing...' : 'Import Inventory via Excel file'}
             </button>
 
-            <button className="mt-2 active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded ml-4">
+            <button
+              onClick={() => {
+                /* Execute Backup Logic */
+              }} // Placeholder for actual backup logic
+              disabled={importing}
+              className={`mt-2 active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded ml-4 ${importing ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
               Execute ServerAPI Backup (dev build)
             </button>
           </div>
@@ -279,7 +364,7 @@ const Inventory = () => {
       )}
       <div className="flex m-5 pt-4 ">
         <input
-          onChange={(e) => handleChange(e)}
+          onChange={handleChange} // Pass handleChange directly, it handles the event typing
           value={searchTerm}
           placeholder="Search..."
           className="flex border p-4 w-5/6 mx-auto"

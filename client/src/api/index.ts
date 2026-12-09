@@ -7,7 +7,21 @@ const api = axios.create({
   withCredentials: true,
 });
 
+interface User {
+  username: string;
+  password: string;
+  role: 'admin' | 'user' | undefined;
+}
+
 class ServerAPI {
+  static createUser = async (user: User) => {
+    return await api.post(`/users/create/initial`, user, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+  };
+
   // this needs to be completel re-worked
   static uploadFileDialogue = async (endpoint) => {
     return new Promise((res, rej) => {

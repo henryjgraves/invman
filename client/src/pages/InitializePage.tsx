@@ -21,10 +21,34 @@ import ServerAPI from '@/api';
 
 const InitializePage = () => {
   const { init, setInit } = useConfig();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const navigate = useNavigate();
 
   // Assuming initialization logic will be handled here later.
   useEffect(() => {}, []);
+
+  const handleSubmit = async (event: React.SyntheticEvent) => {
+    event.preventDefault();
+
+    // get state and send api req
+    const user = {
+      username,
+      password,
+      role: 'admin',
+    };
+
+    const result = await ServerAPI.createUser(user);
+    if (result) {
+      // user creation success
+      console.log('success');
+    } else {
+      // failureeeee
+      console.log('fail');
+    }
+    console.log(result);
+  };
 
   const renderInitPage = () => {
     console.log('setup init page hit');
@@ -44,6 +68,7 @@ const InitializePage = () => {
             isRequired
             name="username"
             type="text"
+            onChange={(value) => setUsername(value)}
             validate={(value) => {
               if (!value || value.trim().length < 3) {
                 return 'Username must be at least 3 characters.';
@@ -62,6 +87,8 @@ const InitializePage = () => {
             minLength={8}
             name="password"
             type="password"
+            value={password}
+            onChange={(value) => setPassword(value)}
             validate={(value) => {
               if (!value) return 'Password is required.';
               if (value.length < 8) {
@@ -90,6 +117,7 @@ const InitializePage = () => {
             isRequired
             name="confirmPassword"
             type="password"
+            onChange={(value) => setConfirmPassword(value)}
             validate={(value) => {
               // Assuming 'password' value is available in the form state/context for comparison.
               // In a real implementation, you would access the password field's current value here.
@@ -106,7 +134,11 @@ const InitializePage = () => {
 
           {/* Buttons */}
           <div className="flex gap-3 pt-4">
-            <Button type="submit" className="w-full">
+            <Button
+              type="submit"
+              className="w-full"
+              onClick={(e) => handleSubmit(e)}
+            >
               Submit
             </Button>
             <Button type="reset" variant="secondary" className="w-full">
