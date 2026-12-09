@@ -14,19 +14,7 @@ import { wait, createArray, decapitalize } from '@/utils/util';
 import Modal from '@/components/Modal';
 import itemTemplateJSON from '@/utils/itemTemplate.json';
 import { capitalize } from '@/utils/util';
-
-// Define the structure for user preferences used in this component
-interface UserPreferences {
-  inventoryView?: 'list' | 'grid';
-}
-
-// Assuming useAuth returns an object containing a user with preferences
-interface AuthContextType {
-  user: {
-    preferences?: UserPreferences;
-    role: string; // Assuming role is available here
-  };
-}
+import type { AuthContextType, UserPreferences } from '@/types';
 
 const Inventory = () => {
   // Type casting the context hook usage for safety, assuming useAuth provides necessary data structure.

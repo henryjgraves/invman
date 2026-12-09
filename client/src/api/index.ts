@@ -1,4 +1,5 @@
 import axios from 'axios';
+import type { User, Config } from '@/types';
 
 const endpointBase = 'http://localhost:3004';
 
@@ -7,12 +8,6 @@ const api = axios.create({
   withCredentials: true,
 });
 
-interface User {
-  username: string;
-  password: string;
-  role?: string;
-}
-
 class ServerAPI {
   static createUser = async (user: User) => {
     return await api.post(`/users/create/initial`, user, {
@@ -20,6 +15,10 @@ class ServerAPI {
         'Content-Type': 'application/json',
       },
     });
+  };
+
+  static submitConfig = async (config: Config) => {
+    return true;
   };
 
   // this needs to be completel re-worked

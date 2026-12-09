@@ -18,19 +18,44 @@ import {
   TextField,
 } from '@heroui/react';
 import ServerAPI from '@/api';
+import type { Config } from '@/types';
 
 const InitializePage = () => {
   const { init, setInit } = useConfig();
-  const [configStage, setConfigStage] = useState('user');
+  const [configStage, setConfigStage] = useState('welcome');
+  // User setup states
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  // Config setup states
+  const [bannerText, setBannerText] = useState('');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+
   const navigate = useNavigate();
 
-  // Assuming initialization logic will be handled here later.
-  useEffect(() => {}, []);
+  const handleConfigSubmit = async (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    console.log('Submitting configuration...');
 
-  const handleSubmit = async (event: React.SyntheticEvent) => {
+    // API call to save config (bannerText, logoFile, etc.)
+    // await ServerAPI.saveConfig({ bannerText, logoFile });
+
+    console.log(logoFile);
+    console.log(bannerText);
+
+    const configObject: Config = {
+      logoFile,
+      bannerText,
+    };
+
+    const result = await ServerAPI.submitConfig(configObject);
+    console.log(result);
+    if (result) {
+      setConfigStage('user');
+    }
+  };
+
+  const handleUserSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
 
     // get state and send api req
@@ -40,24 +65,40 @@ const InitializePage = () => {
       role: 'admin',
     };
 
+    if (username == '') console.log('Attempting to create user:', user);
     const result = await ServerAPI.createUser(user);
     if (result) {
       // user creation success
-      console.log('success');
+      console.log('User created successfully');
+      // Transition to config stage or next step
+      setConfigStage('');
+      setInit('false');
+      // navigate('/login');
     } else {
       // failureeeee
-      console.log('fail');
+      console.error('Failed to create user');
     }
-    console.log(result);
   };
 
-  const renderUserInit = () => {
-    console.log('setup init page hit');
-
+  const renderWelcomeSplash = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900">Setup</h1>
+          <h1 className="text-4xl font-bold text-gray-900">Welcome!</h1>
+          <p className="mt-2 pb-10 text-lg text-gray-600">
+            Lets go through a bit of setup.
+          </p>
+          <Button onClick={() => setConfigStage('config')}>Continue</Button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderUserInit = () => {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900">User Setup</h1>
           <p className="mt-2 text-lg text-gray-600">
             Create the first admin account for the application.
           </p>
@@ -121,10 +162,8 @@ const InitializePage = () => {
             onChange={(value) => setConfirmPassword(value)}
             validate={(value) => {
               // Assuming 'password' value is available in the form state/context for comparison.
-              // In a real implementation, you would access the password field's current value here.
-              // For demonstration, we assume validation checks against an external source or context variable.
-              // Since I cannot access component state, I will provide basic length check and rely on client logic to compare values.
               if (!value) return 'Confirm password is required.';
+              if (password !== confirmPassword) return 'Passwords must match!';
               return null; // Actual comparison logic needs form state access
             }}
           >
@@ -138,12 +177,17 @@ const InitializePage = () => {
             <Button
               type="submit"
               className="w-full"
-              onClick={(e) => handleSubmit(e)}
+              onClick={(e) => handleUserSubmit(e)}
             >
-              Submit
+              Create Admin Account
             </Button>
-            <Button type="reset" variant="secondary" className="w-full">
-              Reset
+            <Button
+              type="reset"
+              variant="secondary"
+              className="w-full"
+              onClick={() => setConfigStage('config')}
+            >
+              Back
             </Button>
           </div>
         </Form>
@@ -152,12 +196,96 @@ const InitializePage = () => {
   };
 
   const renderAppConfigInit = () => {
-    <div>
-      <Form></Form>
-    </div>;
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900">
+            Configure Application
+          </h1>
+          <p className="mt-2 text-lg text-gray-600">
+            Customize your application's appearance and settings.
+          </p>
+          <p className="mt-2 text-gray-600">
+            You can change these later in the settings page
+          </p>
+        </div>
+
+        <Form className="w-full max-w-xl flex flex-col gap-8 p-8 border rounded-xl shadow-lg bg-white">
+          {/* Banner Text Field */}
+          <div>
+            <Label htmlFor="bannerText">Banner Text</Label>
+            <TextField
+              id="bannerText"
+              name="bannerText"
+              type="text"
+              value={bannerText}
+              onChange={(e) => setBannerText(e.target.value)}
+              placeholder="Enter your company/organization name or slogan"
+            >
+              <Input />
+              <Description className="text-sm text-gray-500 mt-2">
+                This text will replace "Inventory Manager" in the top banner.
+              </Description>
+              <FieldError />
+            </TextField>
+          </div>
+
+          {/* Logo Upload Field */}
+          <div>
+            <TextField>
+              <Label htmlFor="logoUpload">Logo File</Label>
+              <Input
+                id="logoUpload"
+                type="file"
+                onChange={(e) => {
+                  const file = e.target.files ? e.target.files[0] : null;
+                  setLogoFile(file);
+                  console.log(file);
+                }}
+                className="cursor-pointer p-2 border rounded-md bg-gray-50 hover:bg-gray-100"
+              />
+              {logoFile && (
+                <p className="text-sm text-green-600 mt-1">
+                  Selected file: {logoFile.name}
+                </p>
+              )}
+              <Description className="text-sm text-gray-500 mt-2">
+                Upload your company logo (PNG recommended).
+              </Description>
+              <FieldError />
+            </TextField>
+          </div>
+
+          {/* Buttons */}
+          <div className="flex gap-3 pt-4">
+            <Button
+              type="submit"
+              className="w-full"
+              onClick={(e) => handleConfigSubmit(e)}
+            >
+              Save and Continue
+            </Button>
+            <Button
+              type="submit"
+              className="w-full"
+              variant="secondary"
+              onClick={() => setConfigStage('user')}
+            >
+              Skip
+            </Button>
+          </div>
+        </Form>
+      </div>
+    );
   };
 
-  return configStage === 'user' ? renderUserInit() : renderAppConfigInit();
+  if (configStage === 'welcome') {
+    return renderWelcomeSplash();
+  } else if (configStage === 'user') {
+    return renderUserInit();
+  } else if (configStage === 'config') {
+    return renderAppConfigInit();
+  }
 };
 
 export default InitializePage;
