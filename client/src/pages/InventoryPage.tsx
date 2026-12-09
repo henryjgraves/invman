@@ -1,44 +1,44 @@
-import { useContext, useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
-import Card from "../components/Card";
-import Navigator from "../components/Navigator";
-import { ADMIN_ROLE } from "../constants/userConstants";
-import InventoryContext from "../context/InventoryContext";
-import { useAuth } from "../hooks/useAuth";
-import { ServerAPI } from "../api";
-import Button from "../components/Button";
-import Table from "../components/Table";
-import { wait, createArray, decapitalize } from "../utils/util";
-import Modal from "../components/Modal";
-import itemTemplateJSON from "../utils/itemTemplate.json";
-import { capitalize } from "../utils/util";
+import { useContext, useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import Card from '../components/Card';
+import Navigator from '../components/Navigator';
+import { ADMIN_ROLE } from '../constants/userConstants';
+import InventoryContext from '../context/InventoryContext';
+import { useAuth } from '../hooks/useAuth';
+import { ServerAPI } from '../api';
+import Button from '../components/Button';
+import Table from '../components/Table';
+import { wait, createArray, decapitalize } from '../utils/util';
+import Modal from '../components/Modal';
+import itemTemplateJSON from '../utils/itemTemplate.json';
+import { capitalize } from '../utils/util';
 
 const Inventory = () => {
   const { fetchInventory, fetchQuantityOfInventory, items } =
     useContext(InventoryContext);
   const [addingItemView, setAddingItemView] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState('');
   const [importing, setImporting] = useState(false);
   // get default grid style from user preferences
   const { user } = useAuth();
-  const [listStyle, setListStyle] = useState("list");
+  const [listStyle, setListStyle] = useState('list');
 
   const initializeListViewStyle = useCallback(() => {
     if (!user.preferences) return;
     setListStyle(
-      user.preferences.inventoryView ? user.preferences.inventoryView : "list",
+      user.preferences.inventoryView ? user.preferences.inventoryView : 'list',
     );
   }, [user]);
 
   useEffect(() => {
-    fetchQuantityOfInventory("", 50);
+    fetchQuantityOfInventory('', 50);
     initializeListViewStyle();
   }, [fetchQuantityOfInventory, initializeListViewStyle]);
 
   const handleImportClick = async () => {
     setImporting(!importing);
 
-    const success = await ServerAPI.uploadFileDialogue("inventory/import");
+    const success = await ServerAPI.uploadFileDialogue('inventory/import');
 
     if (success) {
       setImporting(!importing);
@@ -49,27 +49,27 @@ const Inventory = () => {
     setSearchTerm(event.target.value);
     await wait(500);
 
-    if (event.target.value === "") {
-      fetchQuantityOfInventory("", 50);
+    if (event.target.value === '') {
+      fetchQuantityOfInventory('', 50);
     } else {
       fetchInventory(event.target.value, 50);
     }
   };
 
   const handleToggleListView = () => {
-    if (listStyle === "grid") {
-      setListStyle("list");
+    if (listStyle === 'grid') {
+      setListStyle('list');
     } else {
-      setListStyle("grid");
+      setListStyle('grid');
     }
   };
 
-  let renderStyleJSX = "grid grid-cols-4 grid-rows-2 gap-4 m-10";
+  let renderStyleJSX = 'grid grid-cols-4 grid-rows-2 gap-4 m-10';
 
-  if (listStyle === "grid") {
-    renderStyleJSX = "grid grid-cols-4 grid-rows-2 gap-4 m-10";
-  } else if (listStyle === "list") {
-    renderStyleJSX = "flex";
+  if (listStyle === 'grid') {
+    renderStyleJSX = 'grid grid-cols-4 grid-rows-2 gap-4 m-10';
+  } else if (listStyle === 'list') {
+    renderStyleJSX = 'flex';
   }
 
   const loadingCheck = () => {
@@ -83,8 +83,8 @@ const Inventory = () => {
 
   const handleAddItem = async () => {
     setAddingItemView(!addingItemView);
-    let form = document.getElementById("AddItemForm");
-    let labels = form.querySelectorAll("label");
+    let form = document.getElementById('AddItemForm');
+    let labels = form.querySelectorAll('label');
     let newItem = {};
 
     let i = 0;
@@ -107,8 +107,8 @@ const Inventory = () => {
 
   const renderAddItemForm = () => {
     const renderForm = createArray(itemTemplateJSON).map((field) => {
-      if (field.key === "id") return;
-      if (field.key === "customFields") return;
+      if (field.key === 'id') return;
+      if (field.key === 'customFields') return;
       return (
         <div className="space-y-1">
           <div className="block text-sm/6 font-medium">
@@ -147,26 +147,26 @@ const Inventory = () => {
 
   const renderTable = () => {
     const linkMap = (item) => {
-      if (!item) return "";
+      if (!item) return '';
       return `/items/${item.id}`;
     };
 
     // TODO: Generate these dynamically
     const config = [
-      { label: "Name", render: (item) => item.name },
-      { label: "Model", render: (item) => item.model },
+      { label: 'Name', render: (item) => item.name },
+      { label: 'Model', render: (item) => item.model },
 
-      { label: "Department", render: (item) => item.department },
-      { label: "State", render: (item) => item.state },
-      { label: "Type", render: (item) => item.type },
-      { label: "Manufacturer", render: (item) => item.manufacturer },
-      { label: "Asset Tag", render: (item) => item.fixedAssetTag },
+      { label: 'Department', render: (item) => item.department },
+      { label: 'State', render: (item) => item.state },
+      { label: 'Type', render: (item) => item.type },
+      { label: 'Manufacturer', render: (item) => item.manufacturer },
+      { label: 'Asset Tag', render: (item) => item.fixedAssetTag },
       //   { label: "Serial", render: (item) => item.serialnumber },
 
       //   { label: "Location", render: (item) => item.building },
       //   { label: "MAC Address", render: (item) => item.macAddress },
       //   { label: "Unlock Code", render: (item) => item.deviceUnlockCode },
-      { label: "Purchase Date", render: (item) => item.purchaseDate },
+      { label: 'Purchase Date', render: (item) => item.purchaseDate },
       //   { label: "Order Number", render: (item) => item.orderNumber },
       //   { label: "BTN", render: (item) => item.btn },
       //   { label: "iCloud Credentials", render: (item) => item.credentials },
@@ -175,22 +175,22 @@ const Inventory = () => {
     const data = items.map((item) => {
       return {
         link: linkMap(item),
-        id: item["id"],
-        name: item["name"],
-        department: item["department"],
-        state: item["state"],
-        serialnumber: item["serial"],
-        type: item["type"],
-        manufacturer: item["manufacturer"],
-        fixedAssetTag: item["fixedAssetTag"],
-        model: item["model"],
-        building: item["location"],
-        macAddress: item["macAddress"],
-        deviceUnlockCode: item["unlockCode"],
-        purchaseDate: item["purchaseDate"],
-        orderNumber: item["orderNumber"],
-        btn: item["BTN"],
-        credentials: item["iCloudCredentials"],
+        id: item['id'],
+        name: item['name'],
+        department: item['department'],
+        state: item['state'],
+        serialnumber: item['serial'],
+        type: item['type'],
+        manufacturer: item['manufacturer'],
+        fixedAssetTag: item['fixedAssetTag'],
+        model: item['model'],
+        building: item['location'],
+        macAddress: item['macAddress'],
+        deviceUnlockCode: item['unlockCode'],
+        purchaseDate: item['purchaseDate'],
+        orderNumber: item['orderNumber'],
+        btn: item['BTN'],
+        credentials: item['iCloudCredentials'],
       };
     });
 
@@ -237,9 +237,9 @@ const Inventory = () => {
           </div>
         </div>
       );
-    } else if (listStyle === "grid") {
+    } else if (listStyle === 'grid') {
       return renderGrid();
-    } else if (listStyle === "list") {
+    } else if (listStyle === 'list') {
       return renderTable();
     }
   };
@@ -250,7 +250,7 @@ const Inventory = () => {
       <Navigator />
       {/* Add an "Add Item" button */}
       <Button onClick={handleToggleListView} className="p-4 ml-5 w-40 mt-5">
-        {listStyle === "grid" ? "List View" : "Grid View"}
+        {listStyle === 'grid' ? 'List View' : 'Grid View'}
       </Button>
       {user.role === ADMIN_ROLE ? (
         <center>
@@ -260,7 +260,7 @@ const Inventory = () => {
               onClick={() => setAddingItemView(true)}
               className="active:bg-blue-300 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
             >
-              {addingItemView ? "Adding Item..." : "Add Item"}
+              {addingItemView ? 'Adding Item...' : 'Add Item'}
             </button>
             <button
               onClick={handleImportClick}
