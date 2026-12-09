@@ -5,38 +5,22 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { Request } from 'express';
 import cors from 'cors';
 import fs from 'fs';
 import multer from 'multer';
-import jwt from 'jsonwebtoken';
 import cookieParser from 'cookie-parser';
 
-import {
-  getAllItems,
-  getItemByID,
-  getItemsFiltered,
-  addItem,
-  deleteItemByID,
-  getQuantityOfItems,
-  updateItem,
-} from './src/api/DatabaseAPI.ts';
+import { db } from '@/api';
 
-import {
-  login,
-  check,
-  logout,
-  getSession,
-  validateSession,
-} from './src/Auth.ts';
+import { login, check, logout, getSession, validateSession } from './src/Auth';
 import type { Session } from './src/Auth.ts';
-import { decapitalize } from './src/utility/util.ts';
-import { handleImport } from './src/HandleImport.ts';
+import { decapitalize } from './src/utility/util';
+import { handleImport } from './src/HandleImport';
 import configFile from './config.json';
 
 const port = 3004;
 const server = express();
-import { database } from './prisma/db.ts';
 
 server.use(
   cors({
@@ -76,7 +60,7 @@ const validateAdmin = (request: Request) => {
 };
 
 const healthcheck = async () => {
-  const connection = await database.connect();
+  const connection = await db.healthcheck();
 
   if (connection) {
     console.log('healthcheck good');
@@ -107,7 +91,7 @@ server.post('/auth/logout', (req, res) => {
   return logout(req, res);
 });
 
-server.get('/users', async (req, res) => {
+server.get('/users', async (_req, _res) => {
   console.log('users endpoint hit');
   return;
 });
@@ -115,7 +99,7 @@ server.get('/users', async (req, res) => {
 server.get('/items', async (req, res) => {
   const session = getSession(req) as Session;
   if (!validateSession(session)) return res.json({ message: 'invalid' });
-  const items = await getAllItems();
+  const items = await db.getAllItems();
   return res.json({ items });
 });
 
@@ -124,7 +108,7 @@ server.get('/items/:id', async (req, res) => {
   if (!validateSession(session)) return res.json({ message: 'invalid' });
   console.log('/items/id endpoint hit');
   const itemID = parseInt(req.url.split('/')[2]);
-  const item = await getItemByID(itemID);
+  const item = await db.getItemByID(itemID);
   return res.json(item);
 });
 
@@ -133,7 +117,7 @@ server.post('/items/:id/edit', async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
 
   console.log('items/id/edit endpoint hit!');
-  const updatedItem = await updateItem(req.body.item);
+  const updatedItem = await db.updateItem(req.body.item);
   if (updatedItem) {
     return res.json(true);
   }
@@ -142,7 +126,7 @@ server.post('/items/:id/edit', async (req, res) => {
 
 server.post('/items/add', async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  const result = await addItem(req.body);
+  const result = await db.addItem(req.body);
   if (result !== null) {
     res.json({ message: 'success' });
   }
@@ -150,7 +134,7 @@ server.post('/items/add', async (req, res) => {
 
 server.post('/items/delete', async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  const result = await deleteItemByID(req.body.itemID);
+  const result = await db.deleteItemByID(req.body.itemID);
   return res.json(result);
 });
 
@@ -159,7 +143,7 @@ server.post('/items/filter', async (req, res) => {
   if (!validateSession(session)) return res.json({ message: 'invalid' });
   // rate limiting required and/or better logic
   const { searchTerm } = req.body;
-  const items = await getItemsFiltered(searchTerm);
+  const items = await db.getItemsFiltered(searchTerm);
   if (items) return res.json(items);
   return res.json(null);
 });
@@ -170,7 +154,7 @@ server.post('/items/filter/quantity', async (req, res) => {
 
   console.log('item search(filter) with quantity!');
   // console.log(req.body
-  const items = await getQuantityOfItems(
+  const items = await db.getQuantityOfItems(
     req.body.searchTerm,
     req.body.quantity,
   );
@@ -189,11 +173,28 @@ server.get('/config', (_request, response) => {
   response.json(configFile);
 });
 
-// logic for creating a user
-server.post('/users/create', (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  const { username, password } = req.body;
-  console.log('Received user creation request for username:', username);
+server.get('/setup', (req, res) => {
+  console.log('setup endpoint hit');
+  res.send(true);
+});
+
+server.post('/users/create/initial', async (req, res) => {
+  // disable this endpoint via config
+  if (configFile.init === 'false') return;
+  // create initial admin user
+
+  const result = await db.createUser(req.body);
+
+  if (result) {
+    // change config values
+    configFile.init = 'false';
+    fs.writeFile('config.json', JSON.stringify(configFile), () => {
+      console.log('config file updated');
+    });
+    return res.json({ message: 'initial user created' });
+  } else {
+    return res.json({ message: 'failure' });
+  }
 });
 
 // logic for creating a user
@@ -212,34 +213,10 @@ server.post('/inventory/import', upload.single('file'), (req, res) => {
 
 server.post('/field/add', (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-
   console.log('item field add endpoint hit');
   const { field, value, item, addToAll } = req.body;
   console.log(item);
-  fs.readFile(dataPath, 'utf8', (err, data) => {
-    let database = JSON.parse(data);
-
-    if (addToAll) {
-      for (let object of database.items) {
-        object[field.toString()] = value;
-      }
-    } else {
-      for (let object of database.items) {
-        if (object.id === item.id) {
-          object[field.toString()] = value;
-        }
-      }
-    }
-    // let oldItem = item;
-    item[field] = value; // update the one in memory
-
-    // item = updateItem(oldItem, item);
-
-    fs.writeFile(dataPath, JSON.stringify(database, null, 2), 'utf8', () => {
-      console.log('field added successfully');
-      res.json({ item }); // send it back
-    });
-  });
+  // deleted old code, need to update for postgres
   // an edit has ocurred, add old item data to history of current item
 });
 
@@ -251,7 +228,7 @@ server.post('/field/delete', async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
   console.log('item field delete endpoint hit');
   const field = req.body.itemField.toLowerCase();
-  let item = await getItemByID(req.body.itemID);
+  let item = await db.getItemByID(req.body.itemID);
   for (let key in item) {
     let compareField = '';
     for (let c = 0; c < key.length; c++) {

@@ -1,12 +1,57 @@
 import type { JsonValue } from '@prisma/orm-postgres/target/codec-types';
-import { database } from '../../prisma/db.ts';
-import type { Item } from '../utility/types.ts';
+import { database } from '../../prisma/db.js';
+import type { Item } from '../utility/types.js';
 
 interface ItemHistory {
   id: number;
   item: Item;
   snapshot: JsonValue;
 }
+
+interface User {
+  username: string;
+  password: string;
+  role?: 'admin' | 'user' | undefined;
+}
+
+const healthcheck = async () => {
+  return await database.connect();
+};
+
+const createUser = async (user: User) => {
+  // user creation logic needs to go here:
+  // - user already exists? (check naively via username, like the old ways)
+  const search = await database.orm.public.User.whereUnique({
+    username: user.username,
+  });
+
+  console.log(search);
+
+  if (search) {
+    console.log('username already exists');
+  }
+
+  // hash the users password string
+
+  const passwordHash = user.password;
+  const username = user.username;
+  const role = user.role ? user.role : 'user';
+  const preferences = { inventoryView: 'list' };
+
+  const packedUser = {
+    username,
+    passwordHash,
+    role,
+    preferences,
+  };
+
+  const result = await database.orm.public.User.create(packedUser);
+  if (result) {
+    return true;
+  } else {
+    return false;
+  }
+};
 
 const getAllItems = async () => {
   const items: Item[] = await database.orm.public.Item.all();
@@ -94,7 +139,8 @@ const updateItem = async (newItem: Item) => {
   });
 };
 
-export {
+export const db = {
+  healthcheck,
   addItem,
   updateItem,
   getQuantityOfItems,
@@ -102,4 +148,5 @@ export {
   getAllItems,
   getItemByID,
   getItemsFiltered,
+  createUser,
 };
