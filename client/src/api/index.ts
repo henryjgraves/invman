@@ -10,7 +10,7 @@ const api = axios.create({
 interface User {
   username: string;
   password: string;
-  role: 'admin' | 'user' | undefined;
+  role?: string;
 }
 
 class ServerAPI {

@@ -21,6 +21,7 @@ import ServerAPI from '@/api';
 
 const InitializePage = () => {
   const { init, setInit } = useConfig();
+  const [configStage, setConfigStage] = useState('user');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -50,7 +51,7 @@ const InitializePage = () => {
     console.log(result);
   };
 
-  const renderInitPage = () => {
+  const renderUserInit = () => {
     console.log('setup init page hit');
 
     return (
@@ -150,7 +151,13 @@ const InitializePage = () => {
     );
   };
 
-  return renderInitPage();
+  const renderAppConfigInit = () => {
+    <div>
+      <Form></Form>
+    </div>;
+  };
+
+  return configStage === 'user' ? renderUserInit() : renderAppConfigInit();
 };
 
 export default InitializePage;
