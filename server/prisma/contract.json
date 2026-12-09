@@ -38,45 +38,27 @@
         "models": {
           "Item": {
             "fields": {
-              "btn": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
-                "nullable": true,
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdBy": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
-              "customFields": {
+              "fields": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/json@1",
-                  "kind": "scalar"
-                }
-              },
-              "department": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "fixedAssetTag": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "iCloudCredentials": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -87,34 +69,6 @@
                   "kind": "scalar"
                 }
               },
-              "location": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "macAddress": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "manufacturer": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "model": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -122,50 +76,18 @@
                   "kind": "scalar"
                 }
               },
-              "orderNumber": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "purchaseDate": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "serial": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "state": {
+              "updatedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
-              "type": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "unlockCode": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": true,
+              "updatedBy": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -191,62 +113,26 @@
             },
             "storage": {
               "fields": {
-                "btn": {
-                  "column": "btn"
-                },
                 "createdAt": {
                   "column": "createdAt"
                 },
-                "customFields": {
-                  "column": "customFields"
+                "createdBy": {
+                  "column": "createdBy"
                 },
-                "department": {
-                  "column": "department"
-                },
-                "fixedAssetTag": {
-                  "column": "fixedAssetTag"
-                },
-                "iCloudCredentials": {
-                  "column": "iCloudCredentials"
+                "fields": {
+                  "column": "fields"
                 },
                 "id": {
                   "column": "id"
                 },
-                "location": {
-                  "column": "location"
-                },
-                "macAddress": {
-                  "column": "macAddress"
-                },
-                "manufacturer": {
-                  "column": "manufacturer"
-                },
-                "model": {
-                  "column": "model"
-                },
                 "name": {
                   "column": "name"
                 },
-                "orderNumber": {
-                  "column": "orderNumber"
-                },
-                "purchaseDate": {
-                  "column": "purchaseDate"
-                },
-                "serial": {
-                  "column": "serial"
-                },
-                "state": {
-                  "column": "state"
-                },
-                "type": {
-                  "column": "type"
-                },
-                "unlockCode": {
-                  "column": "unlockCode"
-                },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "updatedBy": {
+                  "column": "updatedBy"
                 }
               },
               "namespaceId": "public",
@@ -415,21 +301,24 @@
           "table": {
             "Item": {
               "columns": {
-                "btn": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "createdAt": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": true
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
-                "customFields": {
+                "createdBy": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "fields": {
                   "codecId": "pg/json@1",
                   "dataType": "pg/json",
                   "default": {
@@ -437,21 +326,6 @@
                     "value": {}
                   },
                   "nullable": false
-                },
-                "department": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "fixedAssetTag": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "iCloudCredentials": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/int4@1",
@@ -462,73 +336,27 @@
                   },
                   "nullable": false
                 },
-                "location": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "macAddress": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "manufacturer": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "model": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "orderNumber": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "purchaseDate": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "serial": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "state": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "Available"
-                  },
-                  "nullable": false
-                },
-                "type": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "unlockCode": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "updatedAt": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nullable": true
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updatedBy": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -538,13 +366,7 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "serial"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "ItemHistory": {
               "columns": {
@@ -714,7 +536,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e5ce56020c8d6b7ce2978d70526443af54fe2ddb458cb8ab7c20ba8d456887f3"
+    "storageHash": "5c4bccf0d9e5110626dc90138bac2c4fab7ca12b9bb26c9e2aa9470a54c2afca"
   },
   "capabilities": {
     "postgres": {
@@ -736,10 +558,13 @@
       "insertOnConflictSkip": true,
       "insertOnConflictTarget": true,
       "insertOnConflictWithoutTarget": true,
+      "jsonAgg": true,
+      "jsonAggWithoutTruncation": true,
       "lateral": true,
       "lockNowait": true,
       "lockOf": true,
       "lockSkipLocked": true,
+      "outerReferencesInDerivedTables": true,
       "returning": true,
       "scalarList": true
     }

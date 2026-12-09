@@ -60,13 +60,14 @@ const validateAdmin = (request: Request) => {
 };
 
 const healthcheck = async () => {
+  console.log('Initiating health check...');
   const connection = await db.healthcheck();
 
   if (connection) {
-    console.log('healthcheck good');
+    console.log('Health check good, database connected.');
     return true;
   }
-  console.log('healthcheck failures');
+  console.log('Health check failure!');
   return false;
 };
 
@@ -175,7 +176,11 @@ server.get('/config', (_request, response) => {
 
 server.get('/setup', (req, res) => {
   console.log('setup endpoint hit');
-  res.send(true);
+  // recieve the logo file/link and banner text
+  const { file, bannerText } = req.body;
+  // update config file
+  configFile.bannerText = bannerText;
+  configFile.logoPath = './uploads/images/' + file.name;
 });
 
 server.post('/users/create/initial', async (req, res) => {
@@ -258,6 +263,6 @@ server.post('/field/delete', async (req, res) => {
 });
 
 server.listen(port, async () => {
-  console.log(await healthcheck());
+  await healthcheck();
   console.log(`Server is running on http://localhost:${port}`);
 });

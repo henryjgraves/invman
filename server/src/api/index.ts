@@ -1,6 +1,7 @@
 import type { JsonValue } from '@prisma/orm-postgres/target/codec-types';
 import { database } from '../../prisma/db.js';
 import type { Item } from '../utility/types.js';
+import bcrypt from 'bcryptjs';
 
 interface ItemHistory {
   id: number;
@@ -28,12 +29,12 @@ const createUser = async (user: User) => {
   console.log(search);
 
   if (search) {
-    console.log('username already exists');
+    console.log('username already exists:');
+    console.log(search);
   }
 
   // hash the users password string
-
-  const passwordHash = user.password;
+  const passwordHash = bcrypt.hash(user.password, 12);
   const username = user.username;
   const role = user.role ? user.role : 'user';
   const preferences = { inventoryView: 'list' };
@@ -46,6 +47,7 @@ const createUser = async (user: User) => {
   };
 
   const result = await database.orm.public.User.create(packedUser);
+  console.log(result);
   if (result) {
     return true;
   } else {
