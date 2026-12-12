@@ -11,13 +11,14 @@ import fs from 'fs';
 import multer from 'multer';
 import cookieParser from 'cookie-parser';
 
-import { db } from '@/api';
+import db from '@/api';
 
-import { login, check, logout, getSession, validateSession } from './src/Auth';
-import type { Session } from './src/Auth.ts';
-import { decapitalize } from './src/utility/util';
+import { login, check, logout, getSession, validateSession } from '@/auth';
+import type { Session } from '@/auth';
+import { decapitalize } from '@/util';
 import { handleImport } from './src/HandleImport';
 import configFile from './config.json';
+import endpoints from '@/endpoints';
 
 const port = 3004;
 const server = express();
@@ -52,6 +53,10 @@ const upload = multer({
   },
 });
 
+const announceEndpoint = (endpoint: string) => {
+  console.log(`${endpoint} has been hit!`);
+};
+
 const validateAdmin = (request: Request) => {
   const session = getSession(request) as Session;
   if (!session) return false;
@@ -59,52 +64,37 @@ const validateAdmin = (request: Request) => {
   return true;
 };
 
-const healthcheck = async () => {
-  console.log('Initiating health check...');
-  const connection = await db.healthcheck();
-
-  if (connection) {
-    console.log('Health check good, database connected.');
-    return true;
-  }
-  console.log('Health check failure!');
-  return false;
-};
-
-server.get('/status', async (req, res) => {
-  if (await healthcheck()) {
-    res.send(true);
-  } else {
-    res.send(false);
-  }
+server.get(endpoints.status, async (req, res) => {
+  res.send(await db.healthcheck());
 });
 
 // login auth post == form submission
-server.post('/auth/login', (req, res) => {
+server.post(endpoints.auth.login, (req, res) => {
   return login(req, res);
 });
 
-server.get('/auth/check', (req, res) => {
+server.get(endpoints.auth.check, (req, res) => {
   return check(req, res);
 });
 
-server.post('/auth/logout', (req, res) => {
+server.post(endpoints.auth.logout, (req, res) => {
   return logout(req, res);
 });
 
-server.get('/users', async (_req, _res) => {
-  console.log('users endpoint hit');
+server.get(endpoints.users.get, async (_req, _res) => {
+  announceEndpoint(endpoints.users.get);
   return;
 });
 
-server.get('/items', async (req, res) => {
+server.get(endpoints.items.get, async (req, res) => {
+  announceEndpoint(endpoints.items.get);
   const session = getSession(req) as Session;
   if (!validateSession(session)) return res.json({ message: 'invalid' });
   const items = await db.getAllItems();
   return res.json({ items });
 });
 
-server.get('/items/:id', async (req, res) => {
+server.get(endpoints.items.id.get, async (req, res) => {
   const session = getSession(req);
   if (!validateSession(session)) return res.json({ message: 'invalid' });
   console.log('/items/id endpoint hit');
@@ -113,11 +103,9 @@ server.get('/items/:id', async (req, res) => {
   return res.json(item);
 });
 
-server.post('/items/:id/edit', async (req, res) => {
-  // access control check, make sure user is authenticated as admin
+server.post(endpoints.items.id.edit, async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-
-  console.log('items/id/edit endpoint hit!');
+  announceEndpoint(endpoints.items.id.edit);
   const updatedItem = await db.updateItem(req.body.item);
   if (updatedItem) {
     return res.json(true);
@@ -125,7 +113,7 @@ server.post('/items/:id/edit', async (req, res) => {
   return res.json(false);
 });
 
-server.post('/items/add', async (req, res) => {
+server.post(endpoints.items.add, async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
   const result = await db.addItem(req.body);
   if (result !== null) {
@@ -133,13 +121,13 @@ server.post('/items/add', async (req, res) => {
   }
 });
 
-server.post('/items/delete', async (req, res) => {
+server.post(endpoints.items.delete, async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
   const result = await db.deleteItemByID(req.body.itemID);
   return res.json(result);
 });
 
-server.post('/items/filter', async (req, res) => {
+server.post(endpoints.items.filter.post, async (req, res) => {
   const session = getSession(req);
   if (!validateSession(session)) return res.json({ message: 'invalid' });
   // rate limiting required and/or better logic
@@ -149,11 +137,10 @@ server.post('/items/filter', async (req, res) => {
   return res.json(null);
 });
 
-server.post('/items/filter/quantity', async (req, res) => {
+server.post(endpoints.items.filter.quantity, async (req, res) => {
   const session = getSession(req);
   if (!validateSession(session)) return res.json({ message: 'invalid' });
-
-  console.log('item search(filter) with quantity!');
+  announceEndpoint(endpoints.items.filter.quantity);
   // console.log(req.body
   const items = await db.getQuantityOfItems(
     req.body.searchTerm,
@@ -162,74 +149,106 @@ server.post('/items/filter/quantity', async (req, res) => {
   return res.json(items);
 });
 
-server.get('/', (req, res) => {
+server.get(endpoints.root, (req, res) => {
+  announceEndpoint(endpoints.root);
   const session = getSession(req);
   if (!validateSession(session)) return res.json({ message: 'invalid' });
 
   console.log('/ root endpoint hit');
 });
 
-server.get('/config', (_request, response) => {
-  console.log('/config endpoint hit');
+server.get(endpoints.config, (_request, response) => {
+  announceEndpoint(endpoints.config);
   response.json(configFile);
 });
 
-server.get('/setup', (req, res) => {
-  console.log('setup endpoint hit');
+server.get(endpoints.setup, (req, res) => {
+  announceEndpoint(endpoints.setup);
   // recieve the logo file/link and banner text
   const { file, bannerText } = req.body;
   // update config file
   configFile.bannerText = bannerText;
   configFile.logoPath = './uploads/images/' + file.name;
+  // send config back for immediate state update
+  res.json(configFile);
 });
 
-server.post('/users/create/initial', async (req, res) => {
-  // disable this endpoint via config
-  if (configFile.init === 'false') return;
-  // create initial admin user
+/**
+ * /users/create/initial
+ * Responsible for handling the creation of
+ * the first admin user for the app.
+ * Gets locked by editing a config file after user creation.
+ * ^^ the above is no longer true, it is locked/deactivated by
+ * checking for any existing user in the  db since the one-time
+ * setup will create the first user, thus disabling this endpoint.
+ *
+ * REQUIRES NO AUTHENTICATION TO HIT THIS ENDPOINT, which
+ * is why it gets locked. Probably a better way to do this.
+ */
+server.post(endpoints.users.create.initial, async (req, res) => {
+  const { username, password } = req.body;
+  const user = { username, password, role: 'admin' };
+  const result = await db.createUser(user);
+
+  if (result) {
+    configFile.init = 'false';
+    fs.writeFileSync('config.tmp.json', JSON.stringify(configFile));
+    fs.renameSync('config.tmp.json', 'config.json');
+    return res.json({ message: 'success' });
+  }
+
+  return res.json({ message: 'failure' });
+});
+
+/**
+ * /users/create endpoint
+ * Makes a call to the database api to make a new user
+ */
+server.post(endpoints.users.create.post, async (req, res) => {
+  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
 
   const result = await db.createUser(req.body);
 
   if (result) {
-    // change config values
-    configFile.init = 'false';
-    fs.writeFile('config.json', JSON.stringify(configFile), () => {
-      console.log('config file updated');
-    });
-    return res.json({ message: 'initial user created' });
-  } else {
-    return res.json({ message: 'failure' });
+    return res.json({ message: 'success' });
   }
+
+  return res.json({ message: 'failure' });
 });
 
-// logic for creating a user
-server.post('/users/create', (req, res) => {
+/**
+ * /inventory/import endpoint
+ * Takes a CSV / XLXS file and imports it into
+ * the database as a bunch of items.
+ */
+server.post(endpoints.inventory.import, upload.single('file'), (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-
-  const { username, password } = req.body;
-  console.log('Received user creation request for username:', username);
-  // prisma code here to interface with postgresql
+  return res.json(handleImport(req, res));
 });
 
-server.post('/inventory/import', upload.single('file'), (req, res) => {
+/**
+ * /items/field/add endpoint
+ * Adds a field and it's value to an existing item
+ */
+server.post(endpoints.items.field.add, async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  res.json(handleImport(req, res));
-});
+  announceEndpoint(endpoints.items.field.add);
 
-server.post('/field/add', (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  console.log('item field add endpoint hit');
-  const { field, value, item, addToAll } = req.body;
-  console.log(item);
-  // deleted old code, need to update for postgres
-  // an edit has ocurred, add old item data to history of current item
+  const { item } = req.body;
+  const result = await db.updateItem(item);
+
+  if (result) {
+    return res.status(200).json({ message: 'success' });
+  }
+
+  return res.status(500).json({ message: 'failure' });
 });
 
 /**
  * TODO: Adapt to Postgres
  * /field/delete is currently deprecated
  */
-server.post('/field/delete', async (req, res) => {
+server.post(endpoints.items.field.delete, async (req, res) => {
   if (!validateAdmin(req)) return res.json({ message: 'invalid' });
   console.log('item field delete endpoint hit');
   const field = req.body.itemField.toLowerCase();
@@ -245,24 +264,15 @@ server.post('/field/delete', async (req, res) => {
     }
   }
 
-  // item has been changed, write it to the db
-  // const db = await readDatabase(dataPath);
-  // let items = db.items;
-
-  // for (let pick in items) {
-  //   if (items[pick].id === item.id) {
-  //     items[pick] = item;
-  //   }
-  // }
-  // db.items = items;
-  // const result = await writeDatabase(db);
-  // if (result) {
-  //   res.json({ item });
-  // }
   res.json({ message: 'invalid' });
 });
 
-server.listen(port, async () => {
-  await healthcheck();
-  console.log(`Server is running on http://localhost:${port}`);
-});
+const connection = await db.healthcheck();
+
+if (connection) {
+  server.listen(port, async () => {
+    console.log(`Server is running on http://localhost:${port}`);
+  });
+} else {
+  console.log('Server is exiting, no database connection!');
+}

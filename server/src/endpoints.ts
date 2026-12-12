@@ -1,0 +1,41 @@
+const endpoints = {
+  root: '/',
+  status: '/status',
+  setup: '/setup',
+  config: '/config',
+  users: {
+    get: '/users',
+    create: {
+      post: '/users/create',
+      initial: '/users/create/initial',
+    },
+  },
+  items: {
+    get: '/items',
+    add: '/items/add',
+    delete: '/items/delete',
+    field: {
+      add: '/items/field/add',
+      delete: '/items/field/delete',
+    },
+    filter: {
+      post: '/items/filter',
+      quantity: '/items/filter/quantity',
+    },
+    id: {
+      get: '/items/:id',
+      edit: '/items/:id/edit',
+    },
+  },
+  auth: {
+    login: '/auth/login',
+    logout: '/auth/logout',
+    check: '/auth/check',
+  },
+  inventory: {
+    get: '/inventory',
+    import: '/inventory/import',
+  },
+};
+
+export default endpoints;

@@ -1,73 +1,108 @@
-import type { JsonValue } from '@prisma/orm-postgres/target/codec-types';
-import { database } from '../../prisma/db.js';
-import type { Item } from '../utility/types.js';
+import { database } from '@/prisma';
+import type { Item, User } from '@/types';
+import { NoCollectionClasses } from '@prisma/orm-postgres/orm-client';
+import { PostgresTransactionContext } from '@prisma/orm-postgres/runtime';
+import type { Contract } from '../../prisma/contract.d.ts';
 import bcrypt from 'bcryptjs';
 
-interface ItemHistory {
-  id: number;
-  item: Item;
-  snapshot: JsonValue;
+interface ConnectionTest {
+  id?: number;
 }
 
-interface User {
-  username: string;
-  password: string;
-  role?: 'admin' | 'user' | undefined;
-}
-
-const healthcheck = async () => {
-  return await database.connect();
+export const healthcheck = async () => {
+  console.log('\nInitiating database healthcheck...\n');
+  try {
+    const test = (await database.orm.public.User.select(
+      'id',
+    ).first()) as ConnectionTest;
+    if (Object.hasOwn(test, 'id')) {
+      if (typeof test.id === 'number') {
+        console.log('Valid database connection!');
+        return true;
+      }
+    }
+  } catch (error) {
+    console.log('Health check failure! Is the database offline?');
+  }
+  return false;
 };
 
-const createUser = async (user: User) => {
-  // user creation logic needs to go here:
-  // - user already exists? (check naively via username, like the old ways)
-  const search = await database.orm.public.User.whereUnique({
-    username: user.username,
-  });
-
-  console.log(search);
-
-  if (search) {
-    console.log('username already exists:');
-    console.log(search);
+const setupCheck = async () => {
+  try {
+    const user = await database.orm.public.User.select('id').first();
+    if (user) {
+      return true;
+    }
+  } catch (error) {
+    console.error('Error while querying users');
   }
 
-  // hash the users password string
-  const passwordHash = bcrypt.hash(user.password, 12);
-  const username = user.username;
-  const role = user.role ? user.role : 'user';
-  const preferences = { inventoryView: 'list' };
+  return false;
+};
 
-  const packedUser = {
-    username,
-    passwordHash,
-    role,
-    preferences,
+interface DatabaseTransaction extends PostgresTransactionContext<
+  Contract,
+  NoCollectionClasses
+> {}
+
+export const createUser = async (
+  user: User,
+  transaction?: DatabaseTransaction,
+) => {
+  const run = async (dbtx: DatabaseTransaction) => {
+    if (!user.username || !user.password) {
+      return false;
+    }
+
+    const search = await dbtx.orm.public.User.whereUnique({
+      username: user.username,
+    }).first();
+
+    console.log(search);
+
+    if (search) {
+      console.log('username already exists:');
+      return false;
+    }
+
+    // hash the users password string
+    const passwordHash = (await bcrypt.hash(user.password, 12)) as string;
+    const username = user.username;
+    const role = user.role;
+    const preferences = { inventoryView: 'list' };
+
+    const packedUser = {
+      username,
+      passwordHash,
+      role,
+      preferences,
+    };
+
+    const result = await dbtx.orm.public.User.create(packedUser);
+    console.log(result);
+    if (result) {
+      return true;
+    } else {
+      return false;
+    }
   };
 
-  const result = await database.orm.public.User.create(packedUser);
-  console.log(result);
-  if (result) {
-    return true;
-  } else {
-    return false;
-  }
+  return transaction ? run(transaction) : database.transaction(run);
 };
 
-const getAllItems = async () => {
+export const getAllItems = async () => {
   const items: Item[] = await database.orm.public.Item.all();
   return items;
 };
 
-const getItemByID = async (id: number) => {
+export const getItemByID = async (id: number) => {
   const item: Item | null = await database.orm.public.Item.where({
     id,
   }).first();
   return item;
 };
 
-const getItemsFiltered = async (searchTerm: string) => {
+export const getItemsFiltered = async (searchTerm: string) => {
   const items: Item[] = await database.orm.public.Item.all();
   const filtered: Item[] = items.filter((item: Item) => {
     for (let key in item) {
@@ -80,7 +115,10 @@ const getItemsFiltered = async (searchTerm: string) => {
   return filtered;
 };
 
-const getQuantityOfItems = async (searchTerm: string, quantity: number) => {
+export const getQuantityOfItems = async (
+  searchTerm: string,
+  quantity: number,
+) => {
   const items: Item[] = await database.orm.public.Item.limit(quantity).all();
   const filtered = items.filter((item: Item) => {
     for (let key in item) {
@@ -93,55 +131,27 @@ const getQuantityOfItems = async (searchTerm: string, quantity: number) => {
   return filtered;
 };
 
-const addItem = async (item: Item) => {
-  try {
-    const result = await database.orm.public.Item.create({
-      name: item.name,
-      department: item.department,
-      state: item.state ?? 'Available',
-      serial: item.serial,
-      type: item.type,
-      manufacturer: item.manufacturer,
-      fixedAssetTag: item.fixedAssetTag,
-      model: item.model,
-      location: item.location,
-      macAddress: item.macAddress,
-      unlockCode: item.unlockCode,
-      purchaseDate: item.purchaseDate,
-      orderNumber: item.orderNumber,
-      btn: item.btn ?? item.bTN ?? item.BTN,
-      iCloudCredentials: item.iCloudCredentials,
-      customFields: item.customFields,
-      updatedAt: new Date().toString(),
-      history: (h) =>
-        h.create(
-          (item.history ?? []).map((history: ItemHistory) => {
-            // pull history out of the object instead of setting it to undefined
-            const { snapshot, ...rest } = history;
-            // JSON round-trip guarantees everything left is a legal JsonValue
-            return { snapshot: JSON.parse(JSON.stringify(rest)) };
-          }),
-        ),
-    });
-    return result;
-  } catch (error) {
-    console.error(error);
-    return null;
-  }
+export const addItem = async (item: Item) => {
+  // try {
+  //   const result = await database.orm.public.Item.create(null);
+  //   return result;
+  // } catch (error) {
+  //   console.error(error);
+  //   return null;
+  // }
 };
 
-const deleteItemByID = async (id: number) => {
+export const deleteItemByID = async (id: number) => {
   return await database.orm.public.Item.where({ id }).delete();
 };
 
-const updateItem = async (newItem: Item) => {
+export const updateItem = async (newItem: Item) => {
   return await database.orm.public.Item.where({ id: newItem.id }).update({
-    btn: newItem.btn ?? newItem.bTN ?? newItem.BTN,
     ...newItem,
   });
 };
 
-export const db = {
+const db = {
   healthcheck,
   addItem,
   updateItem,
@@ -151,4 +161,7 @@ export const db = {
   getItemByID,
   getItemsFiltered,
   createUser,
+  setupCheck,
 };
+
+export default db;

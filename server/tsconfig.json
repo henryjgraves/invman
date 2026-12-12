@@ -2,7 +2,12 @@
   "compilerOptions": {
     
     "paths": {
-      "@/api": ["./src/api/index.ts"],
+      "@/api": ["./src/api/index"],
+      "@/auth": ["./src/Auth"],
+      "@/util": ["./src/utility/util"],
+      "@/prisma": ["./prisma/db"],
+      "@/types": ["./src/types"],
+      "@/endpoints": ["./src/endpoints"]
     },
   },
 }
