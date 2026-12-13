@@ -21,7 +21,7 @@ import ServerAPI from '@/api';
 import type { Config } from '@/types';
 
 const InitializePage = () => {
-  const { init, setInit } = useConfig();
+  const { init, setInit, setConfig } = useConfig();
   const [configStage, setConfigStage] = useState('welcome');
   // User setup states
   const [username, setUsername] = useState('');
@@ -49,8 +49,9 @@ const InitializePage = () => {
     };
 
     const result = await ServerAPI.submitConfig(configObject);
-    console.log(result);
+    console.log(result.data);
     if (result) {
+      setConfig(result.data);
       setConfigStage('user');
     }
   };
@@ -71,9 +72,8 @@ const InitializePage = () => {
       // user creation success
       console.log('User created successfully');
       // Transition to config stage or next step
-      setConfigStage('');
-      setInit('false');
-      // navigate('/login');
+      setConfigStage('complete');
+      setInit(true);
     } else {
       // failureeeee
       console.error('Failed to create user');
@@ -90,6 +90,90 @@ const InitializePage = () => {
           </p>
           <Button onClick={() => setConfigStage('config')}>Continue</Button>
         </div>
+      </div>
+    );
+  };
+
+  const renderAppConfigInit = () => {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-gray-900">
+            Configure Application
+          </h1>
+          <p className="mt-2 text-lg text-gray-600">
+            Customize your application's appearance and settings.
+          </p>
+          <p className="mt-2 text-gray-600">
+            You can change these later in the settings page
+          </p>
+        </div>
+
+        <Form className="w-full max-w-xl flex flex-col gap-8 p-8 border rounded-xl shadow-lg bg-white">
+          {/* Banner Text Field */}
+          <div>
+            <Label htmlFor="bannerText">Banner Text</Label>
+            <TextField
+              id="bannerText"
+              name="bannerText"
+              type="text"
+              value={bannerText}
+              onChange={(value) => setBannerText(value)}
+              placeholder="Enter your company/organization name or slogan"
+            >
+              <Input />
+              <Description className="text-sm text-gray-500 mt-2">
+                This text will replace "Inventory Manager" in the top banner.
+              </Description>
+              <FieldError />
+            </TextField>
+          </div>
+
+          {/* Logo Upload Field */}
+          <div>
+            <TextField>
+              <Label htmlFor="logoUpload">Logo File</Label>
+              <Input
+                id="logoUpload"
+                type="file"
+                onChange={(e) => {
+                  const file = e.target.files ? e.target.files[0] : null;
+                  setLogoFile(file);
+                  console.log(file);
+                }}
+                className="cursor-pointer p-2 border rounded-md bg-gray-50 hover:bg-gray-100"
+              />
+              {logoFile && (
+                <p className="text-sm text-green-600 mt-1">
+                  Selected file: {logoFile.name}
+                </p>
+              )}
+              <Description className="text-sm text-gray-500 mt-2">
+                Upload your company logo (PNG recommended).
+              </Description>
+              <FieldError />
+            </TextField>
+          </div>
+
+          {/* Buttons */}
+          <div className="flex gap-3 pt-4">
+            <Button
+              type="submit"
+              className="w-full"
+              onClick={(e) => handleConfigSubmit(e)}
+            >
+              Save and Continue
+            </Button>
+            <Button
+              type="submit"
+              className="w-full"
+              variant="secondary"
+              onClick={() => setConfigStage('user')}
+            >
+              Skip
+            </Button>
+          </div>
+        </Form>
       </div>
     );
   };
@@ -195,86 +279,16 @@ const InitializePage = () => {
     );
   };
 
-  const renderAppConfigInit = () => {
+  const renderCompletion = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900">
-            Configure Application
-          </h1>
-          <p className="mt-2 text-lg text-gray-600">
-            Customize your application's appearance and settings.
+          <h1 className="text-4xl font-bold text-gray-900">Thats it!</h1>
+          <p className="mt-2 pb-10 text-lg text-gray-600">
+            Click here to continue to the login page.
           </p>
-          <p className="mt-2 text-gray-600">
-            You can change these later in the settings page
-          </p>
+          <Button onClick={() => navigate('/login')}>Continue</Button>
         </div>
-
-        <Form className="w-full max-w-xl flex flex-col gap-8 p-8 border rounded-xl shadow-lg bg-white">
-          {/* Banner Text Field */}
-          <div>
-            <Label htmlFor="bannerText">Banner Text</Label>
-            <TextField
-              id="bannerText"
-              name="bannerText"
-              type="text"
-              value={bannerText}
-              onChange={(e) => setBannerText(e.target.value)}
-              placeholder="Enter your company/organization name or slogan"
-            >
-              <Input />
-              <Description className="text-sm text-gray-500 mt-2">
-                This text will replace "Inventory Manager" in the top banner.
-              </Description>
-              <FieldError />
-            </TextField>
-          </div>
-
-          {/* Logo Upload Field */}
-          <div>
-            <TextField>
-              <Label htmlFor="logoUpload">Logo File</Label>
-              <Input
-                id="logoUpload"
-                type="file"
-                onChange={(e) => {
-                  const file = e.target.files ? e.target.files[0] : null;
-                  setLogoFile(file);
-                  console.log(file);
-                }}
-                className="cursor-pointer p-2 border rounded-md bg-gray-50 hover:bg-gray-100"
-              />
-              {logoFile && (
-                <p className="text-sm text-green-600 mt-1">
-                  Selected file: {logoFile.name}
-                </p>
-              )}
-              <Description className="text-sm text-gray-500 mt-2">
-                Upload your company logo (PNG recommended).
-              </Description>
-              <FieldError />
-            </TextField>
-          </div>
-
-          {/* Buttons */}
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="submit"
-              className="w-full"
-              onClick={(e) => handleConfigSubmit(e)}
-            >
-              Save and Continue
-            </Button>
-            <Button
-              type="submit"
-              className="w-full"
-              variant="secondary"
-              onClick={() => setConfigStage('user')}
-            >
-              Skip
-            </Button>
-          </div>
-        </Form>
       </div>
     );
   };
@@ -285,6 +299,8 @@ const InitializePage = () => {
     return renderUserInit();
   } else if (configStage === 'config') {
     return renderAppConfigInit();
+  } else if (configStage === 'complete') {
+    return renderCompletion();
   }
 };
 

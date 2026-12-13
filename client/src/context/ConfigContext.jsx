@@ -1,25 +1,23 @@
 import { createContext, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ServerAPI } from '../api/index.js';
+import ServerAPI from '../api/index.js';
 
 const ConfigContext = createContext();
 
 const Provider = ({ children }) => {
   const [config, setConfig] = useState({});
-  const [init, setInit] = useState('');
+  const [init, setInit] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const hydrate = async () => {
       console.log('config hydrate');
       try {
-        console.log('trying config');
-        const res = await ServerAPI.getConfig();
-        console.log(res.data);
-        if (res.data.init === 'true') {
+        const result = await ServerAPI.initialized();
+        const initialized = result.data.initialized;
+        setInit(initialized);
+        if (!initialized) {
           console.log('software not init');
-          setInit(res.data.init);
-
           navigate('/setup');
         }
       } catch (e) {
@@ -36,6 +34,7 @@ const Provider = ({ children }) => {
 
   const configContextValue = {
     config,
+    setConfig,
     fetchConfig,
     init,
     setInit,

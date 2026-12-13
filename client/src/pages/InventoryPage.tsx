@@ -7,7 +7,7 @@ import InventoryContext, {
   InventoryContextType,
 } from '@/context/InventoryContext'; // Assuming context type export
 import { useAuth } from '@/hooks/useAuth';
-import { ServerAPI } from '@/api';
+import ServerAPI from '@/api';
 import Button from '@/components/Button';
 import Table from '@/components/Table';
 import { wait, createArray, decapitalize } from '@/utils/util';

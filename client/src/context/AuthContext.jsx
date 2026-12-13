@@ -1,5 +1,5 @@
 import { createContext, useState, useCallback, useEffect } from 'react';
-import { ServerAPI } from '../api';
+import ServerAPI from '../api';
 import { useNavigate } from 'react-router-dom';
 import { useConfig } from '../hooks/useConfig';
 
@@ -11,25 +11,22 @@ const Provider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentPage, setCurrentPage] = useState('/login');
   const navigate = useNavigate();
-  const { init } = useConfig();
   useEffect(() => {
     const hydrate = async () => {
       console.log('auth hydrate');
-      if (init === 'true') {
-        console.log('from auth: need to init first');
-        navigate('/setup');
-        return;
-      }
       try {
         const res = await ServerAPI.authCheck();
+
         setUser(res.data.user);
         setLoginStatus({ message: res.data.authenticated, status: 1 });
         setIsAuthenticated(res.data.authenticated);
+        if (!isAuthenticated) {
+          navigate('/login');
+        }
       } catch (e) {
         setUser({});
         setLoginStatus({ message: '' });
         setIsAuthenticated(false);
-        navigate('/login');
       }
     };
     hydrate();

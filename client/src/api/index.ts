@@ -8,21 +8,25 @@ const api = axios.create({
   withCredentials: true,
 });
 
+const JsonHeaders = {
+  headers: { 'Content-Type': 'application/json' },
+};
+
 class ServerAPI {
-  static createUser = async (user: User) => {
-    return await api.post(`/users/create/initial`, user, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+  initialized = async () => {
+    return await api.get('/initialized', JsonHeaders);
   };
 
-  static submitConfig = async (config: Config) => {
-    return true;
+  createUser = async (user: User) => {
+    return await api.post(`/users/create/initial`, user, JsonHeaders);
+  };
+
+  submitConfig = async (config: Config) => {
+    return await api.post(`/setup`, config, JsonHeaders);
   };
 
   // this needs to be completel re-worked
-  static uploadFileDialogue = async (endpoint) => {
+  uploadFileDialogue = async (endpoint) => {
     return new Promise((res, rej) => {
       const fileInput = document.createElement('input');
       fileInput.type = 'file';
@@ -47,132 +51,95 @@ class ServerAPI {
     });
   };
 
-  static editItem = async (item) => {
+  editItem = async (item) => {
     const request = {
       item,
     };
-    return await api.post(`/items/${item.id}/edit`, request, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    return await api.post(`/items/${item.id}/edit`, request, JsonHeaders);
   };
 
-  static get = async (endpoint) => {
+  get = async (endpoint) => {
     return await api.get('/' + endpoint);
   };
 
-  static getItem = async (id) => {
+  getItem = async (id) => {
     return await api.get(`/items/${id}`);
   };
 
-  static getAllItems = async (searchTerm, quantity = 0) => {
+  getAllItems = async (searchTerm, quantity = 0) => {
     if (searchTerm) {
       const request = {
         searchTerm,
         quantity,
       };
       if (quantity) {
-        return await api.post(`/items/filter/quantity`, request, {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        });
+        return await api.post(`/items/filter/quantity`, request, JsonHeaders);
       }
-      return await api.post(`/items/filter`, request, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      return await api.post(`/items/filter`, request, JsonHeaders);
     }
     return await api.get(`/items/`);
   };
 
-  static getQuantityOfItems = async (searchTerm, quantity) => {
+  getQuantityOfItems = async (searchTerm, quantity) => {
     // if (searchTerm && quantity) {
     const request = {
       searchTerm,
       quantity,
     };
-    return await api.post(`/items/filter/quantity`, request, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    return await api.post(`/items/filter/quantity`, request, JsonHeaders);
   };
 
-  static addNewItemField = async (itemField) => {
-    return await api.post(`/field/add`, itemField, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+  addNewItemField = async (itemField) => {
+    return await api.post(`/field/add`, itemField, JsonHeaders);
   };
 
-  static deleteItemField = async (itemField, itemID) => {
+  deleteItemField = async (itemField, itemID) => {
     const details = {
       itemField,
       itemID,
     };
-    return await api.post('/field/delete', details, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    return await api.post('/field/delete', details, JsonHeaders);
   };
 
-  static deleteItemByID = async (itemID) => {
+  deleteItemByID = async (itemID) => {
     const body = {
       itemID,
     };
-    return await api.post('/items/delete', body, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    return await api.post('/items/delete', body, JsonHeaders);
   };
 
-  static addNewItem = async (item) => {
+  addNewItem = async (item) => {
     // console.log(item);
-    return await api.post(`/items/add`, item, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    return await api.post(`/items/add`, item, JsonHeaders);
   };
 
-  static getConfig = async () => {
+  getConfig = async () => {
     return await api.get(`/config`);
   };
 
-  static getNewId = async () => {
+  getNewId = async () => {
     return await api.get(`/newid`);
   };
 
-  static normalizeDatabase = async () => {
+  normalizeDatabase = async () => {
     return await api.get(`/normalize`);
   };
 
-  static authCheck = async () => {
+  authCheck = async () => {
     return await api.get('/auth/check');
   };
 
-  static login = async (credentials) => {
+  login = async (credentials) => {
     return await api
-      .post('/auth/login', credentials, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      .post('/auth/login', credentials, JsonHeaders)
       .catch((err) => {
         console.error('Error during login request:', err);
       });
   };
 
-  static logout = async () => {
+  logout = async () => {
     return await api.post('/auth/logout');
   };
 }
 
-export default ServerAPI;
-export { ServerAPI };
+export default new ServerAPI();
