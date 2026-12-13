@@ -1,24 +1,8 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { database } from '../prisma/db.ts';
+import { database } from '../prisma/db';
 import type { Request, Response } from 'express';
-
-interface User {
-  id: number;
-  username: string;
-  passwordHash: string;
-  role: 'admin' | 'user';
-  createdAt: Date;
-}
-
-export interface Session extends jwt.JwtPayload {
-  name: string;
-  role: string;
-}
-
-interface ErrorResponse {
-  message: string;
-}
+import type { User, ErrorResponse, Session } from '@/types';
 
 const genericError: ErrorResponse = {
   message: 'An error occured while processing your request',
@@ -45,7 +29,7 @@ const login = async (req: Request, res: Response) => {
 
   if (!user) throw new Error('The user is undefined');
 
-  bcrypt.compare(password, user.passwordHash, (err, isMatch) => {
+  bcrypt.compare(password, user.passwordHash as string, (err, isMatch) => {
     if (err) {
       console.error('Error comparing passwords:', err);
       return res.status(500).json(genericError);

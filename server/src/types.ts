@@ -1,10 +1,19 @@
 import type { JsonValue } from '@prisma/orm-postgres/target/codec-types';
+import jwt from 'jsonwebtoken';
+
+export interface Role {
+  role: number;
+}
 
 export interface Item {
   id: number;
+  createdAt: Date;
+  createdBy: string;
+  fields: JsonValue;
   name: string;
+  updatedAt: Date;
+  updatedBy: string;
   [key: string]: any;
-  fields?: Record<string, string>;
 }
 
 export interface ItemHistory {
@@ -15,6 +24,24 @@ export interface ItemHistory {
 
 export interface User {
   username: string;
-  password: string;
-  role?: string | undefined;
+  password?: string;
+  passwordHash?: string;
+  role?: 'user' | 'admin' | undefined;
+  preferences?: JsonValue;
+}
+
+export interface CreatedUser {
+  username: string;
+  passwordHash: string;
+  role?: 'user' | 'admin' | undefined;
+  preferences?: JsonValue;
+}
+
+export interface Session extends jwt.JwtPayload {
+  name: string;
+  role: string;
+}
+
+export interface ErrorResponse {
+  message: string;
 }

@@ -1,4 +1,5 @@
 // use prisma-8
+
 enum Role {
   admin
   user
@@ -26,7 +27,9 @@ model Item {
 
 model ItemHistory {
   id       Int      @id @default(autoincrement())
-  item     Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  item     Item     @relation(fields: [itemId
+  ], references: [id
+  ], onDelete: Cascade)
   itemId   Int
   snapshot Json // full item state at edit time
   editDate DateTime @default(now())

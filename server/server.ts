@@ -19,6 +19,7 @@ import { decapitalize } from '@/util';
 import { handleImport } from './src/HandleImport';
 import configFile from './config.json';
 import endpoints from '@/endpoints';
+import { User } from '@/types';
 
 const port = 3004;
 const server = express();
@@ -64,8 +65,22 @@ const validateAdmin = (request: Request) => {
   return true;
 };
 
-server.get(endpoints.status, async (req, res) => {
-  res.send(await db.healthcheck());
+server.get(endpoints.status, async (_req, res) => {
+  announceEndpoint(endpoints.status);
+  const healthy = await db.healthCheck();
+  if (healthy) {
+    return res.status(200).json({ healthy });
+  }
+  return res.status(500).json({ healthy });
+});
+
+server.get(endpoints.initialized, async (_req, res) => {
+  announceEndpoint(endpoints.initialized);
+  const initialized = await db.initialized();
+  if (initialized) {
+    return res.status(200).json({ initialized });
+  }
+  return res.status(200).json({ initialized });
 });
 
 // login auth post == form submission
@@ -81,9 +96,50 @@ server.post(endpoints.auth.logout, (req, res) => {
   return logout(req, res);
 });
 
-server.get(endpoints.users.get, async (_req, _res) => {
+server.get(endpoints.users.get, async (_req, res) => {
   announceEndpoint(endpoints.users.get);
-  return;
+  const users: User[] = await db.getAllUsers();
+  return res.status(200).json(users);
+});
+
+/**
+ * /users/create/initial
+ * Responsible for handling the creation of
+ * the first admin user for the app.
+ * Gets locked by editing a config file after user creation.
+ * ^^ the above is no longer true, it is locked/deactivated by
+ * checking for any existing user in the  db since the one-time
+ * setup will create the first user, thus disabling this endpoint.
+ *
+ * REQUIRES NO AUTHENTICATION TO HIT THIS ENDPOINT, which
+ * is why it gets locked. Probably a better way to do this.
+ */
+server.post(endpoints.users.create.initial, async (req, res) => {
+  const { username, password } = req.body;
+  const user: User = { username, password, role: 'admin' };
+  const result = await db.createUser(user);
+
+  if (result) {
+    return res.status(200).json({ message: 'success' });
+  }
+
+  return res.status(500).json({ message: 'failure' });
+});
+
+/**
+ * /users/create endpoint
+ * Makes a call to the database api to make a new user
+ */
+server.post(endpoints.users.create.post, async (req, res) => {
+  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
+
+  const result = await db.createUser(req.body);
+
+  if (result) {
+    return res.json({ message: 'success' });
+  }
+
+  return res.json({ message: 'failure' });
 });
 
 server.get(endpoints.items.get, async (req, res) => {
@@ -162,58 +218,16 @@ server.get(endpoints.config, (_request, response) => {
   response.json(configFile);
 });
 
-server.get(endpoints.setup, (req, res) => {
+server.post(endpoints.setup, (req, res) => {
   announceEndpoint(endpoints.setup);
   // recieve the logo file/link and banner text
   const { file, bannerText } = req.body;
   // update config file
   configFile.bannerText = bannerText;
-  configFile.logoPath = './uploads/images/' + file.name;
+  configFile.logoPath = './uploads/images/' + file?.name;
+  fs.writeFileSync('./config.json', JSON.stringify(configFile));
   // send config back for immediate state update
   res.json(configFile);
-});
-
-/**
- * /users/create/initial
- * Responsible for handling the creation of
- * the first admin user for the app.
- * Gets locked by editing a config file after user creation.
- * ^^ the above is no longer true, it is locked/deactivated by
- * checking for any existing user in the  db since the one-time
- * setup will create the first user, thus disabling this endpoint.
- *
- * REQUIRES NO AUTHENTICATION TO HIT THIS ENDPOINT, which
- * is why it gets locked. Probably a better way to do this.
- */
-server.post(endpoints.users.create.initial, async (req, res) => {
-  const { username, password } = req.body;
-  const user = { username, password, role: 'admin' };
-  const result = await db.createUser(user);
-
-  if (result) {
-    configFile.init = 'false';
-    fs.writeFileSync('config.tmp.json', JSON.stringify(configFile));
-    fs.renameSync('config.tmp.json', 'config.json');
-    return res.json({ message: 'success' });
-  }
-
-  return res.json({ message: 'failure' });
-});
-
-/**
- * /users/create endpoint
- * Makes a call to the database api to make a new user
- */
-server.post(endpoints.users.create.post, async (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-
-  const result = await db.createUser(req.body);
-
-  if (result) {
-    return res.json({ message: 'success' });
-  }
-
-  return res.json({ message: 'failure' });
 });
 
 /**
@@ -267,12 +281,25 @@ server.post(endpoints.items.field.delete, async (req, res) => {
   res.json({ message: 'invalid' });
 });
 
-const connection = await db.healthcheck();
+let awaitingConnection = true;
+let retryMs = 2000;
 
-if (connection) {
-  server.listen(port, async () => {
-    console.log(`Server is running on http://localhost:${port}`);
-  });
-} else {
-  console.log('Server is exiting, no database connection!');
+while (awaitingConnection) {
+  console.clear();
+  const connection = await db.healthCheck();
+
+  if (connection) {
+    awaitingConnection = false;
+    server.listen(port, async () => {
+      console.log(`Server is running on http://localhost:${port}`);
+    });
+  } else {
+    console.log(`Retrying in ${retryMs}ms....`);
+    awaitingConnection = true;
+  }
+
+  if (awaitingConnection) {
+    await new Promise((resolve) => setTimeout(resolve, retryMs));
+    retryMs += 500;
+  }
 }

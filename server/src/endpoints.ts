@@ -2,6 +2,7 @@ const endpoints = {
   root: '/',
   status: '/status',
   setup: '/setup',
+  initialized: '/initialized',
   config: '/config',
   users: {
     get: '/users',

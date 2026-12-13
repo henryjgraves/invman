@@ -1,5 +1,8 @@
 {
   "compilerOptions": {
+    "target": "es2025",
+
+    "types": ["jest", "node"],
     
     "paths": {
       "@/api": ["./src/api/index"],
@@ -8,6 +11,6 @@
       "@/prisma": ["./prisma/db"],
       "@/types": ["./src/types"],
       "@/endpoints": ["./src/endpoints"]
-    },
-  },
+    }
+  }
 }
