@@ -126,7 +126,9 @@ server.post(endpoints.auth.login, (request: Request, response: Response) => {
 server.get(endpoints.auth.check, (request: Request, response: Response) => {
   announceEndpoint(endpoints.auth.check);
   try {
-    return auth.check(request, response);
+    const result = auth.check(request, response);
+    // console.log(result);
+    return result;
   } catch (error) {
     logEndpointError(endpoints.auth.check, error);
   }

@@ -10,9 +10,11 @@ const Banner = () => {
 
   // pull config from server:
   useEffect(() => {
+    const controller = new AbortController();
     // making an api call on every re-render/mount, not good probably?
     // should cache this and use the cache instead if it is not null
     fetchConfig();
+    return () => controller.abort();
   }, [fetchConfig]);
 
   if (!config.bannerText) {

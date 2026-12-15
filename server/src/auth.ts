@@ -74,9 +74,9 @@ export const logout = (_req: Request, res: Response) => {
 
 export const check = (req: Request, res: Response) => {
   const token = req.cookies.token;
-  if (!token) {
-    return res.status(401).json({ authenticated: false });
-  }
+  // if (!token) {
+  //   return res.status(401).json({ authenticated: false });
+  // }
 
   try {
     const secret = validateSecret(process.env.JWT_SECRET);

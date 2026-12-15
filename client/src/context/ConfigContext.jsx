@@ -10,6 +10,7 @@ const Provider = ({ children }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    const controller = new AbortController();
     const hydrate = async () => {
       console.log('config hydrate');
       try {
@@ -25,6 +26,7 @@ const Provider = ({ children }) => {
       }
     };
     hydrate();
+    return () => controller.abort();
   }, []);
 
   const fetchConfig = useCallback(async () => {

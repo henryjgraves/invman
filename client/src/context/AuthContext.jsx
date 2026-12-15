@@ -14,19 +14,28 @@ const Provider = ({ children }) => {
     const controller = new AbortController();
     const hydrate = async () => {
       console.log('auth hydrate');
+      let authenticated = false;
+      let user = '';
+
       try {
         const res = await ServerAPI.authCheck();
-        setUser(res.data.user);
-        setLoginStatus({ message: res.data.authenticated, status: 1 });
-        setIsAuthenticated(res.data.authenticated);
-        console.log(`Authenticated: ${isAuthenticated}`);
+        user = res.data.user;
+        authenticated = res.data.authenticated;
+        console.log(`Authenticated: ${user.username}//${authenticated}`);
+        console.log('auth return data: ', res.data);
       } catch (e) {
-        setUser({});
-        setLoginStatus({ message: '' });
-        setIsAuthenticated(false);
+        console.error('Error while hydrating auth: ', error);
       }
-      if (!isAuthenticated) {
+
+      if (!authenticated) {
+        setUser({});
+        setLoginStatus({ message: 'Need to login', status: -1 });
+        setIsAuthenticated(false);
         navigate('/login');
+      } else {
+        setUser(user);
+        setLoginStatus({ message: 'Success', status: 1 });
+        setIsAuthenticated(true);
       }
     };
     hydrate();
