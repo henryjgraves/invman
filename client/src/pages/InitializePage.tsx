@@ -7,7 +7,6 @@
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useConfig } from '@/hooks/useConfig';
 import {
   Button,
   Description,
@@ -17,8 +16,10 @@ import {
   Label,
   TextField,
 } from '@heroui/react';
+
 import ServerAPI from '@/api';
 import type { Config } from '@/types';
+import { useConfig } from '@/hooks/useConfig';
 
 const InitializePage = () => {
   const { init, setInit, setConfig } = useConfig();
@@ -67,7 +68,7 @@ const InitializePage = () => {
     };
 
     if (username == '') console.log('Attempting to create user:', user);
-    const result = await ServerAPI.createUser(user);
+    const result = await ServerAPI.createInitialUser(user);
     if (result) {
       // user creation success
       console.log('User created successfully');

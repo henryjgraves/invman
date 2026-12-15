@@ -5,7 +5,7 @@ import Dashboard from '@/pages/DashboardPage.jsx';
 import Inventory from '@/pages/InventoryPage.js';
 import ItemPage from '@/pages/ItemPage.tsx';
 import Request from '@/pages/RequestPage.jsx';
-import Profile from '@/pages/ProfilePage.jsx';
+import Settings from '@/pages/SettingsPage.jsx';
 import ItemHistoryPage from '@/pages/ItemHistoryPage.jsx';
 import InitializePage from '@/pages/InitializePage';
 
@@ -25,7 +25,7 @@ const App = () => {
         <Route path="/items/:id" element={<ItemPage />} />
         <Route path="/items/history/:id" element={<ItemHistoryPage />} />
         <Route path="/request" element={<Request />} />
-        <Route path="/profile" element={<Profile />} />
+        <Route path="/settings" element={<Settings />} />
       </Routes>
     </>
   );

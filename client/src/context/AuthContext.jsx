@@ -1,7 +1,6 @@
 import { createContext, useState, useCallback, useEffect } from 'react';
 import ServerAPI from '../api';
 import { useNavigate } from 'react-router-dom';
-import { useConfig } from '../hooks/useConfig';
 
 const AuthContext = createContext();
 
@@ -9,28 +8,30 @@ const Provider = ({ children }) => {
   const [user, setUser] = useState({});
   const [loginStatus, setLoginStatus] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentPage, setCurrentPage] = useState('/login');
   const navigate = useNavigate();
+
   useEffect(() => {
+    const controller = new AbortController();
     const hydrate = async () => {
       console.log('auth hydrate');
       try {
         const res = await ServerAPI.authCheck();
-
         setUser(res.data.user);
         setLoginStatus({ message: res.data.authenticated, status: 1 });
         setIsAuthenticated(res.data.authenticated);
-        if (!isAuthenticated) {
-          navigate('/login');
-        }
+        console.log(`Authenticated: ${isAuthenticated}`);
       } catch (e) {
         setUser({});
         setLoginStatus({ message: '' });
         setIsAuthenticated(false);
       }
+      if (!isAuthenticated) {
+        navigate('/login');
+      }
     };
     hydrate();
-  }, [navigate, currentPage]);
+    return () => controller.abort();
+  }, [navigate]);
 
   const handleLogin = async (username, password) => {
     if (!username || !password) {
@@ -74,17 +75,10 @@ const Provider = ({ children }) => {
     return user;
   };
 
-  const applyPage = useCallback((page) => {
-    setCurrentPage(page);
-  }, []);
-
   let authContextValue = {
     handleLogin,
     handleLogout,
     getUser,
-    setCurrentPage,
-    applyPage,
-    currentPage,
     user,
     loginStatus,
     isAuthenticated,

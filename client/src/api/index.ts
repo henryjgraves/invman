@@ -17,8 +17,12 @@ class ServerAPI {
     return await api.get('/initialized', JsonHeaders);
   };
 
-  createUser = async (user: User) => {
+  createInitialUser = async (user: User) => {
     return await api.post(`/users/create/initial`, user, JsonHeaders);
+  };
+
+  createUser = async (user: User) => {
+    return await api.post(`/users/create`, user, JsonHeaders);
   };
 
   submitConfig = async (config: Config) => {
