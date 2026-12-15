@@ -1,5 +1,5 @@
 import { database } from '@/prisma';
-import type { CreatedUser, Item, User } from '@/types';
+import type { StoredUser, Item, User } from '@/types';
 import { NoCollectionClasses } from '@prisma/orm-postgres/orm-client';
 import { PostgresTransactionContext } from '@prisma/orm-postgres/runtime';
 import type { Contract } from '../../prisma/contract.d.ts';
@@ -40,50 +40,55 @@ class DatabaseAPI {
     return false;
   };
 
-  createUser = async (user: User, transaction?: DatabaseTransaction) => {
-    const run = async (dbtx: DatabaseTransaction) => {
-      if (!user.username || !user.password) {
-        return false;
-      }
+  createUser = async (user: User): Promise<User | null> => {
+    try {
+      return await database.transaction(async (dbtx: DatabaseTransaction) => {
+        if (!user.username || !user.password) {
+          return null;
+        }
 
-      const search = await dbtx.orm.public.User.whereUnique({
-        username: user.username,
-      }).first();
+        const search = await dbtx.orm.public.User.whereUnique({
+          username: user.username,
+        }).first();
 
-      console.log(search);
+        console.log(search);
 
-      if (search) {
-        console.log('username already exists:');
-        return false;
-      }
+        if (search) {
+          console.log('username already exists:');
+          return null;
+        }
 
-      // hash the users password string
-      const passwordHash = (await bcrypt.hash(user.password, 12)) as string;
-      const username = user.username;
-      const role = user.role as 'user' | 'admin' | undefined;
-      const preferences = { inventoryView: 'list' } as JsonValue;
+        // hash the users password string
+        const passwordHash = (await bcrypt.hash(user.password, 12)) as string;
+        const username = user.username;
+        const role = user.role as 'user' | 'admin' | undefined;
+        const preferences = { inventoryView: 'list' } as JsonValue;
 
-      const packedUser: CreatedUser = {
-        username: username,
-        passwordHash: passwordHash,
-        preferences: preferences,
-        role: role,
-      };
+        const packedUser: StoredUser = {
+          username,
+          passwordHash,
+          preferences,
+          role,
+        };
 
-      const result = await dbtx.orm.public.User.create(packedUser);
-
-      console.log(result);
-      if (result) {
-        return true;
-      } else {
-        return false;
-      }
-    };
-
-    return transaction ? run(transaction) : database.transaction(run);
+        return await dbtx.orm.public.User.create(packedUser);
+      });
+    } catch (error) {
+      console.error('Error creating user: ', error);
+    }
+    return null;
   };
 
-  getAllUsers = async () => {
+  createInitialUser = async (user: User): Promise<User | null> => {
+    return await database.transaction(async (dbtx) => {
+      // TOCOU race condition
+      const initialized = await this.initialized();
+      if (initialized) return null;
+      return await this.createUser(user);
+    });
+  };
+
+  getAllUsers = async (): Promise<User[]> => {
     const users: User[] = await database.orm.public.User.all();
     return users;
   };

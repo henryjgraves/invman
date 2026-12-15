@@ -5,23 +5,24 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
-import type { Request } from 'express';
 import cors from 'cors';
 import fs from 'fs';
 import multer from 'multer';
 import cookieParser from 'cookie-parser';
+import type { Request, Response } from 'express';
 
 import db from '@/api';
-
-import { login, check, logout, getSession, validateSession } from '@/auth';
-import { decapitalize } from '@/util';
+import auth from '@/auth';
 import configFile from './config.json';
 import endpoints from '@/endpoints';
-
 import type { User, Session } from '@/types';
+import { announceEndpoint, logEndpointError, errorResponse } from '@/util';
 
 const port = 3004;
 const server = express();
+
+let awaitingConnection = true;
+let retryMs = 2000;
 
 server.use(
   cors({
@@ -53,236 +54,334 @@ const upload = multer({
   },
 });
 
-const announceEndpoint = (endpoint: string) => {
-  console.log(`${endpoint} has been hit!`);
-};
-
-const validateAdmin = (request: Request) => {
-  const session = getSession(request) as Session;
-  if (!session) return false;
-  if (session.role === 'user') return false;
-  return true;
-};
-
-server.get(endpoints.status, async (_req, res) => {
-  announceEndpoint(endpoints.status);
-  const healthy = await db.healthCheck();
-  if (healthy) {
-    return res.status(200).json({ healthy });
-  }
-  return res.status(500).json({ healthy });
-});
-
-server.get(endpoints.initialized, async (_req, res) => {
-  announceEndpoint(endpoints.initialized);
-  const initialized = await db.initialized();
-  if (initialized) {
-    return res.status(200).json({ initialized });
-  }
-  return res.status(200).json({ initialized });
-});
-
-// login auth post == form submission
-server.post(endpoints.auth.login, (req, res) => {
-  return login(req, res);
-});
-
-server.get(endpoints.auth.check, (req, res) => {
-  return check(req, res);
-});
-
-server.post(endpoints.auth.logout, (req, res) => {
-  return logout(req, res);
-});
-
-server.get(endpoints.users.get, async (_req, res) => {
-  announceEndpoint(endpoints.users.get);
-  const users: User[] = await db.getAllUsers();
-  return res.status(200).json(users);
+/**
+ * root endpoint
+ */
+server.get(endpoints.root, (request: Request, response: Response) => {
+  if (!auth.validateSession(request)) return errorResponse(response);
+  announceEndpoint(endpoints.root);
 });
 
 /**
- * /users/create/initial
- * Responsible for handling the creation of
- * the first admin user for the app.
- * Gets locked by editing a config file after user creation.
- * ^^ the above is no longer true, it is locked/deactivated by
- * checking for any existing user in the  db since the one-time
- * setup will create the first user, thus disabling this endpoint.
- *
- * REQUIRES NO AUTHENTICATION TO HIT THIS ENDPOINT, which
- * is why it gets locked. Probably a better way to do this.
+ * HealthCheck endpoint, verifies database connection from the server
  */
-server.post(endpoints.users.create.initial, async (req, res) => {
-  const { username, password } = req.body;
-  const user: User = { username, password, role: 'admin' };
-  const result = await db.createUser(user);
+server.get(endpoints.status, async (_request: Request, response: Response) => {
+  announceEndpoint(endpoints.status);
+  try {
+    const healthy = await db.healthCheck();
 
-  if (result) {
-    return res.status(200).json({ message: 'success' });
+    if (healthy) {
+      return response.status(200).json({ healthy });
+    }
+
+    return response.status(500).json({ healthy });
+  } catch (error) {
+    logEndpointError(endpoints.status, error);
   }
 
-  return res.status(500).json({ message: 'failure' });
+  return errorResponse(response);
 });
+
+/**
+ * Check app initialization state
+ * (has the user gone through setup?)
+ */
+server.get(
+  endpoints.initialized,
+  async (_request: Request, response: Response) => {
+    announceEndpoint(endpoints.initialized);
+    try {
+      const initialized = await db.initialized();
+
+      if (initialized) {
+        return response.status(200).json({ initialized });
+      }
+
+      return response.status(200).json({ initialized });
+    } catch (error) {
+      logEndpointError(endpoints.initialized, error);
+    }
+
+    return errorResponse(response);
+  },
+);
+
+/**
+ * login endpoint
+ */
+server.post(endpoints.auth.login, (request: Request, response: Response) => {
+  announceEndpoint(endpoints.auth.login);
+  try {
+    return auth.login(request, response);
+  } catch (error) {
+    logEndpointError(endpoints.auth.login, error);
+  }
+
+  return errorResponse(response);
+});
+
+/**
+ * auth check endpoint, used for client hydration
+ */
+server.get(endpoints.auth.check, (request: Request, response: Response) => {
+  announceEndpoint(endpoints.auth.check);
+  try {
+    return auth.check(request, response);
+  } catch (error) {
+    logEndpointError(endpoints.auth.check, error);
+  }
+
+  return errorResponse(response);
+});
+
+/**
+ * logout endpoint
+ */
+server.post(endpoints.auth.logout, (request: Request, response: Response) => {
+  if (!auth.validateSession(request)) return errorResponse(response);
+  announceEndpoint(endpoints.auth.logout);
+  try {
+    return auth.logout(request, response);
+  } catch (error) {
+    logEndpointError(endpoints.auth.logout, error);
+  }
+
+  return errorResponse(response);
+});
+
+/**
+ * Returns all users, could theoretically
+ * return a butt-load of data, might need to
+ * take another look at this endpoint. Should it exist?
+ */
+server.get(
+  endpoints.users.get,
+  async (request: Request, response: Response) => {
+    if (!auth.validateSession(request)) return errorResponse(response);
+    announceEndpoint(endpoints.users.get);
+    try {
+      const users: User[] = await db.getAllUsers();
+      return response.status(200).json(users);
+    } catch (error) {
+      logEndpointError(endpoints.users.get, error);
+    }
+
+    return errorResponse(response);
+  },
+);
+
+/**
+ * @description Handles the creation of the initial administrator user upon application startup.
+ * It expects 'username' and 'password' in the request body. The user created
+ * will automatically be assigned the 'admin' role.
+ *
+ * @param {Request} request - The Express Request object containing the user credentials (body).
+ * @param {Response} response - The Express Response object used to send status and JSON data.
+ * @returns {Promise<void>} A promise that resolves when the response is sent.
+ *
+ * @throws {Error} Calls errorResponse(response) if the initial user already exists or creation fails.
+ *
+ * @example
+ * // POST /api/users/initial-admin
+ * // Body: { "username": "john_doe", "password": "securepassword" }
+ */
+server.post(
+  endpoints.users.create.initial,
+  async (request: Request, response: Response) => {
+    // we need some extra checks here for full-blown production grade
+    // code. Ephemeral tokens or something. Lots of checks happen within
+    // createInitialUser.
+    const { username, password } = request.body;
+    const user: User = { username, password, role: 'admin' };
+
+    const result = await db.createInitialUser(user);
+
+    if (result) {
+      return response.status(201).json({ message: 'success' });
+    }
+
+    return errorResponse(response);
+  },
+);
 
 /**
  * /users/create endpoint
  * Makes a call to the database api to make a new user
  */
-server.post(endpoints.users.create.post, async (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
+server.post(
+  endpoints.users.create.post,
+  async (request: Request, response: Response) => {
+    if (!auth.validateAdmin(request)) return errorResponse(response);
 
-  const result = await db.createUser(req.body);
+    const result = await db.createUser(request.body);
 
-  if (result) {
-    return res.json({ message: 'success' });
-  }
+    if (result) {
+      return response.status(201).json({ message: 'success' });
+    }
 
-  return res.json({ message: 'failure' });
-});
+    return errorResponse(response);
+  },
+);
 
-server.get(endpoints.items.get, async (req, res) => {
-  announceEndpoint(endpoints.items.get);
-  const session = getSession(req) as Session;
-  if (!validateSession(session)) return res.json({ message: 'invalid' });
-  const items = await db.getAllItems();
-  return res.json({ items });
-});
+/**
+ * Same as getAllUsers, could return a LOT of data.
+ * Should this exist? More control?
+ */
+server.get(
+  endpoints.items.get,
+  async (request: Request, response: Response) => {
+    announceEndpoint(endpoints.items.get);
+    if (!auth.validateSession(request)) return errorResponse(response);
+    const items = await db.getAllItems();
+    return response.json({ items });
+  },
+);
 
-server.get(endpoints.items.id.get, async (req, res) => {
-  const session = getSession(req);
-  if (!validateSession(session)) return res.json({ message: 'invalid' });
-  console.log('/items/id endpoint hit');
-  const itemID = parseInt(req.url.split('/')[2]);
-  const item = await db.getItemByID(itemID);
-  return res.json(item);
-});
+/**
+ * Gets an item by it's id and returns it.
+ */
+server.get(
+  endpoints.items.id.get,
+  async (request: Request, response: Response) => {
+    if (!auth.validateSession(request)) return errorResponse(response);
+    console.log('/items/id endpoint hit');
+    const itemID = parseInt(request.url.split('/')[2]);
+    const item = await db.getItemByID(itemID);
+    return response.status(200).json(item);
+  },
+);
 
-server.post(endpoints.items.id.edit, async (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  announceEndpoint(endpoints.items.id.edit);
-  const updatedItem = await db.updateItem(req.body.item);
-  if (updatedItem) {
-    return res.json(true);
-  }
-  return res.json(false);
-});
+/**
+ * Edits an item by over-writing it's db version.
+ * Data comes from client, lots of checks in the updateItem function.
+ * Uses atomic transactions to ensure no TOCTOU.
+ */
+server.post(
+  endpoints.items.id.edit,
+  async (request: Request, response: Response) => {
+    if (!auth.validateAdmin(request)) return errorResponse(response);
 
-server.post(endpoints.items.add, async (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  const result = await db.addItem(req.body);
-  if (result !== null) {
-    res.json({ message: 'success' });
-  }
-});
+    announceEndpoint(endpoints.items.id.edit);
 
-server.post(endpoints.items.delete, async (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  const result = await db.deleteItemByID(req.body.itemID);
-  return res.json(result);
-});
+    const session: Session = auth.getSession(request);
+    console.log('session name (should be username): ', session.name);
 
-server.post(endpoints.items.filter.post, async (req, res) => {
-  const session = getSession(req);
-  if (!validateSession(session)) return res.json({ message: 'invalid' });
-  // rate limiting required and/or better logic
-  const { searchTerm } = req.body;
-  const items = await db.getItemsFiltered(searchTerm);
-  if (items) return res.json(items);
-  return res.json(null);
-});
+    try {
+      const updatedItem = await db.updateItem(request.body.item, session.name);
+      if (updatedItem) {
+        return response.status(200).json(true);
+      }
+    } catch (error) {
+      console.log(`Error at ${endpoints.items.id.edit} endpoint: `, error);
+    }
 
-server.post(endpoints.items.filter.quantity, async (req, res) => {
-  const session = getSession(req);
-  if (!validateSession(session)) return res.json({ message: 'invalid' });
-  announceEndpoint(endpoints.items.filter.quantity);
-  // console.log(req.body
-  const items = await db.getQuantityOfItems(
-    req.body.searchTerm,
-    req.body.quantity,
-  );
-  return res.json(items);
-});
+    return response.status(500).json(false);
+  },
+);
 
-server.get(endpoints.root, (req, res) => {
-  announceEndpoint(endpoints.root);
-  const session = getSession(req);
-  if (!validateSession(session)) return res.json({ message: 'invalid' });
+/**
+ * Adds a new item to the database.
+ */
+server.post(
+  endpoints.items.add,
+  async (request: Request, response: Response) => {
+    if (!auth.validateAdmin(request)) return errorResponse(response);
+    const result = await db.addItem(request.body);
+    if (result !== null) {
+      response.status(201).json({ message: 'success' });
+    }
 
-  console.log('/ root endpoint hit');
-});
+    return errorResponse(response);
+  },
+);
 
-server.get(endpoints.config, (_request, response) => {
+/**
+ * Deletes an item from the database.
+ */
+server.post(
+  endpoints.items.delete,
+  async (request: Request, response: Response) => {
+    if (!auth.validateAdmin(request)) return errorResponse(response);
+    const result = await db.deleteItemByID(request.body.itemID);
+    return response.json(result);
+  },
+);
+
+/**
+ * Returns a list of items filtered by a search term.
+ */
+server.post(
+  endpoints.items.filter.post,
+  async (request: Request, response: Response) => {
+    if (!auth.validateSession(request)) return errorResponse(response);
+    const { searchTerm } = request.body;
+    const items = await db.getItemsFiltered(searchTerm);
+    return response.json(items);
+  },
+);
+
+/**
+ * Returns a list of items filtered by a search term,
+ * limited bv quantity
+ */
+server.post(
+  endpoints.items.filter.quantity,
+  async (request: Request, response: Response) => {
+    if (!auth.validateSession(request)) return errorResponse(response);
+    announceEndpoint(endpoints.items.filter.quantity);
+    // console.log(req.body
+    const items = await db.getQuantityOfItems(
+      request.body.searchTerm,
+      request.body.quantity,
+    );
+    return response.json(items);
+  },
+);
+
+/**
+ * Returns the current server config file
+ */
+server.get(endpoints.config, (_request: Request, response: Response) => {
   announceEndpoint(endpoints.config);
   response.json(configFile);
 });
 
-server.post(endpoints.setup, (req, res) => {
+/**
+ * Modifies the server config file
+ */
+server.post(endpoints.setup, (request: Request, response: Response) => {
+  if (!auth.validateSession(request)) return errorResponse(response);
   announceEndpoint(endpoints.setup);
-  // recieve the logo file/link and banner text
-  const { file, bannerText } = req.body;
-  // update config file
-  configFile.bannerText = bannerText;
-  configFile.logoPath = './uploads/images/' + file?.name;
-  fs.writeFileSync('./config.json', JSON.stringify(configFile));
-  // send config back for immediate state update
-  res.json(configFile);
+  const { file, bannerText } = request.body;
+  try {
+    configFile.bannerText = bannerText;
+    configFile.logoPath = './uploads/images/' + file?.name;
+    fs.writeFileSync('./config.json', JSON.stringify(configFile));
+  } catch (error) {
+    console.error(`Error writing to config file: `, error);
+  }
+  response.status(200).json(configFile);
 });
 
 /**
  * /inventory/import endpoint
  * Takes a CSV / XLXS file and imports it into
- * the database as a bunch of items.
+ * the database as a bunch of item records
  */
-server.post(endpoints.inventory.import, upload.single('file'), (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  return res.json(handleImport(req, res));
-});
+server.post(
+  endpoints.inventory.import,
+  upload.single('file'),
+  (request: Request, response: Response) => {
+    if (!auth.validateAdmin(request)) return errorResponse(response);
+    return response
+      .status(501)
+      .json({ message: 'File upload not yet implemented' });
+  },
+);
 
 /**
- * /items/field/add endpoint
- * Adds a field and it's value to an existing item
+ * Main server start, await database connection via polling.
  */
-server.post(endpoints.items.field.add, async (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  announceEndpoint(endpoints.items.field.add);
-
-  const { item } = req.body;
-  const result = await db.updateItem(item);
-
-  if (result) {
-    return res.status(200).json({ message: 'success' });
-  }
-
-  return res.status(500).json({ message: 'failure' });
-});
-
-/**
- * TODO: Adapt to Postgres
- * /field/delete is currently deprecated
- */
-server.post(endpoints.items.field.delete, async (req, res) => {
-  if (!validateAdmin(req)) return res.json({ message: 'invalid' });
-  console.log('item field delete endpoint hit');
-  const field = req.body.itemField.toLowerCase();
-  let item = await db.getItemByID(req.body.itemID);
-  for (let key in item) {
-    let compareField = '';
-    for (let c = 0; c < key.length; c++) {
-      compareField += decapitalize(key[c]);
-    }
-    if (compareField === field) {
-      console.log('deleting', key);
-      delete item[key];
-    }
-  }
-
-  res.json({ message: 'invalid' });
-});
-
-let awaitingConnection = true;
-let retryMs = 2000;
-
 while (awaitingConnection) {
   console.clear();
   const connection = await db.healthCheck();

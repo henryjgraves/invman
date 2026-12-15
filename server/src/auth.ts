@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { database } from '../prisma/db';
 import type { Request, Response } from 'express';
-import type { User, ErrorResponse, Session } from '@/types';
+import type { StoredUser, ErrorResponse, Session } from '@/types';
 
 const genericError: ErrorResponse = {
   message: 'An error occured while processing your request',
@@ -16,11 +16,11 @@ const validateSecret = (secret: string | undefined): string => {
   return secret;
 };
 
-const login = async (req: Request, res: Response) => {
-  const users: User[] = await database.orm.public.User.all();
+export const login = async (req: Request, res: Response) => {
+  const users: StoredUser[] = await database.orm.public.User.all();
   const { username, password } = req.body;
 
-  const user: User | undefined = users.find((user) => {
+  const user: StoredUser | undefined = users.find((user) => {
     if (user.username === username) {
       return user;
     }
@@ -67,12 +67,12 @@ const login = async (req: Request, res: Response) => {
   });
 };
 
-const logout = (_req: Request, res: Response) => {
+export const logout = (_req: Request, res: Response) => {
   res.clearCookie('token');
   return res.status(200).json({ message: 'logged out' });
 };
 
-const check = (req: Request, res: Response) => {
+export const check = (req: Request, res: Response) => {
   const token = req.cookies.token;
   if (!token) {
     return res.status(401).json({ authenticated: false });
@@ -93,16 +93,38 @@ const check = (req: Request, res: Response) => {
   }
 };
 
-const getSession = (request: Request): Session => {
+export const getSession = (request: Request): Session => {
   return jwt.verify(
     request.cookies.token,
     process.env.JWT_SECRET as string,
   ) as Session;
 };
 
-const validateSession = (session: string | Session) => {
-  if (!session) return false;
+export const validateSession = (request: Request) => {
+  if (!getSession(request)) return false;
   return true;
 };
 
-export { login, check, logout, getSession, validateSession };
+export const validateAdmin = (request: Request) => {
+  const session = getSession(request) as Session;
+
+  if (!session || session.role === 'user') {
+    return false;
+  }
+
+  return true;
+};
+
+export const getSessionUser = (request: Request): string => {
+  return getSession(request).name;
+};
+
+export default {
+  login,
+  logout,
+  check,
+  validateSession,
+  validateAdmin,
+  getSession,
+  getSessionUser,
+};

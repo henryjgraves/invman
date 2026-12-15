@@ -1,3 +1,6 @@
+import type { Session } from '@/types';
+import type { Request, Response } from 'express';
+
 export const capitalize = (string: string) => {
   if (!string) return '';
   const stringArray: string[] = string.split('');
@@ -18,4 +21,16 @@ export const createArray = (object: Object) => {
     array.push({ key, val });
   }
   return array;
+};
+
+export const announceEndpoint = (endpoint: string) => {
+  console.log(`${endpoint} has been hit!`);
+};
+
+export const errorResponse = (response: Response) => {
+  return response.status(500).json({ message: 'failure' });
+};
+
+export const logEndpointError = (endpoint: string, error: any) => {
+  console.error(`Error at ${endpoint}: `, error);
 };

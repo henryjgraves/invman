@@ -25,12 +25,11 @@ export interface ItemHistory {
 export interface User {
   username: string;
   password?: string;
-  passwordHash?: string;
   role?: 'user' | 'admin' | undefined;
   preferences?: JsonValue;
 }
 
-export interface CreatedUser {
+export interface StoredUser {
   username: string;
   passwordHash: string;
   role?: 'user' | 'admin' | undefined;
