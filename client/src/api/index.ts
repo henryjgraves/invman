@@ -25,6 +25,10 @@ class ServerAPI {
     return await api.post(`/users/create`, user, JsonHeaders);
   };
 
+  updateUser = async (user: User) => {
+    return await api.post(`/users/update`, user, JsonHeaders);
+  };
+
   submitConfig = async (config: Config) => {
     return await api.post(`/setup`, config, JsonHeaders);
   };

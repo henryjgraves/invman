@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'f26784276849d2b14c8e6679e91083307383e2f7b2841fbd0c175c6984c082e1'>;
+  StorageHashBase<'0e26a80cdbce46524973f8325b94ad452db768766fd1108855b6ebed4934b486'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -340,10 +340,12 @@ export namespace Models {
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     id: FieldOutputTypes['public']['User']['id'];
+    lastUpdated: FieldOutputTypes['public']['User']['lastUpdated'];
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     preferences: FieldOutputTypes['public']['User']['preferences'];
     role: FieldOutputTypes['public']['User']['role'];
     username: FieldOutputTypes['public']['User']['username'];
+    version: FieldOutputTypes['public']['User']['version'];
     readonly [RelationKeys]?: never;
   };
 }
@@ -524,6 +526,14 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly lastUpdated: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly passwordHash: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -554,6 +564,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
@@ -720,6 +740,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly lastUpdated: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly passwordHash: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -736,6 +764,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -744,10 +776,12 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly lastUpdated: { readonly column: 'lastUpdated' };
                 readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly preferences: { readonly column: 'preferences' };
                 readonly role: { readonly column: 'role' };
                 readonly username: { readonly column: 'username' };
+                readonly version: { readonly column: 'version' };
               };
             };
           };

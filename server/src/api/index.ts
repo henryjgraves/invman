@@ -14,6 +14,11 @@ interface DatabaseTransaction extends PostgresTransactionContext<
 class DatabaseAPI {
   constructor() {}
 
+  /**
+   * @name initialized
+   * @description Checks if the app has been initialized
+   * @returns
+   */
   initialized = async () => {
     try {
       const user: User | null = await database.orm.public.User.first();
@@ -28,6 +33,10 @@ class DatabaseAPI {
     return false;
   };
 
+  /**
+   * @name healthCheck
+   * @returns
+   */
   healthCheck = async () => {
     console.log('\nInitiating database healthcheck...\n');
     try {
@@ -40,6 +49,11 @@ class DatabaseAPI {
     return false;
   };
 
+  /**
+   * @name createUser
+   * @param user
+   * @returns
+   */
   createUser = async (user: User): Promise<User | null> => {
     try {
       return await database.transaction(async (dbtx: DatabaseTransaction) => {
@@ -51,7 +65,7 @@ class DatabaseAPI {
           username: user.username,
         }).first();
 
-        console.log(search);
+        console.log('existing username? (null is good): ', search);
 
         if (search) {
           console.log('username already exists:');
@@ -79,6 +93,11 @@ class DatabaseAPI {
     return null;
   };
 
+  /**
+   * @name createInitialUser
+   * @param user
+   * @returns
+   */
   createInitialUser = async (user: User): Promise<User | null> => {
     return await database.transaction(async (dbtx) => {
       // TOCOU race condition
@@ -88,17 +107,75 @@ class DatabaseAPI {
     });
   };
 
+  /**
+   * @name updateUser
+   * @param user The updated user to update.
+   * @description The user object passed in *is* the user to be updated
+   * user *is* the updated user. Re-write database entry by id.
+   */
+  updateUser = async (user: User): Promise<User | null> => {
+    const { role, preferences, username, password } = user;
+
+    try {
+      return await database.transaction(async (dbtx) => {
+        const atomicEditTime = new Date();
+
+        const currentUserState = await dbtx.orm.public.User.whereUnique({
+          username, // no two users can have the same username
+        }).first();
+
+        if (!currentUserState) return null;
+        const { lastUpdated, version, passwordHash, ...rest } =
+          currentUserState;
+
+        const updatedUser = dbtx.orm.public.User.where({
+          username,
+          passwordHash,
+          version,
+        }).update({
+          username,
+          passwordHash: password
+            ? ((await bcrypt.hash(password, 12)) as string)
+            : passwordHash,
+          role,
+          preferences,
+          version: version + 1,
+          lastUpdated: atomicEditTime,
+        });
+
+        return updatedUser;
+      });
+    } catch (error) {
+      console.error('Error updating user: ', error);
+    }
+
+    return null;
+  };
+
+  /**
+   * @name getAllUsers
+   * @returns
+   */
   getAllUsers = async (): Promise<User[]> => {
     const users: User[] = await database.orm.public.User.all();
     return users;
   };
 
+  /**
+   * @name getAllItems
+   * @returns
+   */
   getAllItems = async () => {
     const items: Item[] = await database.orm.public.Item.all();
     return items;
   };
 
-  getItemByID = async (id: number) => {
+  /**
+   * @name getItemById
+   * @param id
+   * @returns
+   */
+  getItemById = async (id: number) => {
     try {
       return await database.orm.public.Item.whereUnique({
         id,
@@ -112,11 +189,11 @@ class DatabaseAPI {
 
   /**
    * @name filterItems
-   * @description Attempts to filter by value first,
+   * @description [HELPER FUNCTION] Attempts to filter by value first,
    *              if nothing is found, resorts to key names.
    * @param items
    * @param searchTerm
-   * @returns
+   * @returns A list of items
    */
   filterItems = async (items: Item[], searchTerm: string) => {
     const filteredByValue = items.filter((item: Item) => {
@@ -192,7 +269,7 @@ class DatabaseAPI {
    * @param id The id of the item to delete.
    * @returns Item | null - A copy of the deleted item or null.
    */
-  deleteItemByID = async (id: number): Promise<Item | null> => {
+  deleteItemById = async (id: number): Promise<Item | null> => {
     try {
       // what do we do about this items history? Scrap it?
       // -- yes, warn the use this will happen and there's no coming back.

@@ -1,4 +1,4 @@
-import { createContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useState, useRef, useEffect } from 'react';
 import ServerAPI from '../api';
 import { useNavigate } from 'react-router-dom';
 
@@ -10,7 +10,11 @@ const Provider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
 
+  const authenticationCheck = useRef(false);
+
   useEffect(() => {
+    if (authenticationCheck.current) return;
+
     const controller = new AbortController();
     const hydrate = async () => {
       console.log('auth hydrate');
@@ -21,15 +25,20 @@ const Provider = ({ children }) => {
         const res = await ServerAPI.authCheck();
         user = res.data.user;
         authenticated = res.data.authenticated;
+
         console.log(`Authenticated: ${user.username}//${authenticated}`);
         console.log('auth return data: ', res.data);
-      } catch (e) {
-        console.error('Error while hydrating auth: ', error);
+      } catch (error) {
+        console.error(
+          'Error while hydrating auth, not authenticated!: ',
+          error,
+        );
+        navigate('/login');
       }
 
       if (!authenticated) {
         setUser({});
-        setLoginStatus({ message: 'Need to login', status: -1 });
+        setLoginStatus({ message: '', status: -1 });
         setIsAuthenticated(false);
         navigate('/login');
       } else {
@@ -37,10 +46,11 @@ const Provider = ({ children }) => {
         setLoginStatus({ message: 'Success', status: 1 });
         setIsAuthenticated(true);
       }
+      authenticationCheck.current = true;
     };
     hydrate();
     return () => controller.abort();
-  }, [navigate]);
+  }, [navigate, ServerAPI, isAuthenticated]);
 
   const handleLogin = async (username, password) => {
     if (!username || !password) {

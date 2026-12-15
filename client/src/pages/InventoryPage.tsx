@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Card from '@/components/Card';
 import Navigator from '@/components/Navigator';
 import { ADMIN_ROLE } from '@/constants/userConstants';
@@ -26,7 +26,6 @@ const Inventory = () => {
   const [importing, setImporting] = useState<boolean>(false);
   // get default grid style from user preferences
   const { user } = useAuth();
-
   const [listStyle, setListStyle] = useState<'list' | 'grid'>('list');
 
   const initializeListViewStyle = useCallback(() => {

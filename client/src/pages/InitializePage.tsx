@@ -20,6 +20,7 @@ import {
 import ServerAPI from '@/api';
 import type { Config } from '@/types';
 import { useConfig } from '@/hooks/useConfig';
+import { useAuth } from '@/hooks/useAuth';
 
 const InitializePage = () => {
   const { init, setInit, setConfig } = useConfig();
@@ -29,8 +30,10 @@ const InitializePage = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   // Config setup states
-  const [bannerText, setBannerText] = useState('');
+  const [bannerText, setBannerText] = useState('Inventory Manager');
+  const [logoToggle, setLogoToggle] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoLink, setLogoLink] = useState('');
 
   const navigate = useNavigate();
 
@@ -73,8 +76,8 @@ const InitializePage = () => {
       // user creation success
       console.log('User created successfully');
       // Transition to config stage or next step
-      setConfigStage('complete');
       setInit(true);
+      setConfigStage('complete');
     } else {
       // failureeeee
       console.error('Failed to create user');
@@ -84,7 +87,13 @@ const InitializePage = () => {
   const renderWelcomeSplash = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
-        <div className="text-center mb-12">
+        <img
+          className="pt-50"
+          height="100"
+          width="100"
+          src="./public/logo.png"
+        />
+        <div className="text-center mb-120">
           <h1 className="text-4xl font-bold text-gray-900">Welcome!</h1>
           <p className="mt-2 pb-10 text-lg text-gray-600">
             Lets go through a bit of setup.
@@ -113,14 +122,15 @@ const InitializePage = () => {
         <Form className="w-full max-w-xl flex flex-col gap-8 p-8 border rounded-xl shadow-lg bg-white">
           {/* Banner Text Field */}
           <div>
-            <Label htmlFor="bannerText">Banner Text</Label>
+            <Label aria-label="Banner Text" htmlFor="bannerText">
+              Banner Text
+            </Label>
             <TextField
               id="bannerText"
               name="bannerText"
               type="text"
               value={bannerText}
               onChange={(value) => setBannerText(value)}
-              placeholder="Enter your company/organization name or slogan"
             >
               <Input />
               <Description className="text-sm text-gray-500 mt-2">
@@ -131,32 +141,61 @@ const InitializePage = () => {
           </div>
 
           {/* Logo Upload Field */}
-          <div>
-            <TextField>
-              <Label htmlFor="logoUpload">Logo File</Label>
-              <Input
-                id="logoUpload"
-                type="file"
-                onChange={(e) => {
-                  const file = e.target.files ? e.target.files[0] : null;
-                  setLogoFile(file);
-                  console.log(file);
-                }}
-                className="cursor-pointer p-2 border rounded-md bg-gray-50 hover:bg-gray-100"
-              />
-              {logoFile && (
-                <p className="text-sm text-green-600 mt-1">
-                  Selected file: {logoFile.name}
-                </p>
-              )}
-              <Description className="text-sm text-gray-500 mt-2">
-                Upload your company logo (PNG recommended).
-              </Description>
-              <FieldError />
-            </TextField>
-          </div>
+          {logoToggle ? (
+            <div>
+              <TextField>
+                <Label htmlFor="logoUpload">
+                  Logo Image <text className="text-gray-500">(optional)</text>
+                </Label>
+                <Input
+                  id="logoUpload"
+                  type="file"
+                  onChange={(e) => {
+                    const file = e.target.files ? e.target.files[0] : null;
+                    setLogoFile(file);
+                    console.log(file);
+                  }}
+                  className="cursor-pointer p-2 border rounded-md bg-gray-50 hover:bg-gray-100"
+                />
+                {logoFile && (
+                  <p className="text-sm text-green-600 mt-1">
+                    Selected file: {logoFile.name}
+                  </p>
+                )}
 
+                <Description className="text-sm text-gray-500 mt-2">
+                  Use your company/org logo (PNG recommended).
+                </Description>
+                <FieldError />
+              </TextField>
+            </div>
+          ) : (
+            <div>
+              <Label htmlFor="logoLink">
+                Logo Image <text className="text-gray-500">(optional)</text>
+              </Label>
+
+              <TextField
+                id="logoLink"
+                name="logoLink"
+                type="text"
+                value={logoLink}
+                onChange={(value) => setLogoLink(value)}
+                placeholder="Provide a link to an image"
+              >
+                <Input />
+                <Description className="text-sm text-gray-500 mt-2">
+                  Use your company/org logo (PNG recommended)
+                </Description>
+              </TextField>
+            </div>
+          )}
           {/* Buttons */}
+          <center>
+            <Button onClick={() => setLogoToggle(!logoToggle)}>
+              {logoToggle ? 'Use An Image Link Instead' : 'Or File Upload'}
+            </Button>
+          </center>
           <div className="flex gap-3 pt-4">
             <Button
               type="submit"
@@ -270,7 +309,10 @@ const InitializePage = () => {
               type="reset"
               variant="secondary"
               className="w-full"
-              onClick={() => setConfigStage('config')}
+              onClick={(e) => {
+                e.preventDefault();
+                setConfigStage('config');
+              }}
             >
               Back
             </Button>
@@ -288,7 +330,13 @@ const InitializePage = () => {
           <p className="mt-2 pb-10 text-lg text-gray-600">
             Click here to continue to the login page.
           </p>
-          <Button onClick={() => navigate('/login')}>Continue</Button>
+          <Button
+            onClick={() => {
+              navigate('/login');
+            }}
+          >
+            Continue
+          </Button>
         </div>
       </div>
     );

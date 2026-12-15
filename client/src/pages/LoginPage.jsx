@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useContext } from 'react';
 import AuthContext from '../context/AuthContext.jsx';
+import { useConfig } from '@/hooks/useConfig';
 import Button from '../components/Button.jsx';
+import ServerAPI from '@/api';
 
 const LoginBox = () => {
   const {
@@ -17,8 +19,13 @@ const LoginBox = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const isHydrated = () => {
-      if (isAuthenticated) {
+    const isHydrated = async () => {
+      const init = await ServerAPI.initialized();
+      if (!init.data.initialized) {
+        navigate('/setup');
+      }
+      const auth = await ServerAPI.authCheck();
+      if (auth.data.authenticated) {
         navigate('/dashboard');
       }
     };
@@ -112,7 +119,6 @@ const LoginBox = () => {
           secondary
           className="mt-2 w-full"
           onClick={() => {
-            setCurrentPage('/request');
             navigate('/request');
           }}
         >

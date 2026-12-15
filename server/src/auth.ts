@@ -93,7 +93,8 @@ export const check = (req: Request, res: Response) => {
   }
 };
 
-export const getSession = (request: Request): Session => {
+export const getSession = (request: Request): Session | null => {
+  if (!request.cookies.token) return null;
   return jwt.verify(
     request.cookies.token,
     process.env.JWT_SECRET as string,

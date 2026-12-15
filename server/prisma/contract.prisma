@@ -1,7 +1,7 @@
 // use prisma-8
 enum Role {
-  admin
   user
+  admin
 }
 
 model User {
@@ -11,6 +11,8 @@ model User {
   role         Role     @default(user)
   preferences  Json     @default(json`{}`)
   createdAt    DateTime @default(now())
+  lastUpdated  DateTime @default(now())
+  version      Int      @default(0)
 }
 
 model Item {

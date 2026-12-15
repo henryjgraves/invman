@@ -2,6 +2,7 @@ import { useContext, useEffect } from 'react';
 import AuthContext from '@/context/AuthContext.jsx';
 import { useNavigate } from 'react-router-dom';
 import { useConfig } from '@/hooks/useConfig.jsx';
+import clientSideConfig from '../../config.json';
 
 const Banner = () => {
   const { isAuthenticated, handleLogout, user } = useContext(AuthContext);
@@ -18,10 +19,7 @@ const Banner = () => {
   }, [fetchConfig]);
 
   if (!config.bannerText) {
-    defaultConfig = {
-      bannerText: 'Inventory Manager',
-      logoPath: '',
-    };
+    defaultConfig = clientSideConfig;
   } else {
     defaultConfig = config;
   }
@@ -71,7 +69,7 @@ const Banner = () => {
   };
 
   const renderLoginButton = () => {
-    if (init !== 'true') {
+    if (isAuthenticated) {
       // software still needs to be init
       return (
         <button

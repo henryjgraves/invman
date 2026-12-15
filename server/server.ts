@@ -190,6 +190,7 @@ server.get(
 server.post(
   endpoints.users.create.initial,
   async (request: Request, response: Response) => {
+    announceEndpoint(endpoints.users.create.initial);
     // we need some extra checks here for full-blown production grade
     // code. Ephemeral tokens or something. Lots of checks happen within
     // createInitialUser.
@@ -226,6 +227,25 @@ server.post(
 );
 
 /**
+ * User edit endpoint (mainly just for password and role changes)
+ * MUST BE AN ADMIN TO HIT THIS
+ */
+server.post(
+  endpoints.users.update,
+  async (request: Request, response: Response) => {
+    if (!auth.validateAdmin(request)) return errorResponse(response);
+    const { user } = request.body;
+    const result = await db.updateUser(user);
+
+    if (result) {
+      return response.status(201).json(user);
+    }
+
+    return errorResponse(response);
+  },
+);
+
+/**
  * Same as getAllUsers, could return a LOT of data.
  * Should this exist? More control?
  */
@@ -248,7 +268,7 @@ server.get(
     if (!auth.validateSession(request)) return errorResponse(response);
     console.log('/items/id endpoint hit');
     const itemID = parseInt(request.url.split('/')[2]);
-    const item = await db.getItemByID(itemID);
+    const item = await db.getItemById(itemID);
     return response.status(200).json(item);
   },
 );
@@ -304,7 +324,7 @@ server.post(
   endpoints.items.delete,
   async (request: Request, response: Response) => {
     if (!auth.validateAdmin(request)) return errorResponse(response);
-    const result = await db.deleteItemByID(request.body.itemID);
+    const result = await db.deleteItemById(request.body.itemID);
     return response.json(result);
   },
 );
@@ -351,8 +371,10 @@ server.get(endpoints.config, (_request: Request, response: Response) => {
 /**
  * Modifies the server config file
  */
-server.post(endpoints.setup, (request: Request, response: Response) => {
-  if (!auth.validateSession(request)) return errorResponse(response);
+server.post(endpoints.setup, async (request: Request, response: Response) => {
+  // if (!auth.validateSession(request)) return errorResponse(response);
+  // has to be hit for setup without auth, need to implement a safeguard here.
+  if (await db.initialized()) return errorResponse(response);
   announceEndpoint(endpoints.setup);
   const { file, bannerText } = request.body;
   try {
