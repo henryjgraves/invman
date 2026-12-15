@@ -9,7 +9,6 @@ const genericError: ErrorResponse = {
 };
 
 const secretError = 'JWT secret undefined';
-
 const tokenExpirition = '1d';
 
 const validateSecret = (secret: string | undefined): string => {
@@ -70,12 +69,10 @@ const login = async (req: Request, res: Response) => {
 
 const logout = (_req: Request, res: Response) => {
   res.clearCookie('token');
-  console.log('logout endpoint hit');
   return res.status(200).json({ message: 'logged out' });
 };
 
 const check = (req: Request, res: Response) => {
-  console.log('/auth/check endpoint hit');
   const token = req.cookies.token;
   if (!token) {
     return res.status(401).json({ authenticated: false });

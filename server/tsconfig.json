@@ -6,7 +6,7 @@
     
     "paths": {
       "@/api": ["./src/api/index"],
-      "@/auth": ["./src/Auth"],
+      "@/auth": ["./src/auth"],
       "@/util": ["./src/utility/util"],
       "@/prisma": ["./prisma/db"],
       "@/types": ["./src/types"],

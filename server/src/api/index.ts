@@ -94,56 +94,166 @@ class DatabaseAPI {
   };
 
   getItemByID = async (id: number) => {
-    const item: Item | null = await database.orm.public.Item.where({
-      id,
-    }).first();
-    return item;
+    try {
+      return await database.orm.public.Item.whereUnique({
+        id,
+      }).first();
+    } catch (error) {
+      console.error('Error while getting item by id: ', error);
+    }
+
+    return null;
   };
 
-  getItemsFiltered = async (searchTerm: string) => {
-    const items: Item[] = await database.orm.public.Item.all();
-    const filtered: Item[] = items.filter((item: Item) => {
+  /**
+   * @name filterItems
+   * @description Attempts to filter by value first,
+   *              if nothing is found, resorts to key names.
+   * @param items
+   * @param searchTerm
+   * @returns
+   */
+  filterItems = async (items: Item[], searchTerm: string) => {
+    const filteredByValue = items.filter((item: Item) => {
       for (let key in item) {
-        const comparison = item[key].toString().toLowerCase();
-        if (comparison.includes(searchTerm.toLowerCase())) {
-          return true;
-        }
-      }
-    });
-    return filtered;
-  };
-
-  getQuantityOfItems = async (searchTerm: string, quantity: number) => {
-    const items: Item[] = await database.orm.public.Item.limit(quantity).all();
-    const filtered = items.filter((item: Item) => {
-      for (let key in item) {
+        // if the item has a VALUE by way of searchTerm
         const comparison: string = item[key].toString().toLowerCase();
         if (comparison.includes(searchTerm.toLowerCase())) {
           return true;
         }
       }
     });
-    return filtered;
-  };
-
-  addItem = async (item: Item) => {
-    // try {
-    //   const result = await database.orm.public.Item.create(null);
-    //   return result;
-    // } catch (error) {
-    //   console.error(error);
-    //   return null;
-    // }
-  };
-
-  deleteItemByID = async (id: number) => {
-    return await database.orm.public.Item.where({ id }).delete();
-  };
-
-  updateItem = async (newItem: Item) => {
-    return await database.orm.public.Item.where({ id: newItem.id }).update({
-      ...newItem,
+    const filteredByKey = items.filter((item: Item) => {
+      for (let key in item) {
+        // if the item has a KEY by way of searchTerm
+        const comparison: string = key.toString().toLowerCase();
+        if (comparison.includes(searchTerm.toLowerCase())) {
+          return true;
+        }
+      }
     });
+
+    // return by value first, fallback to key?
+    if (filteredByValue) {
+      return filteredByValue;
+    }
+
+    return filteredByKey;
+  };
+
+  /**
+   * @name getItemsFiltered
+   * @description Gets all items, filtered by a search term.
+   * @param searchTerm The search term to filter by
+   * @param quantity The max number of items to return.
+   * @returns Item[] A list of items.
+   */
+  getItemsFiltered = async (searchTerm: string) => {
+    const items: Item[] = await database.orm.public.Item.all();
+    return this.filterItems(items, searchTerm);
+  };
+
+  /**
+   * @name getQuantityOfItems
+   * @description Gets a quantity of items, filtered by a search term.
+   * @param searchTerm The search term to filter by
+   * @param quantity The max number of items to return.
+   * @returns Item[] A list of items.
+   */
+  getQuantityOfItems = async (searchTerm: string, quantity: number) => {
+    const items: Item[] = await database.orm.public.Item.limit(quantity).all();
+    return this.filterItems(items, searchTerm);
+  };
+
+  /**
+   * @name addItem
+   * @description Adds an item to the database,
+   *              returns the item if successful, null otherwise.
+   * @param item
+   * @returns Item | null - The item that was added.
+   */
+  addItem = async (item: Item): Promise<Item | null> => {
+    try {
+      return await database.orm.public.Item.create(item);
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
+  };
+
+  /**
+   * @name deleteItemById
+   * @description Deletes an item from the database by id.
+   * @param id The id of the item to delete.
+   * @returns Item | null - A copy of the deleted item or null.
+   */
+  deleteItemByID = async (id: number): Promise<Item | null> => {
+    try {
+      // what do we do about this items history? Scrap it?
+      // -- yes, warn the use this will happen and there's no coming back.
+      // maybe implement a sort of trashcan feature later.
+      return await database.orm.public.Item.where({ id }).delete();
+    } catch (error) {
+      console.error('Error when deleting an item: ', error);
+    }
+
+    return null;
+  };
+
+  /**
+   * @name updateItem
+   * @description Takes an updated item and overwrites the corresponding item
+   *              in the database.
+   * @param newItem The updated item.
+   * @returns Promise<Item | null> - A Promise for the updated item, or null.
+   */
+  updateItem = async (item: Item, editor: string): Promise<Item | null> => {
+    const { id, name, fields } = item;
+
+    try {
+      return await database.transaction(async (dbtx) => {
+        // get the time of the atomic transaction
+        const atomicEditTime = new Date();
+
+        // read the current item state
+        const currentItemState = await dbtx.orm.public.Item.whereUnique({
+          id,
+        }).first();
+
+        if (!currentItemState) return null;
+        const { createdAt, updatedAt, version, ...rest } = currentItemState;
+
+        // perform guarded update
+        const updatedItem = await dbtx.orm.public.Item.where({
+          id,
+          version,
+        }).update({
+          name,
+          fields,
+          updatedAt: atomicEditTime,
+          updatedBy: editor,
+          version: version + 1,
+        });
+
+        // log the history since update occurred
+        await dbtx.orm.public.ItemHistory.create({
+          itemId: id,
+          snapshot: {
+            createdAt: createdAt.toISOString(),
+            updatedAt: updatedAt.toISOString(),
+            version,
+            ...rest,
+          },
+          editDate: atomicEditTime,
+        });
+
+        return updatedItem;
+      });
+    } catch (error) {
+      console.error('Error updating item: ', error);
+    }
+
+    return null;
   };
 }
 

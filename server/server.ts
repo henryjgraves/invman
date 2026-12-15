@@ -1,4 +1,4 @@
-// server.js
+// server.ts
 // main express server for API endpoints
 // and database interaction
 import dotenv from 'dotenv';
@@ -14,12 +14,11 @@ import cookieParser from 'cookie-parser';
 import db from '@/api';
 
 import { login, check, logout, getSession, validateSession } from '@/auth';
-import type { Session } from '@/auth';
 import { decapitalize } from '@/util';
-import { handleImport } from './src/HandleImport';
 import configFile from './config.json';
 import endpoints from '@/endpoints';
-import { User } from '@/types';
+
+import type { User, Session } from '@/types';
 
 const port = 3004;
 const server = express();

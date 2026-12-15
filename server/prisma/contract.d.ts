@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5c4bccf0d9e5110626dc90138bac2c4fab7ca12b9bb26c9e2aa9470a54c2afca'>;
+  StorageHashBase<'f26784276849d2b14c8e6679e91083307383e2f7b2841fbd0c175c6984c082e1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -325,6 +325,7 @@ export namespace Models {
     name: FieldOutputTypes['public']['Item']['name'];
     updatedAt: FieldOutputTypes['public']['Item']['updatedAt'];
     updatedBy: FieldOutputTypes['public']['Item']['updatedBy'];
+    version: FieldOutputTypes['public']['Item']['version'];
     history: public_ItemHistory[];
     readonly [RelationKeys]?: 'history';
   };
@@ -427,6 +428,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
                   readonly many: false;
                 };
               };
@@ -617,6 +628,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly history: {
@@ -642,6 +657,7 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly updatedBy: { readonly column: 'updatedBy' };
+                readonly version: { readonly column: 'version' };
               };
             };
           };
