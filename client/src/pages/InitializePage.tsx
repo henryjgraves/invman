@@ -21,6 +21,7 @@ import ServerAPI from '@/api';
 import type { Config } from '@/types';
 import { useConfig } from '@/hooks/useConfig';
 import { useAuth } from '@/hooks/useAuth';
+import clientSideConfig from '../../config.json';
 
 const InitializePage = () => {
   const { init, setInit, setConfig } = useConfig();
@@ -55,6 +56,9 @@ const InitializePage = () => {
     const result = await ServerAPI.submitConfig(configObject);
     console.log(result.data);
     if (result) {
+      console.log('logoPath: ', result.data.logoPath);
+      if (result.data.logoPath === './uploads/images/undefined')
+        result.data.logoPath = clientSideConfig.logoPath;
       setConfig(result.data);
       setConfigStage('user');
     }

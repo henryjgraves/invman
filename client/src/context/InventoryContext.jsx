@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import DatabaseAPI from '../api';
 import { wait } from '../utils/util';
 import { useAuth } from '@/hooks/useAuth';
+import { useConfig } from '@/hooks/useConfig';
 
 const InventoryContext = createContext();
 
@@ -20,10 +21,11 @@ const Provider = ({ children }) => {
   const [addToAll, setAddToAll] = useState(false);
 
   const { isAuthenticated } = useAuth();
+  const { init } = useConfig();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isAuthenticated) navigate('/login');
+    if (!isAuthenticated && init) navigate('/login');
   }, [navigate, isAuthenticated]);
 
   const fetchItem = useCallback(async (id) => {

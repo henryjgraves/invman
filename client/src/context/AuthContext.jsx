@@ -33,7 +33,6 @@ const Provider = ({ children }) => {
           'Error while hydrating auth, not authenticated!: ',
           error,
         );
-        navigate('/login');
       }
 
       if (!authenticated) {
