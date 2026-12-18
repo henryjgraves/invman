@@ -194,7 +194,7 @@ const AccountSettings = () => {
           <button
             type="submit"
             onClick={() => handlePasswordChange()}
-            className="w-full py-3 px-4 bg-green-700 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            className="w-full py-3 px-4 bg-green-700 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 hover:cursor-pointer transition duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
           >
             <center>
               <div className="flex flex-col justify-center">
@@ -207,7 +207,7 @@ const AccountSettings = () => {
                   {passwordChangeSuccess ? <IoMdCheckmark /> : <></>}
                 </div>
                 <p className="pl-2">
-                  {passwordChangeSuccess
+                  {passwordChangeSuccess && !submittingPassword
                     ? 'Password Updated'
                     : 'Update Password'}
                 </p>

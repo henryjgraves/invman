@@ -1,4 +1,4 @@
-const UserSettings = () => {
+const UsersSettings = () => {
   return (
     <>
       <div>User Settings</div>
@@ -6,4 +6,4 @@ const UserSettings = () => {
   );
 };
 
-export default UserSettings;
+export default UsersSettings;
