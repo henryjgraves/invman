@@ -7,12 +7,12 @@ const AppSettings = () => {
     <>
       {/* App Settings Section */}
       <section className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-        <h2 className="text-2xl font-bold text-green-700 mb-6 border-b pb-2">
+        <h2 className="text-2xl font-bold text-black mb-6 border-b pb-2">
           ⚙️ Application Settings
         </h2>
 
         {/* Banner Configuration */}
-        <div className="mb-8 p-6 bg-green-50 rounded-lg border border-green-200/50">
+        <div className="mb-8 p-6  rounded-lg border border-black-200/50">
           <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
             Banner Customization{' '}
             <span className="ml-2 text-sm text-green-600">(App Setting)</span>

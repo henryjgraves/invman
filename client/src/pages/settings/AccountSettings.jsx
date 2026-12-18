@@ -107,7 +107,7 @@ const AccountSettings = () => {
       {/* User Settings Section */}
       <section className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
         <h2 className="text-2xl font-bold mb-6 border-b pb-2">
-          👤 User Profile Settings
+          👤 Account Settings
         </h2>
 
         {/* Password Change Form */}
