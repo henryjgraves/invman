@@ -2,7 +2,7 @@ import Navigator from '@/components/Navigator';
 import { useContext, useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import InventoryContext from '@/context/InventoryContext';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/auth';
 import { ADMIN_ROLE } from '@/constants/userConstants';
 import {
   FiEdit,

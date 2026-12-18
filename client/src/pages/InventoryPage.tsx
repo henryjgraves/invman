@@ -6,7 +6,7 @@ import { ADMIN_ROLE } from '@/constants/userConstants';
 import InventoryContext, {
   InventoryContextType,
 } from '@/context/InventoryContext'; // Assuming context type export
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/auth';
 import ServerAPI from '@/api';
 import Button from '@/components/Button';
 import Table from '@/components/Table';

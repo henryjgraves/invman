@@ -2,7 +2,7 @@ import Navigator from '../components/Navigator.jsx';
 import Card from '../components/Card.jsx';
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/auth';
 
 const Dashboard = () => {
   //   const { isAuthenticated } = useAuth();

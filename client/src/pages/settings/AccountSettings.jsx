@@ -1,12 +1,10 @@
 import { useContext, useEffect, useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
 import Navigator from '../../components/Navigator.jsx';
 import { AiOutlineLoading } from 'react-icons/ai';
 import { IoMdCheckmark } from 'react-icons/io';
 
 const AccountSettings = () => {
   const header = 'Account Settings';
-  const { getUser } = useAuth();
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');

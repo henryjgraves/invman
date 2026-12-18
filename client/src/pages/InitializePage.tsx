@@ -20,7 +20,7 @@ import {
 import ServerAPI from '@/api';
 import type { Config } from '@/types';
 import { useConfig } from '@/hooks/useConfig';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/hooks/auth';
 import clientSideConfig from '../../config.json';
 
 const InitializePage = () => {
