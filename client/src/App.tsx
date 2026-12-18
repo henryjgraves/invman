@@ -5,7 +5,7 @@ import Dashboard from '@/pages/DashboardPage.jsx';
 import Inventory from '@/pages/InventoryPage.js';
 import ItemPage from '@/pages/ItemPage.tsx';
 import Request from '@/pages/RequestPage.jsx';
-import Settings from '@/pages/SettingsPage.jsx';
+import Settings from '@/pages/settings/SettingsPage.jsx';
 import ItemHistoryPage from '@/pages/ItemHistoryPage.jsx';
 import InitializePage from '@/pages/InitializePage';
 

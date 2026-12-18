@@ -92,7 +92,7 @@ const InitializePage = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
         <img
-          className="pt-50"
+          className="pt-40 pb-10"
           height="100"
           width="100"
           src="./public/logo.png"

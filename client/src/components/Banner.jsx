@@ -36,7 +36,7 @@ const Banner = () => {
   if (logoPath) {
     logoJsx = <img src={logoPath} alt="Logo" className="h-16 mr-4" />;
   } else {
-    logoJsx = <></>;
+    logoJsx = <img src={'/logo.png'} alt="Logo" className="h-16 mr-4" />;
   }
 
   if (isAuthenticated) {
@@ -46,7 +46,7 @@ const Banner = () => {
         onClick={() => navigate('/settings')}
         className="text-white text-lg font-bold mx-4 hover:text-gray-300"
       >
-        Profile
+        Settings
       </button>
     );
     userText = (

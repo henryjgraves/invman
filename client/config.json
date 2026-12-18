@@ -1,4 +1,4 @@
 {
-  "logoPath": "./public/logo.png",
+  "logoPath": "/logo.png",
   "bannerText": "Inventory Manager"
 }
