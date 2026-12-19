@@ -1,20 +1,39 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import ServerAPI from '@/api';
 
 const AddUser = () => {
   // --- ADD USER FORM STATE ---
   const [newUsername, setNewUsername] = useState('');
   const [newRole, setNewRole] = useState('user'); // Default role: user
   const [newPasswordInput, setNewPasswordInput] = useState('');
+  const [createdUser, setCreatedUser] = useState('');
 
   // Handler for form submission (mocked)
-  const handleAddUserSubmit = (e) => {
+  const handleAddUserSubmit = async (e) => {
     e.preventDefault();
     if (!newUsername || !newPasswordInput) {
       alert('Please fill in all required fields.');
       return;
     }
-    console.log(`Attempting to create new user: ${newUsername}`);
-    alert(`Successfully mocked creation of user ${newUsername}!`);
+
+    const userConfig = {
+      username: newUsername,
+      password: newPasswordInput,
+      role: newRole,
+      preferences: {
+        inventoryView: 'list',
+      },
+    };
+
+    try {
+      const newUser = await ServerAPI.createUser(userConfig);
+      if (newUser) {
+        console.log('new user!');
+        setCreatedUser(newUser.username);
+      }
+    } catch (error) {
+      console.error('Error while creating user: ', error);
+    }
   };
 
   // Determine if the admin warning should be shown
@@ -27,6 +46,7 @@ const AddUser = () => {
         <h3 className="text-xl font-semibold text-green-700 mb-4">
           Add New User Account
         </h3>
+        <p>{createdUser}</p>
 
         <form onSubmit={handleAddUserSubmit} className="space-y-6">
           {/* Username Field */}
@@ -45,7 +65,7 @@ const AddUser = () => {
               placeholder="Enter desired username"
               className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
             />
-          </div >
+          </div>
 
           {/* Role Selection */}
           <div>
@@ -67,15 +87,15 @@ const AddUser = () => {
                     newRole === role && role === 'admin'
                       ? 'bg-red-600 text-white shadow-lg ring-2 ring-red-300 hover:cursor-pointer' // Red highlight for admin
                       : newRole === role
-                      ? 'bg-green-600 text-white shadow-lg ring-2 ring-green-300 hover:cursor-pointer' // Green highlight otherwise
-                      : 'bg-gray-100 text-gray-700 hover:bg-green-50 border border-gray-200 hover:cursor-pointer'
+                        ? 'bg-green-600 text-white shadow-lg ring-2 ring-green-300 hover:cursor-pointer' // Green highlight otherwise
+                        : 'bg-gray-100 text-gray-700 hover:bg-green-50 border border-gray-200 hover:cursor-pointer'
                   }`}
                 >
                   {role.toUpperCase()}
                 </button>
               ))}
             </div>
-          </div >
+          </div>
 
           {/* Password Field */}
           <div>
@@ -93,7 +113,7 @@ const AddUser = () => {
               placeholder="Enter strong default password"
               className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
             />
-          </div >
+          </div>
 
           {/* Submit Button */}
           <button
@@ -104,7 +124,7 @@ const AddUser = () => {
           </button>
         </form>
       </div>
-    </div >
+    </div>
   );
 };
 

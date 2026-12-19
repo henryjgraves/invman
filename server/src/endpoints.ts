@@ -5,7 +5,7 @@ const endpoints = {
   initialized: '/initialized',
   config: '/config',
   users: {
-    get: '/users',
+    get: '/users/get',
     create: {
       post: '/users/create',
       initial: '/users/create/initial',

@@ -152,18 +152,18 @@ server.post(endpoints.auth.logout, (request: Request, response: Response) => {
 });
 
 /**
- * Returns all users, could theoretically
- * return a butt-load of data, might need to
- * take another look at this endpoint. Should it exist?
+ * Returns a user by username
  */
-server.get(
+server.post(
   endpoints.users.get,
   async (request: Request, response: Response) => {
-    if (!auth.validateSession(request)) return errorResponse(response);
+    if (!auth.validateAdmin(request)) return errorResponse(response);
     announceEndpoint(endpoints.users.get);
+    console.log(request.body);
+    const { username } = request.body;
     try {
-      const users: User[] = await db.getAllUsers();
-      return response.status(200).json(users);
+      const user: User | null = await db.getUser(username);
+      return response.status(200).json(user);
     } catch (error) {
       logEndpointError(endpoints.users.get, error);
     }
@@ -219,6 +219,7 @@ server.post(
     const result = await db.createUser(request.body);
 
     if (result) {
+      console.log('user ', request.body.username, ' created');
       return response.status(201).json({ message: 'success' });
     }
 

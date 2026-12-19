@@ -13,7 +13,7 @@ model User {
   createdAt    DateTime @default(now())
   lastUpdated  DateTime @default(now())
   version      Int      @default(0)
-  locked       Boolean
+  locked       Boolean  @default(false)
 }
 
 model Item {

@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { MdCancel } from 'react-icons/md';
 
+import ServerAPI from '@/api';
+
 const UserSearch = () => {
   // --- SEARCH USER STATE ---
   const [searchTerm, setSearchTerm] = useState('');
+  const [validSearch, setValidSearch] = useState(true);
   const [user, setUser] = useState({
     username: '', // Placeholder for pre-searched user
     role: 'user', // Default role
-    isActive: true, // Account status
-    lastLogin: new Date().toLocaleDateString(),
+    locked: false, // Account status
   });
 
   // State to track if the search form has been submitted
@@ -21,14 +23,29 @@ const UserSearch = () => {
   const [showWarning, setShowWarning] = useState(true);
 
   // Handlers (mocked)
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     e.preventDefault();
     if (!searchTerm) return; // Prevent search if term is empty
 
-    console.log('Searching for user:', searchTerm);
-    // In a real app, this would fetch data based on the search term
-    setUser((prev) => ({ ...prev, username: searchTerm }));
-    setUserFormSubmitted(true); // Set flag to show controls after successful search submission
+    const search = {
+      username: searchTerm,
+    };
+    try {
+      const user = await ServerAPI.getUser(search);
+      if (user.data) {
+        console.log('found user: ', user);
+
+        setUser((prev) => ({ ...prev, username: searchTerm }));
+        setUser(user.data);
+        setUserFormSubmitted(true); // Set flag to show controls after successful search submission
+        setValidSearch(true);
+      } else {
+        setValidSearch(false);
+        setUser({});
+      }
+    } catch (error) {
+      console.error('Error searching for user: ', error);
+    }
   };
 
   const handleRoleChange = (newRole) => {
@@ -97,7 +114,10 @@ const UserSearch = () => {
             type="text"
             placeholder="Enter username or email..."
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setValidSearch(true);
+              setSearchTerm(e.target.value);
+            }}
             className="flex-grow p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
           />
           <button
@@ -108,6 +128,9 @@ const UserSearch = () => {
             Search
           </button>
         </form>
+        <p className="pt-1 text-red-500 font-[600]">
+          {validSearch ? '' : 'User not found!'}
+        </p>
       </section>
 
       {/* User Controls Section - Conditional Rendering */}
@@ -175,7 +198,7 @@ const UserSearch = () => {
             {/* Account Status (Lock/Unlock) */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Account Status
+                Account Lock
               </label>
               <button
                 onClick={handleAccountToggle}

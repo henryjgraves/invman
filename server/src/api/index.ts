@@ -161,6 +161,12 @@ class DatabaseAPI {
     return null;
   };
 
+  getUser = async (username: string): Promise<User | null> => {
+    return await database.orm.public.User.whereUnique({
+      username,
+    }).first();
+  };
+
   /**
    * @name getAllUsers
    * @returns

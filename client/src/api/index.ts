@@ -75,6 +75,10 @@ class ServerAPI {
     return await api.get('/' + endpoint);
   };
 
+  getUser = async (username: string) => {
+    return await api.post('/users/get', username, JsonHeaders);
+  };
+
   getItem = async (id) => {
     return await api.get(`/items/${id}`);
   };
