@@ -17,7 +17,7 @@ const AccountSettings = () => {
   const [passwordChangeSuccess, setPasswordChangeSuccess] = useState(false);
 
   // State for Display Preferences (Moved from AppSettings)
-  const [isListViewEnabled, setIsListViewEnabled] = useState(true);
+  const [currentInventoryView, setCurrentInventoryView] = useState('list');
 
   const { user } = useAuth();
 
@@ -33,6 +33,7 @@ const AccountSettings = () => {
   useEffect(() => {
     const init = () => {
       inputClassChoice();
+      console.log(user);
     };
     init();
   });
@@ -145,23 +146,19 @@ const AccountSettings = () => {
   const handleSaveAppSettings = async () => {
     // Mocking the logic structure from AppSettings.jsx to make this section functional
 
-    let preference = 'list';
-
     let preferencesPackage = {
-      preferences: {
-        inventoryView: preference,
-      },
+      inventoryView: currentInventoryView,
     };
-
-    if (!isListViewEnabled) {
-      preferencesPackage.inventoryView = 'grid';
-    }
 
     const userConfigPackage = {
       username: user.username,
       preferences: preferencesPackage,
       role: user.role,
     };
+
+    console.log(currentInventoryView);
+    console.log(userConfigPackage);
+
     const userResult = await ServerAPI.updateUser(userConfigPackage);
     if (userResult) {
       alert('Settings saved successfully!');
@@ -185,7 +182,8 @@ const AccountSettings = () => {
           </h3>
           <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
             <label className="block text-base font-medium text-gray-700 mb-3">
-              View Layout: {isListViewEnabled ? 'List View' : 'Grid View'}
+              View Layout:{' '}
+              {currentInventoryView === 'list' ? 'List View' : 'Grid View'}
             </label>
 
             {/* Radio Button Style Controls */}
@@ -193,11 +191,11 @@ const AccountSettings = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setIsListViewEnabled(true);
+                  setCurrentInventoryView('list');
                   handleSaveAppSettings();
                 }}
                 className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
-                  isListViewEnabled
+                  currentInventoryView === 'list'
                     ? 'bg-green-700 text-white shadow-md'
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
                 }`}
@@ -207,11 +205,11 @@ const AccountSettings = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setIsListViewEnabled(false);
+                  setCurrentInventoryView('grid');
                   handleSaveAppSettings();
                 }}
                 className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
-                  !isListViewEnabled
+                  currentInventoryView === 'grid'
                     ? 'bg-green-700 text-white shadow-md'
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
                 }`}

@@ -15,7 +15,7 @@ const AppSettings = () => {
   const [logoSourceType, setLogoSourceType] = useState('file');
   // Stores the actual file object (for upload) or the URL string
   const [logoSourceValue, setLogoSourceValue] = useState(null);
-  const [isListViewEnabled, setIsListViewEnabled] = useState(true);
+  const [currentInventoryView, setCurrentInventoryView] = useState('list');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -43,11 +43,7 @@ const AppSettings = () => {
   };
 
   const handleViewToggle = (view) => {
-    if (view === 'list') {
-      setIsListViewEnabled(true);
-    } else {
-      setIsListViewEnabled(false);
-    }
+    setCurrentInventoryView(view);
   };
 
   const handleSubmit = async () => {
@@ -57,17 +53,11 @@ const AppSettings = () => {
       logoPath: logoSourceValue ? logoSourceValue : config.logoPath,
     };
 
-    let preference = 'list';
-
     let preferencesPackage = {
       preferences: {
-        inventoryView: preference,
+        inventoryView: currentInventoryView,
       },
     };
-
-    if (!isListViewEnabled) {
-      preferencesPackage.inventoryView = 'grid';
-    }
 
     const userConfigPackage = {
       username: user.username,
@@ -101,7 +91,7 @@ const AppSettings = () => {
         <div className="mb-8 p-6  rounded-lg border border-black-200/50">
           <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
             Banner Customization{' '}
-            <span className="ml-2 text-sm text-green-600">(App Setting)</span>
+            <span className="ml-2 text-sm text-green-600">(App Setting)</span >
           </h3>
 
           {/* Banner Text */}
@@ -196,7 +186,7 @@ const AppSettings = () => {
                 ? 'Upload a new logo image (PNG/JPG).'
                 : 'Enter the direct URL to your logo image.'}
             </p>
-          </div>
+          </div >
         </div>
 
         {/* List View Preference */}

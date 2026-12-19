@@ -109,6 +109,7 @@ export const check = (req: Request, res: Response) => {
       user: {
         username: session.name,
         role: session.role,
+        preferences: session.preferences,
       },
     });
   } catch (error) {
