@@ -15,6 +15,7 @@ const Banner = () => {
     // making an api call on every re-render/mount, not good probably?
     // should cache this and use the cache instead if it is not null
     fetchConfig();
+
     return () => controller.abort();
   }, [fetchConfig]);
 
@@ -23,7 +24,10 @@ const Banner = () => {
   } else {
     defaultConfig = config;
   }
+
   const { bannerText, logoPath } = defaultConfig;
+
+  document.title = bannerText;
   // should the <Banner /> be responsible for making the API call to get
   // the config info?
 

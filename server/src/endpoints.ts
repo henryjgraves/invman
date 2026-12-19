@@ -11,6 +11,7 @@ const endpoints = {
       initial: '/users/create/initial',
     },
     update: '/users/update',
+    delete: '/users/delete',
     validate: '/users/validate',
   },
   items: {

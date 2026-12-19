@@ -91,7 +91,7 @@ const AppSettings = () => {
         <div className="mb-8 p-6  rounded-lg border border-black-200/50">
           <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
             Banner Customization{' '}
-            <span className="ml-2 text-sm text-green-600">(App Setting)</span >
+            <span className="ml-2 text-sm text-green-600">(App Setting)</span>
           </h3>
 
           {/* Banner Text */}
@@ -186,7 +186,7 @@ const AppSettings = () => {
                 ? 'Upload a new logo image (PNG/JPG).'
                 : 'Enter the direct URL to your logo image.'}
             </p>
-          </div >
+          </div>
         </div>
 
         {/* List View Preference */}

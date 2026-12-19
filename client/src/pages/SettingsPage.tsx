@@ -14,8 +14,8 @@ const SettingsPage = () => {
 
   const elementMapAdmin = {
     ...elementMap,
-    Users: <UsersSettings />,
     'App Config': <AppSettings />,
+    Users: <UsersSettings />,
   };
 
   const getElementMap = () => {

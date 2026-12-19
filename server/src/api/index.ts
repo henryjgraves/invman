@@ -162,9 +162,17 @@ class DatabaseAPI {
   };
 
   getUser = async (username: string): Promise<User | null> => {
-    return await database.orm.public.User.whereUnique({
-      username,
-    }).first();
+    try {
+      const user = await database.orm.public.User.whereUnique({
+        username,
+      }).first();
+      delete user?.passwordHash;
+      return user;
+    } catch (error) {
+      console.error('Error while retrieving user: ', error);
+    }
+
+    return null;
   };
 
   /**
@@ -174,6 +182,24 @@ class DatabaseAPI {
   getAllUsers = async (): Promise<User[]> => {
     const users: User[] = await database.orm.public.User.all();
     return users;
+  };
+
+  /**
+   *
+   * @param user
+   * @returns
+   */
+  deleteUser = async (user: User): Promise<User | null> => {
+    try {
+      const deletedUser = await database.orm.public.User.where({
+        username: user.username,
+      }).delete();
+      return deletedUser;
+    } catch (error) {
+      console.error(error);
+    }
+
+    return null;
   };
 
   /**

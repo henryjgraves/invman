@@ -228,6 +228,25 @@ server.post(
 );
 
 /**
+ * delete user endpoint, user to delete recieved in request body
+ */
+server.post(
+  endpoints.users.delete,
+  async (request: Request, response: Response) => {
+    if (!auth.validateAdmin(request)) return errorResponse(response);
+
+    const result = await db.deleteUser(request.body);
+
+    if (result) {
+      console.log('user ', request.body.username, ' deleted');
+      return response.status(200).json({ message: 'success' });
+    }
+
+    return errorResponse(response);
+  },
+);
+
+/**
  * User edit endpoint (mainly just for password and role changes)
  * MUST BE AN ADMIN TO HIT THIS
  */

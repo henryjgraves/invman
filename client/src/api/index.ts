@@ -29,6 +29,10 @@ class ServerAPI {
     return await api.post(`/users/update`, user, JsonHeaders);
   };
 
+  deleteUser = async (user: User) => {
+    return await api.post('/users/delete', user, JsonHeaders);
+  };
+
   submitConfig = async (config: Config) => {
     return await api.post(`/setup`, config, JsonHeaders);
   };
