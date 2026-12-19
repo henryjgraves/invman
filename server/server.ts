@@ -387,12 +387,23 @@ server.get(endpoints.config, (_request: Request, response: Response) => {
 server.post(endpoints.setup, async (request: Request, response: Response) => {
   // if (!auth.validateSession(request)) return errorResponse(response);
   // has to be hit for setup without auth, need to implement a safeguard here.
-  if (await db.initialized()) return errorResponse(response);
+  // if NOT admin AND IS initialized, bail out
+  if (!auth.validateAdmin(request) && (await db.initialized())) {
+    return errorResponse(response);
+  }
   announceEndpoint(endpoints.setup);
-  const { file, bannerText } = request.body;
+
+  const { logoPath, bannerText } = request.body;
+
   try {
     configFile.bannerText = bannerText;
-    configFile.logoPath = './uploads/images/' + file?.name;
+    if (logoPath && typeof logoPath === 'string') {
+      configFile.logoPath = logoPath;
+    } else {
+      // if logoPath is actually a file, if its undefined it will be handled
+      // gracefully on client side. No worries.
+      configFile.logoPath = './uploads/images/' + logoPath?.name;
+    }
     fs.writeFileSync('./config.json', JSON.stringify(configFile));
   } catch (error) {
     console.error(`Error writing to config file: `, error);

@@ -14,19 +14,16 @@ const Dashboard = () => {
     <>
       <Navigator />
       <div className="grid grid-cols-3 grid-rows-2 gap-10 m-25">
-        <Link to="/inventory">
-          <Card title="Inventory" content="">
-            View and manage inventory items.
-          </Card>
-        </Link>
+        <Card route={'/inventory'} title="Inventory" content="">
+          View and manage inventory items.
+        </Card>
         {/* Need to remove route from Card and create new <Link />s */}
         <Card route={'#'} title="Orders" content="">
           View and manage orders. <br />
           (Under Development)
         </Card>
-        <Card route={'#'} title="Settings" content="">
-          Manage your account settings and preferences. <br /> (Under
-          Development)
+        <Card route={'/settings'} title="Settings" content="">
+          Manage your account settings and preferences.
         </Card>
 
         <Card route={'#'} title="Suppliers">

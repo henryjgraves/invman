@@ -1,7 +1,7 @@
 import { useContext, useEffect } from 'react';
 import AuthContext from '@/context/AuthContext.jsx';
 import { useNavigate } from 'react-router-dom';
-import { useConfig } from '@/hooks/useConfig.jsx';
+import { useConfig } from '@/hooks/config';
 import clientSideConfig from '../../config.json';
 
 const Banner = () => {
@@ -33,7 +33,7 @@ const Banner = () => {
   let auth;
   let userText;
 
-  if (logoPath) {
+  if (logoPath && logoPath != './uploads/images/undefined') {
     logoJsx = <img src={logoPath} alt="Logo" className="h-16 mr-4" />;
   } else {
     logoJsx = <img src={'/logo.png'} alt="Logo" className="h-16 mr-4" />;

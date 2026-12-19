@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useConfig } from '@/hooks/config';
+import { useAuth } from '@/hooks/auth';
+import ServerAPI from '@/api';
 /**
  *
  * @returns
@@ -12,6 +15,12 @@ const AppSettings = () => {
   const [logoSourceType, setLogoSourceType] = useState('file');
   // Stores the actual file object (for upload) or the URL string
   const [logoSourceValue, setLogoSourceValue] = useState(null);
+  const [isListViewEnabled, setIsListViewEnabled] = useState(true);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const { config, setConfig } = useConfig();
+  const { user } = useAuth();
 
   // Handlers for Logo Source
   const handleFileChange = (e) => {
@@ -31,6 +40,55 @@ const AppSettings = () => {
     }
     // Assuming it's a File object if not string/null
     return `File selected (${logoSourceValue.name || 'file'})`;
+  };
+
+  const handleViewToggle = (view) => {
+    if (view === 'list') {
+      setIsListViewEnabled(true);
+    } else {
+      setIsListViewEnabled(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    console.log(logoSourceValue);
+    const configPackage = {
+      bannerText: bannerText ? bannerText : config.bannerText,
+      logoPath: logoSourceValue ? logoSourceValue : config.logoPath,
+    };
+
+    let preference = 'list';
+
+    let preferencesPackage = {
+      preferences: {
+        inventoryView: preference,
+      },
+    };
+
+    if (!isListViewEnabled) {
+      preferencesPackage.inventoryView = 'grid';
+    }
+
+    const userConfigPackage = {
+      username: user.username,
+      preferences: preferencesPackage,
+      role: user.role,
+    };
+
+    console.log('config to submit: ', configPackage);
+    setIsSubmitting(true);
+    const userResult = await ServerAPI.updateUser(userConfigPackage);
+    if (userResult) {
+      const configResult = await ServerAPI.submitConfig(configPackage);
+      if (configResult) {
+        console.log('returning config object: ', configResult);
+        // full success, reset client state
+        setLogoSourceValue(null);
+        setBannerText('');
+        setConfig(configResult.data);
+      }
+    }
+    setIsSubmitting(false);
   };
 
   return (
@@ -148,35 +206,43 @@ const AppSettings = () => {
           <h3 className="text-xl font-semibold text-gray-800 mb-4">
             Display Preferences
           </h3>
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <label
-              htmlFor="listViewPreference"
-              className="text-base font-medium text-gray-700 cursor-pointer"
-            >
-              Enable List View Display (vs. Grid)
+          <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <label className="block text-base font-medium text-gray-700 mb-3">
+              {/* Dynamic Label Text */}
+              View Layout: {isListViewEnabled ? 'List View' : 'Grid View'}
             </label>
-            <div className="relative inline-block w-16 mr-2 align-middle select-none has-tooltip">
-              <input
-                id="listViewPreference"
-                name="toggle"
-                type="checkbox"
-                className="toggle-checkbox hidden appearance-none cursor-pointer bg-gray-300 hover:bg-indigo-500"
-              />
-              <label
-                for="listViewPreference"
-                className="toggle-label block overflow-hidden h-6 rounded-full cursor-pointer bg-gray-300 transition duration-200 ease-in-out"
+
+            {/* Radio Button Style Controls */}
+            <div className="flex space-x-4">
+              <button
+                type="button"
+                onClick={() => handleViewToggle('list')}
+                className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
+                  isListViewEnabled
+                    ? 'bg-green-700 text-white shadow-md'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
+                }`}
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute left-1 top-1 bg-white w-5 h-5 rounded-full shadow transform ring-0 transition duration-200 ease-in-out translate-x-0"
-                />
-              </label>
+                List
+              </button>
+              <button
+                type="button"
+                onClick={() => handleViewToggle('grid')}
+                className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
+                  !isListViewEnabled
+                    ? 'bg-green-700 text-white shadow-md'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
+                }`}
+              >
+                Grid
+              </button>
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full py-3 px-4 bg-green-700 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+            onClick={handleSubmit}
+            className="hover:cursor-pointer w-full py-3 px-4 bg-green-700 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
           >
             Save App Settings
           </button>
@@ -185,7 +251,5 @@ const AppSettings = () => {
     </>
   );
 };
-
-export const header = 'App Settings';
 
 export default AppSettings;

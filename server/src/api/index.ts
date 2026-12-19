@@ -114,14 +114,19 @@ class DatabaseAPI {
    * user *is* the updated user. Re-write database entry by id.
    */
   updateUser = async (user: User): Promise<User | null> => {
-    const { role, preferences, username, password } = user;
+    const { role, preferences, username } = user;
+    const password = user.password;
 
     try {
       return await database.transaction(async (dbtx) => {
         const atomicEditTime = new Date();
 
-        console.log('changing password to: ', password);
-        const changedPassword = await bcrypt.hash(password as string, 12);
+        let changedPassword = '';
+        // only change password if a new password was supplied
+        if (password) {
+          console.log('changing password to: ', password);
+          changedPassword = await bcrypt.hash(password as string, 12);
+        }
 
         console.log('udpating user');
         const currentUserState = await dbtx.orm.public.User.whereUnique({
@@ -138,7 +143,7 @@ class DatabaseAPI {
           version,
         }).update({
           username,
-          passwordHash: changedPassword,
+          passwordHash: changedPassword ? changedPassword : passwordHash,
           role,
           preferences,
           version: version + 1,

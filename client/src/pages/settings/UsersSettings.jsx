@@ -82,7 +82,7 @@ const UsersSettings = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white shadow-2xl rounded-xl">
+    <div className="border border-gray-100 max-w-4xl mx-auto p-6 bg-white shadow-2xl rounded-xl">
       <h2 className="text-2xl font-bold mb-6 border-b pb-2">
         User Management Settings
       </h2>
@@ -183,7 +183,7 @@ const UsersSettings = () => {
                   placeholder="Enter new password here"
                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-yellow-500 focus:border-yellow-500 text-sm"
                 />
-              </div >
+              </div>
 
               <div className="flex gap-3">
                 <button

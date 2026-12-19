@@ -19,7 +19,7 @@ import {
 
 import ServerAPI from '@/api';
 import type { Config } from '@/types';
-import { useConfig } from '@/hooks/useConfig';
+import { useConfig } from '@/hooks/config';
 import { useAuth } from '@/hooks/auth';
 import clientSideConfig from '../../config.json';
 

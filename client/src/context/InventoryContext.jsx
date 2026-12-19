@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import DatabaseAPI from '../api';
 import { wait } from '../utils/util';
 import { useAuth } from '@/hooks/auth';
-import { useConfig } from '@/hooks/useConfig';
+import { useConfig } from '@/hooks/config';
 
 const InventoryContext = createContext();
 

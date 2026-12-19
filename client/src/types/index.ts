@@ -7,7 +7,7 @@ export interface User {
 
 export interface Config {
   bannerText?: string;
-  logoFile?: File | null;
+  logoPath?: File | string | null;
 }
 
 // Define the structure for user preferences used in this component
