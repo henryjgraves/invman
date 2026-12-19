@@ -9,13 +9,13 @@ import type { User } from '@/types';
 const SettingsPage = () => {
   const { user } = useAuth();
   const elementMap = {
-    'Account ': <AccountSettings />,
-    'App Config': <AppSettings />,
+    Account: <AccountSettings />,
   };
 
   const elementMapAdmin = {
     ...elementMap,
     Users: <UsersSettings />,
+    'App Config': <AppSettings />,
   };
 
   const getElementMap = () => {

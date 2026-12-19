@@ -77,16 +77,14 @@ const AppSettings = () => {
 
     console.log('config to submit: ', configPackage);
     setIsSubmitting(true);
-    const userResult = await ServerAPI.updateUser(userConfigPackage);
-    if (userResult) {
-      const configResult = await ServerAPI.submitConfig(configPackage);
-      if (configResult) {
-        console.log('returning config object: ', configResult);
-        // full success, reset client state
-        setLogoSourceValue(null);
-        setBannerText('');
-        setConfig(configResult.data);
-      }
+
+    const configResult = await ServerAPI.submitConfig(configPackage);
+    if (configResult) {
+      console.log('returning config object: ', configResult);
+      // full success, reset client state
+      setLogoSourceValue(null);
+      setBannerText('');
+      setConfig(configResult.data);
     }
     setIsSubmitting(false);
   };
@@ -203,42 +201,6 @@ const AppSettings = () => {
 
         {/* List View Preference */}
         <div className="space-y-6">
-          <h3 className="text-xl font-semibold text-gray-800 mb-4">
-            Display Preferences
-          </h3>
-          <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <label className="block text-base font-medium text-gray-700 mb-3">
-              {/* Dynamic Label Text */}
-              View Layout: {isListViewEnabled ? 'List View' : 'Grid View'}
-            </label>
-
-            {/* Radio Button Style Controls */}
-            <div className="flex space-x-4">
-              <button
-                type="button"
-                onClick={() => handleViewToggle('list')}
-                className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
-                  isListViewEnabled
-                    ? 'bg-green-700 text-white shadow-md'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
-                }`}
-              >
-                List
-              </button>
-              <button
-                type="button"
-                onClick={() => handleViewToggle('grid')}
-                className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
-                  !isListViewEnabled
-                    ? 'bg-green-700 text-white shadow-md'
-                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
-                }`}
-              >
-                Grid
-              </button>
-            </div>
-          </div>
-
           <button
             type="submit"
             onClick={handleSubmit}

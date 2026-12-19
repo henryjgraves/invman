@@ -16,6 +16,9 @@ const AccountSettings = () => {
   const [submittingPassword, setSubmittingPassword] = useState(false);
   const [passwordChangeSuccess, setPasswordChangeSuccess] = useState(false);
 
+  // State for Display Preferences (Moved from AppSettings)
+  const [isListViewEnabled, setIsListViewEnabled] = useState(true);
+
   const { user } = useAuth();
 
   const inputErrorClass =
@@ -74,7 +77,7 @@ const AccountSettings = () => {
     } else if (
       newPassword === confirmNewPassword &&
       newPassword !== '' &&
-      confirmPassword !== ''
+      confirmNewPassword !== '' // Fixed typo: was checking against 'confirmPassword' which is undefined
     ) {
       setPasswordMatch('true');
     } else if (newPassword === '' && confirmNewPassword === '') {
@@ -138,7 +141,32 @@ const AccountSettings = () => {
     }
   };
 
-  const validateCurrentPassword = async () => {};
+  // Handler for saving App Settings (Moved from AppSettings component)
+  const handleSaveAppSettings = async () => {
+    // Mocking the logic structure from AppSettings.jsx to make this section functional
+
+    let preference = 'list';
+
+    let preferencesPackage = {
+      preferences: {
+        inventoryView: preference,
+      },
+    };
+
+    if (!isListViewEnabled) {
+      preferencesPackage.inventoryView = 'grid';
+    }
+
+    const userConfigPackage = {
+      username: user.username,
+      preferences: preferencesPackage,
+      role: user.role,
+    };
+    const userResult = await ServerAPI.updateUser(userConfigPackage);
+    if (userResult) {
+      alert('Settings saved successfully!');
+    }
+  };
 
   return (
     <>
@@ -149,6 +177,50 @@ const AccountSettings = () => {
         <h2 className="text-2xl font-bold mb-6 border-b pb-2">
           👤 Your Account
         </h2>
+
+        {/* Display Preferences Section (Moved from AppSettings) */}
+        <div className="space-y-6 pb-8 border-b mb-10">
+          <h3 className="text-xl font-semibold text-gray-800 mb-4">
+            Display Preferences
+          </h3>
+          <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <label className="block text-base font-medium text-gray-700 mb-3">
+              View Layout: {isListViewEnabled ? 'List View' : 'Grid View'}
+            </label>
+
+            {/* Radio Button Style Controls */}
+            <div className="flex space-x-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsListViewEnabled(true);
+                  handleSaveAppSettings();
+                }}
+                className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
+                  isListViewEnabled
+                    ? 'bg-green-700 text-white shadow-md'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
+                }`}
+              >
+                List
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsListViewEnabled(false);
+                  handleSaveAppSettings();
+                }}
+                className={`hover:cursor-pointer py-2 px-6 text-base font-medium rounded-lg transition duration-150 ${
+                  !isListViewEnabled
+                    ? 'bg-green-700 text-white shadow-md'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 border border-gray-300'
+                }`}
+              >
+                Grid
+              </button>
+            </div>
+          </div>
+        </div>
 
         {/* Password Change Form */}
         <div className="space-y-6">
