@@ -2,10 +2,10 @@ import { useContext, useEffect, useState } from 'react';
 import Navigator from '../../components/Navigator.jsx';
 import { AiOutlineLoading } from 'react-icons/ai';
 import { IoMdCheckmark } from 'react-icons/io';
+import ServerAPI from '@/api';
+import { useAuth } from '@/hooks/auth';
 
 const AccountSettings = () => {
-  const header = 'Account Settings';
-
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -15,6 +15,8 @@ const AccountSettings = () => {
 
   const [submittingPassword, setSubmittingPassword] = useState(false);
   const [passwordChangeSuccess, setPasswordChangeSuccess] = useState(false);
+
+  const { user } = useAuth();
 
   const inputErrorClass =
     'bg-red-200 border-red-500 border-2 w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150';
@@ -82,23 +84,61 @@ const AccountSettings = () => {
     }
   };
 
-  const handlePasswordChange = async () => {
-    if (passwordMatch !== 'true') {
-      console.log('PASSWORD MISSMATCH');
-    } else {
-      console.log('changing password!');
-      setSubmittingPassword(true);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setSubmittingPassword(false);
-      setPasswordChangeSuccess(true);
-      setNewPassword('');
-      setConfirmNewPassword('');
-      setPasswordMatch('none');
+  const changePassword = async () => {
+    const userConfig = {
+      username: user.username,
+      password: currentPassword,
+    };
 
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      setPasswordChangeSuccess(false);
+    const validate = await ServerAPI.validatePassword(userConfig);
+    console.log('validate: ', validate);
+    if (validate.data === false) return false;
+
+    const userUpdateConfig = {
+      username: user.username,
+      password: newPassword,
+    };
+
+    const change = await ServerAPI.updateUser(userUpdateConfig);
+    console.log('change: ', change);
+    if (change.status === 201) {
+      return true;
+    }
+    return false;
+  };
+
+  const handlePasswordChange = async () => {
+    try {
+      if (passwordMatch !== 'true') {
+        console.log('PASSWORD MISSMATCH');
+      } else {
+        console.log('changing password!');
+        setSubmittingPassword(true);
+
+        if (await changePassword()) {
+          setSubmittingPassword(false);
+          setPasswordChangeSuccess(true);
+        } // uses current state
+        else {
+          alert('error!');
+          setSubmittingPassword(false);
+          setPasswordChangeSuccess(false);
+        }
+
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmNewPassword('');
+        setPasswordMatch('none');
+
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        setPasswordChangeSuccess(false);
+      }
+    } catch (error) {
+      console.error('Error changing password: ', error);
     }
   };
+
+  const validateCurrentPassword = async () => {};
 
   return (
     <>
@@ -107,7 +147,7 @@ const AccountSettings = () => {
       {/* User Settings Section */}
       <section className="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
         <h2 className="text-2xl font-bold mb-6 border-b pb-2">
-          👤 Account Settings
+          👤 Your Account
         </h2>
 
         {/* Password Change Form */}

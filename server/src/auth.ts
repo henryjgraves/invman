@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { database } from '../prisma/db';
 import type { Request, Response } from 'express';
-import type { StoredUser, ErrorResponse, Session } from '@/types';
+import type { StoredUser, ErrorResponse, Session, User } from '@/types';
 
 const genericError: ErrorResponse = {
   message: 'An error occured while processing your request',
@@ -14,6 +14,29 @@ const tokenExpirition = '1d';
 const validateSecret = (secret: string | undefined): string => {
   if (!secret) throw new Error(secretError);
   return secret;
+};
+
+export const validatePassword = async (user: User, response: Response) => {
+  const userToCheck = await database.orm.public.User.whereUnique({
+    username: user.username,
+  }).first();
+
+  bcrypt.compare(
+    user.password as string,
+    userToCheck?.passwordHash as string,
+    (err, isMatch) => {
+      if (err) {
+        console.error('Error comparing passwords: ', err);
+        return response.status(500).json(genericError);
+      }
+
+      if (isMatch) {
+        return response.status(200).send(true);
+      }
+
+      return response.status(200).send(false);
+    },
+  );
 };
 
 export const login = async (req: Request, res: Response) => {
@@ -117,7 +140,7 @@ export const validateAdmin = (request: Request) => {
 };
 
 export const getSessionUser = (request: Request): string => {
-  return getSession(request).name;
+  return getSession(request)?.name as string;
 };
 
 export default {
@@ -125,6 +148,7 @@ export default {
   logout,
   check,
   validateSession,
+  validatePassword,
   validateAdmin,
   getSession,
   getSessionUser,

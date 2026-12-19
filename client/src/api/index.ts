@@ -33,6 +33,11 @@ class ServerAPI {
     return await api.post(`/setup`, config, JsonHeaders);
   };
 
+  validatePassword = async (user: User) => {
+    console.log('validation packet:', user);
+    return await api.post('/users/validate', user, JsonHeaders);
+  };
+
   // this needs to be completel re-worked
   uploadFileDialogue = async (endpoint) => {
     return new Promise((res, rej) => {

@@ -120,6 +120,10 @@ class DatabaseAPI {
       return await database.transaction(async (dbtx) => {
         const atomicEditTime = new Date();
 
+        console.log('changing password to: ', password);
+        const changedPassword = await bcrypt.hash(password as string, 12);
+
+        console.log('udpating user');
         const currentUserState = await dbtx.orm.public.User.whereUnique({
           username, // no two users can have the same username
         }).first();
@@ -128,20 +132,20 @@ class DatabaseAPI {
         const { lastUpdated, version, passwordHash, ...rest } =
           currentUserState;
 
-        const updatedUser = dbtx.orm.public.User.where({
+        const updatedUser = await dbtx.orm.public.User.where({
           username,
           passwordHash,
           version,
         }).update({
           username,
-          passwordHash: password
-            ? ((await bcrypt.hash(password, 12)) as string)
-            : passwordHash,
+          passwordHash: changedPassword,
           role,
           preferences,
           version: version + 1,
           lastUpdated: atomicEditTime,
         });
+
+        console.log('updated user: ', updatedUser);
 
         return updatedUser;
       });

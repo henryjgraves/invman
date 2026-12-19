@@ -234,14 +234,27 @@ server.post(
   endpoints.users.update,
   async (request: Request, response: Response) => {
     if (!auth.validateAdmin(request)) return errorResponse(response);
-    const { user } = request.body;
-    const result = await db.updateUser(user);
+    const result = await db.updateUser(request.body);
 
     if (result) {
-      return response.status(201).json(user);
+      return response.status(201).json(result);
     }
 
     return errorResponse(response);
+  },
+);
+
+/**
+ * endpoint for validating user passwords
+ */
+server.post(
+  endpoints.users.validate,
+  async (request: Request, response: Response) => {
+    if (!auth.validateSession(request)) return errorResponse(response);
+    // const user = request.body.user as User;
+
+    // this function sends back responses to the client
+    auth.validatePassword(request.body as User, response);
   },
 );
 

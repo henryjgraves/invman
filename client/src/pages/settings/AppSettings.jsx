@@ -1,8 +1,38 @@
+import { useState } from 'react';
 /**
  *
  * @returns
  */
 const AppSettings = () => {
+  // State for Banner Headline Text
+  const [bannerText, setBannerText] = useState('');
+
+  // State for Logo Source Management
+  // logoSourceType: 'file' or 'url'
+  const [logoSourceType, setLogoSourceType] = useState('file');
+  // Stores the actual file object (for upload) or the URL string
+  const [logoSourceValue, setLogoSourceValue] = useState(null);
+
+  // Handlers for Logo Source
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setLogoSourceValue(file);
+    } else {
+      setLogoSourceValue(null);
+    }
+  };
+
+  // Helper function to determine the current display value for the label/placeholder
+  const getLogoDisplayInfo = () => {
+    if (!logoSourceValue) return 'No logo set.';
+    if (typeof logoSourceValue === 'string' && logoSourceValue.length > 0) {
+      return `URL: ${logoSourceValue.substring(0, 30)}...`;
+    }
+    // Assuming it's a File object if not string/null
+    return `File selected (${logoSourceValue.name || 'file'})`;
+  };
+
   return (
     <>
       {/* App Settings Section */}
@@ -29,7 +59,9 @@ const AppSettings = () => {
             <input
               id="bannerText"
               type="text"
-              placeholder="Enter new banner headline (e.g., Welcome back!)"
+              placeholder="Enter new banner headline (e.g., Mobile Device Inventory)"
+              value={bannerText}
+              onChange={(e) => setBannerText(e.target.value)}
               className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
             />
           </div>
@@ -40,17 +72,73 @@ const AppSettings = () => {
               htmlFor="bannerLogo"
               className="block text-sm font-medium text-gray-700 mb-2"
             >
-              Banner Logo Image
+              Banner Logo Image Source
             </label>
-            <div className="flex items-center space-x-4">
-              <input
-                id="bannerLogo"
-                type="file"
-                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-100 file:text-green-700 hover:file:bg-green-200 cursor-pointer"
-              />
+
+            {/* Toggle Button */}
+            <div className="flex items-center space-x-4 mb-3">
+              <button
+                type="button"
+                onClick={() => setLogoSourceType('file')}
+                className={`py-2 px-4 text-sm font-medium rounded-lg transition duration-150 ${
+                  logoSourceType === 'file'
+                    ? 'bg-green-600 text-white shadow-md'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300'
+                }`}
+              >
+                Upload File
+              </button>
+              <button
+                type="button"
+                onClick={() => setLogoSourceType('url')}
+                className={`py-2 px-4 text-sm font-medium rounded-lg transition duration-150 ${
+                  logoSourceType === 'url'
+                    ? 'bg-green-600 text-white shadow-md'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-300'
+                }`}
+              >
+                Use URL Link
+              </button>
             </div>
+
+            {/* Conditional Input Rendering */}
+            <div className="mt-4">
+              {logoSourceType === 'file' ? (
+                // File Upload UI
+                <div>
+                  <input
+                    id="bannerLogo"
+                    onChange={handleFileChange}
+                    type="file"
+                    className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-100 file:text-green-700 hover:file:bg-green-200 cursor-pointer"
+                  />
+                </div>
+              ) : (
+                // URL Input UI
+                <div>
+                  <input
+                    id="bannerLogoUrl"
+                    type="url"
+                    placeholder="https://example.com/logo.png"
+                    value={logoSourceValue || ''}
+                    onChange={(e) => {
+                      setLogoSourceValue(e.target.value);
+                    }}
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Display Info */}
+            <p className="mt-4 text-sm text-gray-600">
+              Current Logo Source:{' '}
+              <span className="font-medium">{getLogoDisplayInfo()}</span>
+            </p>
             <p className="mt-1 text-xs text-gray-500">
-              Upload a new logo image (PNG/JPG).
+              {logoSourceType === 'file'
+                ? 'Upload a new logo image (PNG/JPG).'
+                : 'Enter the direct URL to your logo image.'}
             </p>
           </div>
         </div>

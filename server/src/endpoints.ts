@@ -10,7 +10,8 @@ const endpoints = {
       post: '/users/create',
       initial: '/users/create/initial',
     },
-    update: '/users/edit',
+    update: '/users/update',
+    validate: '/users/validate',
   },
   items: {
     get: '/items',

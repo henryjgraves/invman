@@ -2,6 +2,7 @@ export interface User {
   username: string;
   password: string;
   role?: string;
+  preferences?: string;
 }
 
 export interface Config {
