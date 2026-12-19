@@ -119,10 +119,22 @@ const UserSearch = () => {
               User Details: {user.username}
             </h3>
 
+            {/* Dismiss Button for Warning */}
+            {showWarning && (
+              <button
+                onClick={() => setShowWarning(false)}
+                className="border rounded-lg bg-red-100 p-2 text-indigo-500 hover:text-indigo-700 font-bold text-sm transition duration-150 mb-4 block flex items-center gap-2"
+                aria-label="Hide warning banner"
+              >
+                <MdCancel />
+                (Dismiss Warning)
+              </button>
+            )}
+
             {/* Real-time Transaction Warning (Toggleable) */}
             {showWarning && (
               <div
-                className="p-3 bg-indigo-100 border-l-4 border-indigo-500 text-indigo-800 mb-2"
+                className="p-3 bg-indigo-100 border-l-4 border-indigo-500 text-indigo-800 mb-6"
                 role="alert"
               >
                 <div className="flex justify-between items-start">
@@ -136,18 +148,6 @@ const UserSearch = () => {
                   </div>
                 </div>
               </div>
-            )}
-
-            {/* Dismiss Button for Warning */}
-            {showWarning && (
-              <button
-                onClick={() => setShowWarning(false)}
-                className="border rounded-lg bg-red-100 p-2 text-indigo-500 hover:text-indigo-700 font-bold text-sm transition duration-150 mb-6 block"
-                aria-label="Hide warning banner"
-              >
-                <MdCancel />
-                (Dismiss Warning)
-              </button>
             )}
 
             {/* Role Modification */}

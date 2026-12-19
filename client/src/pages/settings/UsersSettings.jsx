@@ -27,7 +27,7 @@ const UsersSettings = () => {
                 : 'bg-gray-200 text-gray-700 hover:bg-blue-100 border border-gray-300 hover:cursor-pointer'
             }`}
           >
-            Search User Details
+            Existing User
           </button>
           <button
             type="button"
@@ -40,7 +40,7 @@ const UsersSettings = () => {
           >
             Add New User
           </button>
-        </div >
+        </div>
       </div>
 
       {/* Conditional Rendering based on viewToggle */}
