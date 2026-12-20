@@ -2,11 +2,11 @@ import { Routes, Route, useParams } from 'react-router-dom';
 import LoginPage from '@/pages/LoginPage.jsx';
 import Banner from '@/components/Banner.jsx';
 import Dashboard from '@/pages/DashboardPage.jsx';
-import Inventory from '@/pages/InventoryPage.js';
-import ItemPage from '@/pages/ItemPage.tsx';
+import Inventory from '@/pages/inventory/InventoryPage.js';
+import ItemPage from '@/pages/inventory/ItemPage.tsx';
 import Request from '@/pages/RequestPage.jsx';
 import Settings from '@/pages/SettingsPage';
-import ItemHistoryPage from '@/pages/ItemHistoryPage.jsx';
+import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage.jsx';
 import InitializePage from '@/pages/InitializePage';
 
 const App = () => {
