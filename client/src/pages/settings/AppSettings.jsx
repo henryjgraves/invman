@@ -47,7 +47,6 @@ const AppSettings = () => {
   };
 
   const handleSubmit = async () => {
-    console.log(logoSourceValue);
     const configPackage = {
       bannerText: bannerText ? bannerText : config.bannerText,
       logoPath: logoSourceValue ? logoSourceValue : config.logoPath,
@@ -65,12 +64,10 @@ const AppSettings = () => {
       role: user.role,
     };
 
-    console.log('config to submit: ', configPackage);
     setIsSubmitting(true);
 
     const configResult = await ServerAPI.submitConfig(configPackage);
     if (configResult) {
-      console.log('returning config object: ', configResult);
       // full success, reset client state
       setLogoSourceValue(null);
       setBannerText('');
