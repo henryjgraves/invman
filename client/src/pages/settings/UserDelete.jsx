@@ -4,11 +4,6 @@ import ServerAPI from '@/api';
 const UserDelete = ({ user, setUser, callback }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [userDeleted, setUserDeleted] = useState(false);
-  const handleDeleteUser = () => {
-    // This function now serves as the initial trigger/placeholder for deletion flow setup.
-    console.log(`Initiating delete process for user: ${user.username}`);
-    alert('Please click "Confirm User Deletion" to proceed.');
-  };
 
   const handleConfirmDeleteUser = async () => {
     if (!user.username) {
@@ -22,12 +17,10 @@ const UserDelete = ({ user, setUser, callback }) => {
     };
 
     try {
-      console.log(`Attempting to delete user ${user.username}...`);
       await ServerAPI.deleteUser(userPackage);
       // Optionally reset search/user state here
       setConfirmDelete(false);
       setUserDeleted(true);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
       setUser({
         username: '', // Placeholder for pre-searched user
         role: 'user', // Default role
@@ -71,7 +64,7 @@ const UserDelete = ({ user, setUser, callback }) => {
       ) : (
         <p className="text-gray-700 mb-6">
           ⚠️ Deleting a user account is irreversible and will remove all
-          associated data. Please confirm before proceeding.
+          associated data. <br /> Please confirm before proceeding.
         </p>
       )}
       {userDeleted ? <div className="pb-5">User deleted</div> : <></>}

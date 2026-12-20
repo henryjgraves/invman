@@ -51,7 +51,7 @@ const SideBar = ({ elements }: any) => {
       </nav>
 
       {/* Content: render only the active child */}
-      <div className="flex-1">{elements[active]}</div>
+      <div className=" flex-1 ">{elements[active]}</div>
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import { useContext, useEffect, useState } from 'react';
-import Navigator from '../../components/Navigator.jsx';
 import { AiOutlineLoading } from 'react-icons/ai';
 import { IoMdCheckmark } from 'react-icons/io';
 import ServerAPI from '@/api';
@@ -116,7 +115,6 @@ const AccountSettings = () => {
       if (passwordMatch !== 'true') {
         console.log('PASSWORD MISSMATCH');
       } else {
-        console.log('changing password!');
         setSubmittingPassword(true);
 
         if (await changePassword()) {
@@ -155,13 +153,10 @@ const AccountSettings = () => {
       preferences: preferencesPackage,
       role: user.role,
     };
-
-    console.log(currentInventoryView);
-    console.log(userConfigPackage);
-
-    const userResult = await ServerAPI.updateUser(userConfigPackage);
-    if (userResult) {
-      alert('Settings saved successfully!');
+    try {
+      await ServerAPI.updateUser(userConfigPackage);
+    } catch (error) {
+      console.error('Error while updating user: ', error);
     }
   };
 

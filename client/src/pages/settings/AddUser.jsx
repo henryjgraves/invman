@@ -7,6 +7,8 @@ const AddUser = () => {
   const [newRole, setNewRole] = useState('user'); // Default role: user
   const [newPasswordInput, setNewPasswordInput] = useState('');
   const [createdUser, setCreatedUser] = useState('');
+  // State to manage the view mode: 'form' or 'success'
+  const [viewMode, setViewMode] = useState('form');
 
   // Handler for form submission (mocked)
   const handleAddUserSubmit = async (e) => {
@@ -30,15 +32,48 @@ const AddUser = () => {
       if (newUser) {
         console.log('new user!');
         setCreatedUser(newUser.username);
+        // Switch view to success mode upon successful creation
+        setViewMode('success');
       }
     } catch (error) {
       console.error('Error while creating user: ', error);
     }
   };
 
+  const handleBackToForm = () => {
+    // Reset form state and switch back to the form view
+    setNewUsername('');
+    setNewPasswordInput('');
+    setViewMode('form');
+  };
+
   // Determine if the admin warning should be shown
   const isCreatingAdmin = newRole === 'admin';
 
+  // --- Render Success View ---
+  if (viewMode === 'success') {
+    return (
+      <div className="space-y-8">
+        {/* New User Form Card - Displaying success message */}
+        <div className="p-6 bg-white border border-gray-200 rounded-lg shadow-md text-center">
+          <h3 className="text-xl font-semibold text-green-700 mb-4">
+            User Account Created Successfully!
+          </h3>
+          <p className="text-lg mb-6">The user account for {createdUser} was successfully created.</p>
+
+          {/* Button to go back */}
+          <button
+            onClick={handleBackToForm}
+            className="w-full py-3 px-4 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 hover:cursor-pointer"
+          >
+            Add Another User
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Render Form View (Default) ---
   return (
     <div className="space-y-8">
       {/* New User Form Card */}
@@ -46,7 +81,8 @@ const AddUser = () => {
         <h3 className="text-xl font-semibold text-green-700 mb-4">
           Add New User Account
         </h3>
-        <p>{createdUser}</p>
+        {/* Display message only if we are in form mode and createdUser is set (e.g., for debugging/initial state) */}
+        {createdUser && viewMode === 'form' && <p className="text-sm text-gray-500">Last user created: {createdUser}</p>}
 
         <form onSubmit={handleAddUserSubmit} className="space-y-6">
           {/* Username Field */}
@@ -65,7 +101,7 @@ const AddUser = () => {
               placeholder="Enter desired username"
               className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
             />
-          </div>
+          </div >
 
           {/* Role Selection */}
           <div>
@@ -113,7 +149,7 @@ const AddUser = () => {
               placeholder="Enter strong default password"
               className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
             />
-          </div>
+          </div >
 
           {/* Submit Button */}
           <button
