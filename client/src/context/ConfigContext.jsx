@@ -12,17 +12,16 @@ const Provider = ({ children }) => {
   useEffect(() => {
     const controller = new AbortController();
     const hydrate = async () => {
-      console.log('config hydrate');
       try {
         const result = await ServerAPI.initialized();
         const initialized = result.data.initialized;
         setInit(initialized);
         if (!initialized) {
-          console.log('software not init');
           navigate('/setup');
         }
       } catch (e) {
         console.error(e);
+        navigate('/offline');
       }
     };
     hydrate();

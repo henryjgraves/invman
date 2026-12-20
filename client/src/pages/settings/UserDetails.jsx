@@ -15,7 +15,6 @@ const UserDetails = ({ user, setUser, handleAccountToggle }) => {
   const [passwordStatusType, setPasswordStatusType] = useState('info');
 
   const handleRoleChange = async (newRole) => {
-    console.log(`Changing role to ${newRole}`);
     // Update local state immediately with the new role using functional update
     setUser((prevUser) => ({ ...prevUser, role: newRole }));
 
@@ -23,11 +22,8 @@ const UserDetails = ({ user, setUser, handleAccountToggle }) => {
     const userPayload = { ...user, role: newRole };
 
     try {
-      console.log('Attempting to update user state and API...');
-
       // Call the server API with the constructed payload
       const updatedUser = await ServerAPI.updateUser(userPayload);
-      console.log('from server: updated user: ', updatedUser);
     } catch (error) {
       console.error('Error updating role:', error);
     }
@@ -60,8 +56,6 @@ const UserDetails = ({ user, setUser, handleAccountToggle }) => {
     };
 
     try {
-      console.log(`Attempting to set new password for ${user.username}...`);
-
       // Call the server API with the constructed payload
       await ServerAPI.updateUser(userPackage);
 

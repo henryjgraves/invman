@@ -30,7 +30,6 @@ const AddUser = () => {
     try {
       const newUser = await ServerAPI.createUser(userConfig);
       if (newUser) {
-        console.log('new user!');
         setCreatedUser(newUser.username);
         // Switch view to success mode upon successful creation
         setViewMode('success');
@@ -59,7 +58,9 @@ const AddUser = () => {
           <h3 className="text-xl font-semibold text-green-700 mb-4">
             User Account Created Successfully!
           </h3>
-          <p className="text-lg mb-6">The user account for {createdUser} was successfully created.</p>
+          <p className="text-lg mb-6">
+            The user account for {createdUser} was successfully created.
+          </p>
 
           {/* Button to go back */}
           <button
@@ -82,7 +83,11 @@ const AddUser = () => {
           Add New User Account
         </h3>
         {/* Display message only if we are in form mode and createdUser is set (e.g., for debugging/initial state) */}
-        {createdUser && viewMode === 'form' && <p className="text-sm text-gray-500">Last user created: {createdUser}</p>}
+        {createdUser && viewMode === 'form' && (
+          <p className="text-sm text-gray-500">
+            Last user created: {createdUser}
+          </p>
+        )}
 
         <form onSubmit={handleAddUserSubmit} className="space-y-6">
           {/* Username Field */}
@@ -101,7 +106,7 @@ const AddUser = () => {
               placeholder="Enter desired username"
               className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
             />
-          </div >
+          </div>
 
           {/* Role Selection */}
           <div>
@@ -149,7 +154,7 @@ const AddUser = () => {
               placeholder="Enter strong default password"
               className="w-full p-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"
             />
-          </div >
+          </div>
 
           {/* Submit Button */}
           <button
