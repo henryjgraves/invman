@@ -43,8 +43,6 @@ const UserSearch = () => {
     try {
       const user = await ServerAPI.getUser(search);
       if (user.data) {
-        console.log('found user: ', user);
-
         setUser((prev) => ({ ...prev, username: searchTerm }));
         setUser(user.data);
         setUserFormSubmitted(true); // Set flag to show controls after successful search submission
@@ -60,7 +58,6 @@ const UserSearch = () => {
 
   const handleAccountToggle = () => {
     // The original handler accepted a status argument which was unused in the component body.
-    console.log(`Toggling account status`);
     // Mocking state update
     setUser((prev) => ({ ...prev, isActive: !prev.isActive }));
   };
@@ -73,7 +70,6 @@ const UserSearch = () => {
 
   // --- LISTING MODE HANDLERS ---
   const handleListUserClick = (userItem) => {
-    console.log('Selected user from list:', userItem.username);
     setUser(userItem);
     setSearchTerm(userItem.username);
     setUserFormSubmitted(true);
