@@ -1,0 +1,27 @@
+name: Client Tests on Dev Push
+
+on:
+  push:
+    branches:
+      - 'dev-**'
+
+jobs:
+  test_client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # You can adjust the node version as needed
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run client tests
+        # Change directory to client and run the test script
+        run: |
+          cd client
+          npm run test
