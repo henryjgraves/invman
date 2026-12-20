@@ -16,13 +16,11 @@ const Provider = ({ children }) => {
         const result = await ServerAPI.initialized();
         const initialized = result.data.initialized;
         setInit(initialized);
-        console.log('init val: ', initialized);
         if (!initialized) {
           navigate('/setup');
         }
       } catch (e) {
         console.error(e);
-        console.log('error initializing');
         navigate('/offline');
       }
     };

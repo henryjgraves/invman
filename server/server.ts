@@ -18,7 +18,7 @@ import endpoints from '@/endpoints';
 import type { User, Session } from '@/types';
 import { announceEndpoint, logEndpointError, errorResponse } from '@/util';
 
-const port = 3004;
+const port = 3005;
 const server = express();
 
 let awaitingConnection = true;
@@ -26,7 +26,7 @@ let retryMs = 2000;
 
 server.use(
   cors({
-    origin: 'http://frontend:8001',
+    origin: 'http://localhost:8001',
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -457,7 +457,10 @@ while (awaitingConnection) {
   if (connection) {
     awaitingConnection = false;
     server.listen(port, async () => {
-      console.log(`Server is running on http://localhost:${port}`);
+      console.log(`Backend API is online.`);
+      console.log(
+        'Application reachable in your browser at: http://localhost:8001',
+      );
     });
   } else {
     console.log(`Retrying in ${retryMs}ms....`);

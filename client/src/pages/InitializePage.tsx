@@ -83,12 +83,7 @@ const InitializePage = () => {
   const renderWelcomeSplash = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-64px)] p-8">
-        <img
-          className="pt-40 pb-10"
-          height="100"
-          width="100"
-          src="./public/logo.png"
-        />
+        <img className="pt-40 pb-10" height="100" width="100" src="/logo.png" />
         <div className="text-center mb-120">
           <h1 className="text-4xl font-bold text-gray-900">Welcome!</h1>
           <p className="mt-2 pb-10 text-lg text-gray-600">
