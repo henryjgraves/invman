@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { User, Config } from '@/types';
 
-const endpointBase = 'http://backend:3004';
+const endpointBase = 'http://localhost:3004';
 
 const api = axios.create({
   baseURL: endpointBase,
