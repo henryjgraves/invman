@@ -1,6 +1,7 @@
 import { createContext, useState, useRef, useEffect } from 'react';
 import ServerAPI from '../api';
 import { useNavigate } from 'react-router-dom';
+import { useConfig } from '@/hooks/config';
 
 const AuthContext = createContext();
 
@@ -9,6 +10,7 @@ const Provider = ({ children }) => {
   const [loginStatus, setLoginStatus] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
+  const { init } = useConfig();
 
   const authenticationCheck = useRef(false);
 
@@ -36,6 +38,11 @@ const Provider = ({ children }) => {
         setLoginStatus({ message: '', status: -1 });
         setIsAuthenticated(false);
         navigate('/login');
+      } else if (authenticated && !init) {
+        console.log('edge case!');
+        setUser({});
+        setLoginStatus({ message: '', status: -1 });
+        setIsAuthenticated(false);
       } else {
         setUser(user);
         setLoginStatus({ message: 'Success', status: 1 });

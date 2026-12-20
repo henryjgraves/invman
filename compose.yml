@@ -3,6 +3,8 @@ services:
     image: hjgraves/invman-frontend
     ports:
       - '8001:80'
+    environment:
+      VITE_BASE_API_ENDPOINT: http://localhost:3005
     depends_on:
       - backend
 
@@ -12,7 +14,8 @@ services:
       - '3005:3005'
     environment:
       DATABASE_URL: postgresql://inventory_user:localdevpw@db:5432/inventory?schema=public
-      JWT_SECRET: secretSauce
+      JWT_SECRET: secretSauce # may want to change this
+      ORIGIN: http://localhost:8001
     healthcheck:
       test: ['CMD', 'curl', '-f', 'http://localhost:3005/status']
       interval: 10s
@@ -35,7 +38,6 @@ services:
       timeout: 2s
       retries: 15
       start_period: 5s
-
     ports:
       - '5432:5432'
     volumes:

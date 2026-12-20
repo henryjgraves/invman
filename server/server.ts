@@ -26,7 +26,7 @@ let retryMs = 2000;
 
 server.use(
   cors({
-    origin: 'http://localhost:8001',
+    origin: process.env.ORIGIN,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -127,8 +127,7 @@ server.get(endpoints.auth.check, (request: Request, response: Response) => {
   announceEndpoint(endpoints.auth.check);
   try {
     const result = auth.check(request, response);
-    // console.log(result);
-    return result;
+    return response.status(200).json(result);
   } catch (error) {
     logEndpointError(endpoints.auth.check, error);
   }
@@ -457,7 +456,7 @@ while (awaitingConnection) {
   if (connection) {
     awaitingConnection = false;
     server.listen(port, async () => {
-      console.log(`Backend API is online.`);
+      console.log(`Backend API is online on port ${port}`);
       console.log(
         'Application reachable in your browser at: http://localhost:8001',
       );
