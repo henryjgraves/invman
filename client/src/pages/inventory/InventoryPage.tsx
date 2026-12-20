@@ -3,9 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import Card from '@/components/Card';
 import Navigator from '@/components/Navigator';
 import { ADMIN_ROLE } from '@/constants/userConstants';
-import InventoryContext, {
-  InventoryContextType,
-} from '@/context/InventoryContext'; // Assuming context type export
 import { useAuth } from '@/hooks/auth';
 import ServerAPI from '@/api';
 import Button from '@/components/Button';
@@ -15,11 +12,12 @@ import Modal from '@/components/Modal';
 import itemTemplateJSON from '@/utils/itemTemplate.json';
 import { capitalize } from '@/utils/util';
 import type { AuthContextType, UserPreferences } from '@/types';
+import { useInventory } from '@/hooks/inventory';
 
 const Inventory = () => {
   // Type casting the context hook usage for safety, assuming useAuth provides necessary data structure.
-  const { fetchInventory, fetchQuantityOfInventory, items } =
-    useContext(InventoryContext);
+
+  const { fetchInventory, fetchQuantityOfInventory, items } = useInventory();
 
   const [addingItemView, setAddingItemView] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>('');
