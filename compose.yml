@@ -1,17 +1,13 @@
 services:
   frontend:
-    build:
-      context: ./client
-      dockerfile: Dockerfile
+    image: hjgraves/invman-frontend
     ports:
-      - '5173:5173'
+      - '8001:80'
     depends_on:
       - backend
 
   backend:
-    build:
-      context: ./server
-      dockerfile: Dockerfile
+    image: hjgraves/invman-backend
     ports:
       - '3004:3004'
     environment:
@@ -22,7 +18,9 @@ services:
       timeout: 5s
       retries: 3
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx && pm2 logs"
 
   db:
     image: postgres:16-alpine
@@ -30,6 +28,13 @@ services:
       POSTGRES_USER: inventory_user
       POSTGRES_PASSWORD: localdevpw
       POSTGRES_DB: inventory
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U inventory_user -d inventory']
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 5s
+
     ports:
       - '5432:5432'
     volumes:

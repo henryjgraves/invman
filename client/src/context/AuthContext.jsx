@@ -17,7 +17,6 @@ const Provider = ({ children }) => {
 
     const controller = new AbortController();
     const hydrate = async () => {
-      console.log('auth hydrate');
       let authenticated = false;
       let user = '';
 
@@ -25,9 +24,6 @@ const Provider = ({ children }) => {
         const res = await ServerAPI.authCheck();
         user = res.data.user;
         authenticated = res.data.authenticated;
-
-        console.log(`Authenticated: ${user.username}//${authenticated}`);
-        console.log('auth return data: ', res.data);
       } catch (error) {
         console.error(
           'Error while hydrating auth, not authenticated!: ',

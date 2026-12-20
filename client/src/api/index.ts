@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { User, Config } from '@/types';
 
-const endpointBase = 'http://localhost:3004';
+const endpointBase = 'http://backend:3004';
 
 const api = axios.create({
   baseURL: endpointBase,
@@ -38,7 +38,6 @@ class ServerAPI {
   };
 
   validatePassword = async (user: User) => {
-    console.log('validation packet:', user);
     return await api.post('/users/validate', user, JsonHeaders);
   };
 
@@ -48,7 +47,6 @@ class ServerAPI {
       const fileInput = document.createElement('input');
       fileInput.type = 'file';
       fileInput.accept = '*';
-      console.log('file opening!');
 
       fileInput.onchange = async (e) => {
         const file = e.target.files[0];
@@ -130,7 +128,6 @@ class ServerAPI {
   };
 
   addNewItem = async (item) => {
-    // console.log(item);
     return await api.post(`/items/add`, item, JsonHeaders);
   };
 

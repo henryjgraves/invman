@@ -64,8 +64,6 @@ const Provider = ({ children }) => {
   const handleAddItemFormSubmit = async (event) => {
     event.preventDefault();
 
-    console.log('Add this field to all items in db?:', addToAll);
-
     if (!newFieldName) {
       return;
     }
@@ -83,7 +81,6 @@ const Provider = ({ children }) => {
     let exists = false;
     for (let key in item) {
       if (key.toLowerCase() === newFieldName.toLowerCase()) {
-        console.log('field exists already');
         exists = true;
       }
     }

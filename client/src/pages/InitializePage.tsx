@@ -40,13 +40,9 @@ const InitializePage = () => {
 
   const handleConfigSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
-    console.log('Submitting configuration...');
 
     // API call to save config (bannerText, logoFile, etc.)
     // await ServerAPI.saveConfig({ bannerText, logoFile });
-
-    console.log(logoFile);
-    console.log(bannerText);
 
     const configObject: Config = {
       logoFile,
@@ -54,9 +50,7 @@ const InitializePage = () => {
     };
 
     const result = await ServerAPI.submitConfig(configObject);
-    console.log(result.data);
     if (result) {
-      console.log('logoPath: ', result.data.logoPath);
       if (result.data.logoPath === './uploads/images/undefined')
         result.data.logoPath = clientSideConfig.logoPath;
       setConfig(result.data);
@@ -74,11 +68,9 @@ const InitializePage = () => {
       role: 'admin',
     };
 
-    if (username == '') console.log('Attempting to create user:', user);
     const result = await ServerAPI.createInitialUser(user);
     if (result) {
       // user creation success
-      console.log('User created successfully');
       // Transition to config stage or next step
       setInit(true);
       setConfigStage('complete');
@@ -157,7 +149,6 @@ const InitializePage = () => {
                   onChange={(e) => {
                     const file = e.target.files ? e.target.files[0] : null;
                     setLogoFile(file);
-                    console.log(file);
                   }}
                   className="cursor-pointer p-2 border rounded-md bg-gray-50 hover:bg-gray-100"
                 />

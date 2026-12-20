@@ -10,7 +10,6 @@ import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage.jsx';
 import InitializePage from '@/pages/InitializePage';
 
 const App = () => {
-  console.log('app re-render');
   return (
     <>
       <div>
