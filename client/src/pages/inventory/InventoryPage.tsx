@@ -15,8 +15,6 @@ import type { AuthContextType, UserPreferences } from '@/types';
 import { useInventory } from '@/hooks/inventory';
 
 const Inventory = () => {
-  // Type casting the context hook usage for safety, assuming useAuth provides necessary data structure.
-
   const { fetchInventory, fetchQuantityOfInventory, items } = useInventory();
 
   const [addingItemView, setAddingItemView] = useState<boolean>(false);
