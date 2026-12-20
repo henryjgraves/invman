@@ -8,6 +8,7 @@ import Request from '@/pages/RequestPage.jsx';
 import Settings from '@/pages/SettingsPage';
 import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage.jsx';
 import InitializePage from '@/pages/InitializePage';
+import ServerOffline from '@/pages/ServerOffline';
 
 const App = () => {
   return (
@@ -26,6 +27,7 @@ const App = () => {
         <Route path="/items/history/:id" element={<ItemHistoryPage />} />
         <Route path="/request" element={<Request />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/offline" element={<ServerOffline />} />
       </Routes>
     </>
   );

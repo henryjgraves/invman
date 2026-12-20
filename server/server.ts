@@ -26,7 +26,7 @@ let retryMs = 2000;
 
 server.use(
   cors({
-    origin: 'http://frontend:80',
+    origin: 'http://frontend:8001',
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,

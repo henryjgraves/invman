@@ -9,7 +9,7 @@ services:
   backend:
     image: hjgraves/invman-backend
     ports:
-      - '3004:3004'
+      - '3005:3005'
     environment:
       DATABASE_URL: postgresql://inventory_user:localdevpw@db:5432/inventory?schema=public
     healthcheck:
@@ -36,7 +36,7 @@ services:
       start_period: 5s
 
     ports:
-      - '5432:5432'
+      - '5431:5431'
     volumes:
       - inventory_pgdata:/var/lib/postgresql/data
 
