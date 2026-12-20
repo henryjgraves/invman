@@ -13,6 +13,7 @@ import itemTemplateJSON from '@/utils/itemTemplate.json';
 import { capitalize } from '@/utils/util';
 import type { AuthContextType, UserPreferences } from '@/types';
 import { useInventory } from '@/hooks/inventory';
+import SearchBar from '@/components/SearchBar';
 
 const Inventory = () => {
   const { fetchInventory, fetchQuantityOfInventory, items } = useInventory();
@@ -48,20 +49,6 @@ const Inventory = () => {
       // Success handling logic if needed, but for now just setting state back
     }
     setImporting(false);
-  };
-
-  const handleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    setSearchTerm(value);
-    await wait(500);
-
-    if (value === '') {
-      // Assuming fetchQuantityOfInventory is correctly typed and handles empty search term
-      fetchQuantityOfInventory('', 50);
-    } else {
-      // Assuming fetchInventory is correctly typed
-      fetchInventory(value, 50);
-    }
   };
 
   const handleToggleListView = () => {
@@ -345,14 +332,8 @@ const Inventory = () => {
       ) : (
         <></>
       )}
-      <div className="flex m-5 pt-4 ">
-        <input
-          onChange={handleChange} // Pass handleChange directly, it handles the event typing
-          value={searchTerm}
-          placeholder="Search..."
-          className="flex border p-4 w-5/6 mx-auto"
-        />
-      </div>
+
+      <SearchBar control={{ searchTerm, setSearchTerm }} />
 
       <div className={renderStyleJSX}>
         {/* Write out a list of cards for every inventory item, separate list comp? */}

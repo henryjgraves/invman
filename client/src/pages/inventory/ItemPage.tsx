@@ -75,15 +75,12 @@ const ItemPage = () => {
 
   const handleSaveEdit = (event: React.SyntheticEvent) => {
     event.preventDefault();
-    console.log('form edit submit');
 
     const formData = new FormData(event.currentTarget as HTMLFormElement);
-    console.log(formData);
     const fields: Record<string, string> = {};
     for (const [key, value] of formData.entries()) {
       if (typeof value === 'string') {
         fields[key] = value;
-        console.log(fields[key]);
       }
     }
 
@@ -114,17 +111,13 @@ const ItemPage = () => {
     navigator.clipboard.writeText(textValue).then(
       () => {
         // success
-        console.log('success! text copied!');
       },
-      () => {
-        console.error('ruh roh raggy!');
-      },
+      () => {},
     );
   };
 
   const handleDeleteItem = async (itemID) => {
     const result = await ServerAPI.deleteItemByID(itemID);
-    console.log(result);
     if (result) {
       navigate('/inventory');
     } else {

@@ -1,0 +1,47 @@
+services:
+  frontend:
+    image: hjgraves/invman-frontend
+    ports:
+      - '8001:80'
+    environment:
+      VITE_BASE_API_ENDPOINT: http://localhost:3005
+    depends_on:
+      - backend
+
+  backend:
+    image: hjgraves/invman-backend
+    ports:
+      - '3005:3005'
+    environment:
+      DATABASE_URL: postgresql://inventory_user:localdevpw@db:5432/inventory?schema=public
+      JWT_SECRET: secretSauce # may want to change this
+      ORIGIN: http://localhost:8001
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3005/status']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx && pm2 logs"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inventory_user
+      POSTGRES_PASSWORD: localdevpw
+      POSTGRES_DB: inventory
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U inventory_user -d inventory']
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 5s
+    ports:
+      - '5432:5432'
+    volumes:
+      - inventory_pgdata:/var/lib/postgresql/data
+
+volumes:
+  inventory_pgdata:

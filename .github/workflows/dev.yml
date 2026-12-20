@@ -1,0 +1,51 @@
+name: Client Tests on Dev Push
+
+on:
+  push:
+    branches:
+      - 'dev-**'
+
+jobs:
+  test-client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26' # You can adjust the node version as needed
+
+      - name: Install client dependencies
+        run: |
+          cd client
+          npm install
+
+      - name: Run client tests
+        # Change directory to client and run the test script
+        run: |
+          cd client
+          npm run test
+
+  test-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26' # You can adjust the node version as needed
+
+      - name: Install server dependencies
+        run: |
+          cd server
+          npm install
+
+      - name: Run server tests
+        # Change directory to client and run the test script
+        run: |
+          cd server
+          npm run test

@@ -32,7 +32,6 @@ const AccountSettings = () => {
   useEffect(() => {
     const init = () => {
       inputClassChoice();
-      console.log(user);
     };
     init();
   });
@@ -94,7 +93,6 @@ const AccountSettings = () => {
     };
 
     const validate = await ServerAPI.validatePassword(userConfig);
-    console.log('validate: ', validate);
     if (validate.data === false) return false;
 
     const userUpdateConfig = {
@@ -103,7 +101,6 @@ const AccountSettings = () => {
     };
 
     const change = await ServerAPI.updateUser(userUpdateConfig);
-    console.log('change: ', change);
     if (change.status === 201) {
       return true;
     }
@@ -112,9 +109,7 @@ const AccountSettings = () => {
 
   const handlePasswordChange = async () => {
     try {
-      if (passwordMatch !== 'true') {
-        console.log('PASSWORD MISSMATCH');
-      } else {
+      if (passwordMatch === 'true') {
         setSubmittingPassword(true);
 
         if (await changePassword()) {

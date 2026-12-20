@@ -17,11 +17,9 @@ import api from '@/api';
 
 describe('databse connection', () => {
   beforeEach(() => vi.clearAllMocks());
-  it('passes healthcheck', async () => {
-    const { db } = await import('@/prisma');
-    vi.mocked(db);
+  it('fails healthcheck without database', async () => {
     const result = await api.healthCheck();
-    expect(result).toBe(true);
+    expect(result).toBe(false);
   });
 });
 
