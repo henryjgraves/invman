@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import Button from '../../src/components/Button'
+import Button from '@/components/Button';
 
 describe('Button (conversion integrity)', () => {
   it('exports a callable component that renders a <button>', () => {
@@ -38,24 +38,37 @@ describe('Button (conversion integrity)', () => {
   });
 
   it('combines outline color modifiers with variants', () => {
-    render(<Button outline primary>O</Button>);
+    render(
+      <Button outline primary>
+        O
+      </Button>,
+    );
     const cls = screen.getByRole('button').className;
     expect(cls).toContain('bg-white');
     expect(cls).toContain('text-blue-500');
   });
 
   it('merges caller-supplied className instead of dropping it', () => {
-    render(<Button className="mt-4 w-full" primary>C</Button>);
+    render(
+      <Button className="mt-4 w-full" primary>
+        C
+      </Button>,
+    );
     const cls = screen.getByRole('button').className;
-    expect(cls).toContain('mt-4');       // user class present
+    expect(cls).toContain('mt-4'); // user class present
     expect(cls).toContain('bg-blue-600'); // variant class still applied
   });
 
   it('forwards arbitrary props (type, disabled, aria, data-*) to the DOM', () => {
     render(
-      <Button type="submit" disabled aria-label="Save item" data-testid="save-btn">
+      <Button
+        type="submit"
+        disabled
+        aria-label="Save item"
+        data-testid="save-btn"
+      >
         Save
-      </Button>
+      </Button>,
     );
     const btn = screen.getByTestId('save-btn');
     expect(btn).toHaveAttribute('type', 'submit');
@@ -72,9 +85,10 @@ describe('Button (conversion integrity)', () => {
 
   it('renders children passed as elements, not just strings', () => {
     render(
-      <Button><span data-testid="inner">Icon</span></Button>
+      <Button>
+        <span data-testid="inner">Icon</span>
+      </Button>,
     );
     expect(screen.getByTestId('inner')).toBeInTheDocument();
   });
 });
-
