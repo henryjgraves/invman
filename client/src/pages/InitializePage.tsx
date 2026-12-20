@@ -24,7 +24,7 @@ import { useAuth } from '@/hooks/auth';
 import clientSideConfig from '../../config.json';
 
 const InitializePage = () => {
-  const { init, setInit, setConfig } = useConfig();
+  const { setConfig } = useConfig();
   const [configStage, setConfigStage] = useState('welcome');
   // User setup states
   const [username, setUsername] = useState('');
@@ -37,6 +37,19 @@ const InitializePage = () => {
   const [logoLink, setLogoLink] = useState('');
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const checkInit = async () => {
+      try {
+        // const initCheck = await ServerAPI.initialized();
+        // setInit(true);
+        // navigate('/login');
+      } catch (error) {
+        console.error('Error while checking init: ', error);
+      }
+    };
+    checkInit();
+  });
 
   const handleConfigSubmit = async (event: React.SyntheticEvent) => {
     event.preventDefault();
@@ -72,7 +85,6 @@ const InitializePage = () => {
     if (result) {
       // user creation success
       // Transition to config stage or next step
-      setInit(true);
       setConfigStage('complete');
     } else {
       // failureeeee

@@ -28,14 +28,20 @@ const Provider = ({ children }) => {
         const initCheck = await ServerAPI.initialized();
         const init = initCheck.data.initialized;
 
+        if (!init) {
+          navigate('/setup');
+          return;
+        }
+
         if (!authenticated) {
           setUser({});
-          setLoginStatus({ message: 'Please login', status: -1 });
+          setLoginStatus({ message: '', status: -1 });
           setIsAuthenticated(false);
           navigate('/login');
-        } else if (!authenticated && !init) {
-          navigate('/setup');
-        } else {
+          return;
+        }
+
+        if (authenticated && init) {
           setUser(user);
           setLoginStatus({ message: 'Success', status: 1 });
           setIsAuthenticated(true);
