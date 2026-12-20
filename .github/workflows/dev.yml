@@ -17,8 +17,10 @@ jobs:
         with:
           node-version: '26' # You can adjust the node version as needed
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install client dependencies
+        run: |
+          cd client
+          npm install
 
       - name: Run client tests
         # Change directory to client and run the test script
