@@ -2,9 +2,15 @@
 <img src="./logo.jpg" alt="invman logo" height=250 width=250>
 </center>
 
+<div style="display: flex; gap:10px; padding-top: 40px;">
+
 [![CI](https://github.com/henryjgraves/invman/actions/workflows/dev.yml/badge.svg)](https://github.com/henryjgraves/invman/actions/workflows/dev.yml)
 
-## invman
+[![CI](https://github.com/henryjgraves/invman/actions/workflows/prod.yml/badge.svg)](https://github.com/henryjgraves/invman/actions/workflows/prod.yml)
+
+</div>
+
+# invman
 
 A generic inventory management application. Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by an Express API and PostgreSQL.
 
@@ -31,9 +37,29 @@ https://docs.docker.com/compose/install/
   docker compose up -d
   ```
 
-## Features
+## Features **[IN PROGRESS]**
 
-- **Work in Progress** - Currently all you can do is create the first use, sign in, and manage additional users + the app's config settings. The inventory management is being completely re-worked and is non-functioning on the production branch at this time.
+- **Work in Progress** - Currently all you can do is create the first user, sign in, and manage additional users + the app's config settings. The inventory management is being completely re-worked and is non-functioning on the production branch at this time.
+
+## Features **[PLANNED]**
+
+- **_[IMPLEMENTED]_** **Full User Authentication**
+  - Supports authentication and role-based access.
+
+- **Full Asset Management** - Full asset customization
+  - Create items by name, assign an arbitrary amount of fields and values for each item.
+
+- **_[IMPLEMENTED]_** **Flexible Asset Search**
+  - Search for any asset by any value or field.
+
+- **_[IMPLEMENTED]_** **Full User Management**
+  - After creating the first admin user during app setup, full user management is accessible. Create new users, delete old users, update the roles of users (standard/admin), and perform password resets.
+
+- **Asset History Tracking**
+  - Every change is logged and stored per-item in it's own "history" page. View old edits and even restore old versions, storing the current data in it's own history entry and overwriting with the restored version.
+
+- **Asset Importing**
+  - Import a collection of assets from other management systems or that old excel document your org has been keeping alive in the shared drives.
 
 ## Tech Stack
 
@@ -97,29 +123,12 @@ Defined in `server/prisma/contract.prisma`:
 - **Item** — inventory record with the built-in fields above plus a `customFields` JSON blob
 - **ItemHistory** — immutable JSON snapshot of an item taken at each edit, linked to its item
 
-## Configuration
-
-`server/config.json` currently supports basic branding:
-
-```json
-{
-  "logoPath": "",
-  "bannerText": "My Inventory"
-}
-```
-
-It is exposed to the client through the `/config` API endpoint.
-
 ## Roadmap
 
-Tracked in the repo's `notes` file:
-
-- SSO/OAuth support (possibly via Keycloak) and login persistence across refreshes
-- A robust data normalization/transform layer
-- Admin dashboard for user management and an account-request flow (requests routed to IT admins)
-- Improved item history (currently manual snapshots)
-- First-run setup workflow that generates `config.json` (org name, IT admin accounts, etc.)
-
-## Status
-
-Work in progress. Known issues are tracked in `notes` — for example, bulk imports may currently overwrite existing item data (`handleImport`).
+- SSO/OAuth support may be in the works if requests grow.
+- Inventory Management (the core feature, I know) is being completely reworked at the moment.
+  - Adding Items
+  - Deleting Items
+  - Editing Items
+- Item History is also being re-worked, we completely ripped out our backend so.. we're getting there.
+- Asset Import - Providing a CSV or XLSX document will import the data as items in bulk. The import format will follow standard row/column relational database structure. Each row is a new item, each column is a new field for each item.
