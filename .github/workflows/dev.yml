@@ -1,4 +1,4 @@
-name: Client Tests on Dev Push
+name: Client & Server Development Tests
 
 on:
   push:

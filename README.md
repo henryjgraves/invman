@@ -1,53 +1,63 @@
-<img src="./logo.jpg" alt="invman logo" height=100 width=100>
+<center>
+<img src="./logo.jpg" alt="invman logo" height=250 width=250>
+</center>
 
-# invman
+[![CI](https://github.com/henryjgraves/invman/actions/workflows/dev.yml/badge.svg)](https://github.com/henryjgraves/invman/actions/workflows/dev.yml)
 
-A generic inventory management application. Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by a TypeScript/Express API and PostgreSQL.
+## invman
+
+A generic inventory management application. Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by an Express API and PostgreSQL.
+
+## Setup
+
+To run this application on a server you'll need docker and docker compose installed
+https://docs.docker.com/compose/install/
+
+- Create a compose file or download ours:
+  - [compose.yml](https://github.com/henryjgraves/invman/releases/download/v0.0.1-alpha/compose.yml)
+
+  ```bash
+  wget https://github.com/henryjgraves/invman/releases/download/v0.0.1-alpha/compose.yml
+  ```
+
+- Move this compose file into a directory of your naming:
+
+  ```bash
+  mkdir invman && cd invman
+  ```
+
+- Run docker compose:
+  ```bash
+  docker compose up -d
+  ```
 
 ## Features
 
-- **Asset/item tracking** with built-in fields for name, department, condition/state, serial number, type, manufacturer, fixed-asset tag, model, location, MAC address, purchase date, order number, and more
-- **Custom fields** — each item supports user-defined fields stored as JSON, alongside the built-ins
-- **Edit history** — every edit saves a full snapshot of the item's state (`ItemHistory`), so you can trace past changes
-- **Authentication** — username/password login with bcrypt-hashed passwords, JWT-backed session cookies, and role-based access (admin/user; admins can create users)
-- **Bulk import** — upload CSV or Excel files (parsed with `csvtojson` / `convert-excel-to-json`) to add inventory data
-- **Branding configuration** — banner text and logo are served from a simple `config.json`, intended to become part of a first-run setup workflow for an organization
+- **Work in Progress** - Currently all you can do is create the first use, sign in, and manage additional users + the app's config settings. The inventory management is being completely re-worked and is non-functioning on the production branch at this time.
 
 ## Tech Stack
 
-| Layer     | Technology                                                 |
-| --------- | ---------------------------------------------------------- |
-| Front end | React 19, Vite, Tailwind CSS 4, React Router, Axios        |
-| Back end  | Node.js, Express 5, TypeScript (run via `tsx` + `nodemon`) |
-| Database  | PostgreSQL 16 (via Docker Compose), Prisma ORM             |
-| Auth      | `bcryptjs`, `jsonwebtoken`, `cookie-parser`                |
-| Uploads   | `multer`, `csvtojson`, `convert-excel-to-json`             |
+| Layer     | Technology                                          |
+| --------- | --------------------------------------------------- |
+| Front end | React 19, Vite, Tailwind CSS 4, React Router, Axios |
+| Back end  | Node.js, Express                                    |
+| Database  | PostgreSQL 16, Prisma ORM                           |
+| Auth      | `bcryptjs`, `jsonwebtoken`, `cookie-parser`         |
+| Uploads   | `multer`, `csvtojson`, `convert-excel-to-json`      |
 
-## Project Structure
-
-```
-invman/
-├── client/       # React + Vite front end
-│   ├── public/
-│   └── src/
-├── server/       # Express + TypeScript API
-│   ├── migrations/
-│   ├── prisma/   # Prisma schema and client setup
-│   ├── src/      # Route handlers, auth, DB API, import logic
-│   ├── tests/
-│   ├── config.json
-│   ├── docker-compose.yml
-│   └── server.ts
-├── utilities/    # Shared helper code (imported by the server)
-└── notes         # Developer notes, roadmap, known issues
-```
-
-## Getting Started
+## Development - Getting Started
 
 ### Prerequisites
 
 - Node.js (with npm)
-- Docker (for the PostgreSQL database)
+- Docker Compose (for the PostgreSQL database)
+
+### 0. Clone the repository
+
+```bash
+git clone https://github.com/henryjgraves/invman.git
+cd invman
+```
 
 ### 1. Start the database
 

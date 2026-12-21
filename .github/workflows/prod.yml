@@ -1,0 +1,16 @@
+name: Production Deployment Verification
+
+on:
+  push:
+    branches:
+      - 'prod'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Application
+        run: |
+          mkdir invman && cd invman
+          wget https://github.com/henryjgraves/invman/releases/download/v0.0.1-alpha/compose.yml
+          docker compose up
