@@ -96,7 +96,7 @@ cd invman
 ### 1. Start the database
 
 ```bash
-cd server
+cd database
 docker compose up -d
 ```
 
