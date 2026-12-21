@@ -22,9 +22,3 @@ describe('databse connection', () => {
     expect(result).toBe(false);
   });
 });
-
-describe('user endpoints', () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it('ceates a user', async () => {});
-});

@@ -21,6 +21,12 @@ A generic inventory management application. Track assets with flexible fields, m
 To run this application on a server you'll need docker and docker compose installed
 https://docs.docker.com/compose/install/
 
+- Make a directory and cd into it:
+
+  ```bash
+  mkdir invman && cd invman
+  ```
+
 - Create a compose file or download ours:
   - [compose.yml](https://github.com/henryjgraves/invman/releases/download/v0.0.1-alpha/compose.yml)
 
@@ -28,16 +34,16 @@ https://docs.docker.com/compose/install/
   wget https://github.com/henryjgraves/invman/releases/download/v0.0.1-alpha/compose.yml
   ```
 
-- Move this compose file into a directory of your naming:
-
-  ```bash
-  mkdir invman && cd invman
-  ```
-
 - Run docker compose:
   ```bash
   docker compose up -d
   ```
+
+After the containers finish setting up the app will be available at:
+
+```bash
+http://localhost:8001
+```
 
 ## Features **[IN PROGRESS]**
 
