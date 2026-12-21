@@ -97,13 +97,14 @@ export const logout = (_req: Request, res: Response) => {
 
 export const check = (req: Request, res: Response) => {
   const token = req.cookies.token;
-  // if (!token) {
-  //   return res.status(401).json({ authenticated: false });
-  // }
+  if (!token) {
+    return res.status(200).json({ authenticated: false });
+  }
 
   try {
     const secret = validateSecret(process.env.JWT_SECRET);
     const session = jwt.verify(token, secret) as Session;
+
     return res.status(200).json({
       authenticated: true,
       user: {
@@ -113,6 +114,7 @@ export const check = (req: Request, res: Response) => {
       },
     });
   } catch (error) {
+    console.error('Error while performing auth check: ', error);
     return res.status(401).json({ authenticated: false });
   }
 };

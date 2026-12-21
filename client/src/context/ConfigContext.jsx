@@ -6,19 +6,14 @@ const ConfigContext = createContext();
 
 const Provider = ({ children }) => {
   const [config, setConfig] = useState({});
-  const [init, setInit] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const controller = new AbortController();
     const hydrate = async () => {
       try {
-        const result = await ServerAPI.initialized();
-        const initialized = result.data.initialized;
-        setInit(initialized);
-        if (!initialized) {
-          navigate('/setup');
-        }
+        const res = await ServerAPI.getConfig();
+        setConfig(res.data);
       } catch (e) {
         console.error(e);
         navigate('/offline');
@@ -37,8 +32,6 @@ const Provider = ({ children }) => {
     config,
     setConfig,
     fetchConfig,
-    init,
-    setInit,
   };
 
   return (

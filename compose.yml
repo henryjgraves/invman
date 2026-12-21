@@ -13,7 +13,7 @@ services:
     ports:
       - '3005:3005'
     environment:
-      DATABASE_URL: postgresql://inventory_user:localdevpw@db:5432/inventory?schema=public
+      DATABASE_URL: postgresql://inventory_user:localdevpw@database:5432/inventory?schema=public
       JWT_SECRET: secretSauce # may want to change this
       ORIGIN: http://localhost:8001
     healthcheck:
@@ -22,12 +22,12 @@ services:
       timeout: 5s
       retries: 3
     depends_on:
-      db:
+      database:
         condition: service_healthy
     command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx && pm2 logs"
 
-  db:
-    image: postgres:16-alpine
+  database:
+    image: hjgraves/invman-database
     environment:
       POSTGRES_USER: inventory_user
       POSTGRES_PASSWORD: localdevpw

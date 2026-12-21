@@ -1,7 +1,6 @@
 import { createContext, useState, useRef, useEffect } from 'react';
 import ServerAPI from '../api';
 import { useNavigate } from 'react-router-dom';
-import { useConfig } from '@/hooks/config';
 
 const AuthContext = createContext();
 
@@ -10,44 +9,48 @@ const Provider = ({ children }) => {
   const [loginStatus, setLoginStatus] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
-  const { init } = useConfig();
 
   const authenticationCheck = useRef(false);
 
   useEffect(() => {
     if (authenticationCheck.current) return;
-
     const controller = new AbortController();
+
     const hydrate = async () => {
-      let authenticated = false;
-      let user = '';
+      setUser({});
+      setLoginStatus({ message: '', status: -1 });
+      setIsAuthenticated(false);
 
       try {
-        const res = await ServerAPI.authCheck();
-        user = res.data.user;
-        authenticated = res.data.authenticated;
+        const authCheck = await ServerAPI.authCheck();
+        const user = authCheck.data.user;
+        const authenticated = authCheck.data.authenticated;
+        const initCheck = await ServerAPI.initialized();
+        const init = initCheck.data.initialized;
+
+        if (!init) {
+          navigate('/setup');
+          return;
+        }
+
+        if (!authenticated) {
+          setUser({});
+          setLoginStatus({ message: '', status: -1 });
+          setIsAuthenticated(false);
+          navigate('/login');
+          return;
+        }
+
+        if (authenticated && init) {
+          setUser(user);
+          setLoginStatus({ message: 'Success', status: 1 });
+          setIsAuthenticated(true);
+        }
       } catch (error) {
-        console.error(
-          'Error while hydrating auth, not authenticated!: ',
-          error,
-        );
+        console.error('Error while performing authentication check: ', error);
+        navigate('/offline');
       }
 
-      if (!authenticated) {
-        setUser({});
-        setLoginStatus({ message: '', status: -1 });
-        setIsAuthenticated(false);
-        navigate('/login');
-      } else if (authenticated && !init) {
-        console.log('edge case!');
-        setUser({});
-        setLoginStatus({ message: '', status: -1 });
-        setIsAuthenticated(false);
-      } else {
-        setUser(user);
-        setLoginStatus({ message: 'Success', status: 1 });
-        setIsAuthenticated(true);
-      }
       authenticationCheck.current = true;
     };
     hydrate();
