@@ -76,8 +76,6 @@ http://localhost:8001
 | Front end | React 19, Vite, Tailwind CSS 4, React Router, Axios |
 | Back end  | Node.js, Express                                    |
 | Database  | PostgreSQL 16, Prisma ORM                           |
-| Auth      | `bcryptjs`, `jsonwebtoken`, `cookie-parser`         |
-| Uploads   | `multer`, `csvtojson`, `convert-excel-to-json`      |
 
 ## Development - Getting Started
 
