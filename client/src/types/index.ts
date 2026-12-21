@@ -5,6 +5,10 @@ export interface User {
   preferences?: string;
 }
 
+export interface Item {
+  name: string;
+}
+
 export interface Config {
   bannerText?: string;
   logoPath?: File | string | null;

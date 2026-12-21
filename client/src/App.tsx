@@ -2,7 +2,7 @@ import { Routes, Route, useParams } from 'react-router-dom';
 import LoginPage from '@/pages/LoginPage.jsx';
 import Banner from '@/components/Banner.jsx';
 import Dashboard from '@/pages/DashboardPage.jsx';
-import Inventory from '@/pages/inventory/InventoryPage.js';
+import Inventory from '@/pages/inventory/InventoryView';
 import ItemPage from '@/pages/inventory/ItemPage.tsx';
 import Request from '@/pages/RequestPage.jsx';
 import Settings from '@/pages/SettingsPage';

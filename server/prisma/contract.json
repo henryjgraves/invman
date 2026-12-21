@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
     "Item": {
       "model": "Item",
@@ -25,12 +25,12 @@
             "codecId": "pg/text@1",
             "members": [
               {
-                "name": "admin",
-                "value": "admin"
-              },
-              {
                 "name": "user",
                 "value": "user"
+              },
+              {
+                "name": "admin",
+                "value": "admin"
               }
             ]
           }
@@ -249,6 +249,13 @@
                   }
                 }
               },
+              "locked": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "passwordHash": {
                 "nullable": false,
                 "type": {
@@ -302,6 +309,9 @@
                 },
                 "lastUpdated": {
                   "column": "lastUpdated"
+                },
+                "locked": {
+                  "column": "locked"
                 },
                 "passwordHash": {
                   "column": "passwordHash"
@@ -486,8 +496,8 @@
             "User": {
               "checks": [
                 {
-                  "expression": "\"role\" IN ('admin', 'user')",
-                  "name": "User_role_check_b73ac96c",
+                  "expression": "\"role\" IN ('user', 'admin')",
+                  "name": "User_role_check_5b6d1a59",
                   "prefix": "User_role_check"
                 }
               ],
@@ -524,6 +534,15 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "locked": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
                 },
                 "passwordHash": {
                   "codecId": "pg/text@1",
@@ -589,8 +608,8 @@
             "Role": {
               "kind": "valueSet",
               "values": [
-                "admin",
-                "user"
+                "user",
+                "admin"
               ]
             }
           }
@@ -599,39 +618,30 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0e26a80cdbce46524973f8325b94ad452db768766fd1108855b6ebed4934b486"
+    "storageHash": "3c88b98ef52b738fc6cf6110e89864b526fa0c197f22a023cea7c8fe03a52981"
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "jsonAggWithoutTruncation": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "outerReferencesInDerivedTables": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

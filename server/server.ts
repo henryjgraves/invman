@@ -39,11 +39,11 @@ server.use(express.urlencoded({ extended: true }));
 
 // Set up multer for handling file uploads
 const storage = multer.diskStorage({
-  destination: (_request, _file, cb) => {
+  destination: (_request: Request, _file: File, cb) => {
     cb(null, 'uploads/');
   },
-  filename: (_request, file, cb) => {
-    cb(null, Date.now() + '-' + file.originalname);
+  filename: (_request: Request, file: File, cb) => {
+    cb(null, Date.now() + '-' + file.name);
   },
 });
 
@@ -316,11 +316,14 @@ server.post(
 
     announceEndpoint(endpoints.items.id.edit);
 
-    const session: Session = auth.getSession(request);
-    console.log('session name (should be username): ', session.name);
+    const session: Session | null = auth.getSession(request);
+    console.log('session name (should be username): ', session?.name);
 
     try {
-      const updatedItem = await db.updateItem(request.body.item, session.name);
+      const updatedItem = await db.updateItem(
+        request.body.item,
+        session?.name as string,
+      );
       if (updatedItem) {
         return response.status(200).json(true);
       }

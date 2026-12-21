@@ -1,6 +1,6 @@
 import { createContext, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import DatabaseAPI from '../api';
+import DatabaseAPI from '@/api';
 import { wait } from '../utils/util';
 import { useAuth } from '@/hooks/auth';
 import { useConfig } from '@/hooks/config';
@@ -19,14 +19,6 @@ const Provider = ({ children }) => {
   const [addingItemField, setAddingItemField] = useState(false);
 
   const [addToAll, setAddToAll] = useState(false);
-
-  const { isAuthenticated } = useAuth();
-  const { init } = useConfig();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!isAuthenticated && init) navigate('/login');
-  }, [navigate, isAuthenticated]);
 
   const fetchItem = useCallback(async (id) => {
     setItem((await DatabaseAPI.getItem(id)).data);

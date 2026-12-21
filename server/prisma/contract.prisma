@@ -1,6 +1,7 @@
 // use prisma-8
 enum Role {
   user
+  manager
   admin
 }
 
