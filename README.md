@@ -1,3 +1,5 @@
+<img src="./logo.jpg" alt="invman logo" height=100 width=100>
+
 # invman
 
 A generic inventory management application. Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by a TypeScript/Express API and PostgreSQL.
@@ -13,13 +15,13 @@ A generic inventory management application. Track assets with flexible fields, m
 
 ## Tech Stack
 
-| Layer     | Technology                                                                 |
-| --------- | -------------------------------------------------------------------------- |
-| Front end | React 19, Vite, Tailwind CSS 4, React Router, Axios                        |
-| Back end  | Node.js, Express 5, TypeScript (run via `tsx` + `nodemon`)                  |
-| Database  | PostgreSQL 16 (via Docker Compose), Prisma ORM                              |
-| Auth      | `bcryptjs`, `jsonwebtoken`, `cookie-parser`                                 |
-| Uploads   | `multer`, `csvtojson`, `convert-excel-to-json`                               |
+| Layer     | Technology                                                 |
+| --------- | ---------------------------------------------------------- |
+| Front end | React 19, Vite, Tailwind CSS 4, React Router, Axios        |
+| Back end  | Node.js, Express 5, TypeScript (run via `tsx` + `nodemon`) |
+| Database  | PostgreSQL 16 (via Docker Compose), Prisma ORM             |
+| Auth      | `bcryptjs`, `jsonwebtoken`, `cookie-parser`                |
+| Uploads   | `multer`, `csvtojson`, `convert-excel-to-json`             |
 
 ## Project Structure
 
