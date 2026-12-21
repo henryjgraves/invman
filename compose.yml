@@ -13,7 +13,7 @@ services:
     ports:
       - '3005:3005'
     environment:
-      DATABASE_URL: postgresql://inventory_user:localdevpw@db:5432/inventory?schema=public
+      DATABASE_URL: postgresql://inventory_user:localdevpw@database:5432/inventory?schema=public
       JWT_SECRET: secretSauce # may want to change this
       ORIGIN: http://localhost:8001
     healthcheck:
