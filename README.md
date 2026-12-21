@@ -1,14 +1,16 @@
-<center>
-<img src="./logo.jpg" alt="invman logo" height=250 width=250>
-</center>
+<p align="center">
+  <img src="./logo.jpg" alt="invman logo" width="250" height="250">
+</p>
 
-<div style="display: flex; gap:10px; padding-top: 40px;">
-
-[![CI](https://github.com/henryjgraves/invman/actions/workflows/dev.yml/badge.svg)](https://github.com/henryjgraves/invman/actions/workflows/dev.yml)
-
-[![CI](https://github.com/henryjgraves/invman/actions/workflows/prod.yml/badge.svg)](https://github.com/henryjgraves/invman/actions/workflows/prod.yml)
-
-</div>
+<p align="center">
+  <a href="https://github.com/henryjgraves/invman/actions/workflows/dev.yml">
+    <img src="https://github.com/henryjgraves/invman/actions/workflows/dev.yml/badge.svg" alt="CI (dev)">
+  </a>
+  &nbsp;
+  <a href="https://github.com/henryjgraves/invman/actions/workflows/prod.yml">
+    <img src="https://github.com/henryjgraves/invman/actions/workflows/prod.yml/badge.svg" alt="CI (prod)">
+  </a>
+</p>
 
 # invman
 
