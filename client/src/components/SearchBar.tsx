@@ -6,15 +6,16 @@ interface ControlObject {
   setSearchTerm(state: string): void;
 }
 
-interface SearchControl {
+interface SearchBarProps {
   control: ControlObject;
+  className: string;
 }
 
 /**
  * @name SearchBar
  * @returns
  */
-const SearchBar = ({ control }: SearchControl) => {
+const SearchBar = ({ className, control }: SearchBarProps) => {
   const { searchTerm, setSearchTerm } = control;
   const { fetchQuantityOfInventory, fetchInventory } = useInventory();
 
@@ -34,14 +35,12 @@ const SearchBar = ({ control }: SearchControl) => {
   };
   return (
     <>
-      <div className="flex m-5 pt-4 ">
-        <input
-          onChange={handleChange} // Pass handleChange directly, it handles the event typing
-          value={searchTerm}
-          placeholder="Search..."
-          className="flex border p-4 w-5/6 mx-auto"
-        />
-      </div>
+      <input
+        onChange={handleChange} // Pass handleChange directly, it handles the event typing
+        value={searchTerm}
+        placeholder="Search..."
+        className={className}
+      />
     </>
   );
 };

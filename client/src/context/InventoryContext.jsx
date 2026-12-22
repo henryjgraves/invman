@@ -1,7 +1,7 @@
 import { createContext, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DatabaseAPI from '@/api';
-import { wait } from '../utils/util';
+import { wait } from '@/utils/';
 import { useAuth } from '@/hooks/auth';
 import { useConfig } from '@/hooks/config';
 

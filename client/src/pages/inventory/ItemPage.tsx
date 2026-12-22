@@ -17,7 +17,7 @@ import {
   FiBook,
   FiDelete,
 } from 'react-icons/fi';
-import { capitalize, createArray, decapitalize } from '@/utils/util';
+import { capitalize, createArray, decapitalize } from '@/utils/index';
 import type { Item } from '../utils/types';
 
 import Button from '@/components/Button';

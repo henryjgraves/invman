@@ -99,14 +99,17 @@ const Provider = ({ children }) => {
     }
   };
 
-  const getUser = () => {
-    return user;
+  const isAdmin = async () => {
+    try {
+      const res = await ServerAPI.checkIsAdmin();
+    } catch (error) {
+      console.error('Error checking for admin status: ', error);
+    }
   };
 
   let authContextValue = {
     handleLogin,
     handleLogout,
-    getUser,
     user,
     loginStatus,
     isAuthenticated,

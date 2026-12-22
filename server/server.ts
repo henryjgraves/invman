@@ -343,8 +343,9 @@ server.post(
   async (request: Request, response: Response) => {
     if (!auth.validateAdmin(request)) return errorResponse(response);
     const result = await db.addItem(request.body);
+
     if (result !== null) {
-      response.status(201).json({ message: 'success' });
+      return response.status(201).json({ result });
     }
 
     return errorResponse(response);

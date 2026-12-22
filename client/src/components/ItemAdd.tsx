@@ -5,10 +5,10 @@ import ServerAPI from '@/api';
 import { useAuth } from '@/hooks/auth';
 
 interface ItemAddProps {
-  control(value: boolean): void;
+  callback(value: null | object): void;
 }
 
-const ItemAdd = ({ control }: ItemAddProps) => {
+const ItemAdd = ({ callback }: ItemAddProps) => {
   const [itemName, setItemName] = useState('');
   const [fieldCount, setFieldCount] = useState(1);
 
@@ -37,6 +37,7 @@ const ItemAdd = ({ control }: ItemAddProps) => {
 
   const handleFormSubmission = async (event: any) => {
     event.preventDefault();
+    if (itemName === '') return;
 
     const newItem = {
       name: itemName,
@@ -55,7 +56,9 @@ const ItemAdd = ({ control }: ItemAddProps) => {
 
     try {
       const res = await ServerAPI.addNewItem(newItem);
-      console.log(res);
+      if (res) {
+        callback(res);
+      }
     } catch (error) {
       console.error('Error while adding a new item: ', error);
     }
@@ -69,7 +72,7 @@ const ItemAdd = ({ control }: ItemAddProps) => {
         onSubmit={(event) => handleFormSubmission(event)}
       >
         <div className="flex flex-col pb-10">
-          <label className="mt-5">Item Name</label>
+          <label className="mt-5">Item Name (required)</label>
           <input
             className="mt-1 mb-5 p-2 border mr-50"
             value={itemName}
@@ -112,8 +115,15 @@ const ItemAdd = ({ control }: ItemAddProps) => {
           ))}
         </div>
         <div className="flex gap-10">
-          <Button type="submit">Add Item</Button>
-          <Button onClick={() => control(false)}>Cancel</Button>
+          <Button
+            type="submit"
+            onClick={(event) => {
+              handleFormSubmission(event);
+            }}
+          >
+            Add Item
+          </Button>
+          <Button onClick={() => callback(null)}>Cancel</Button>
         </div>
       </form>
     </>
