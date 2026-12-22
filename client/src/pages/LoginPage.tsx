@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/auth';
 import { useConfig } from '@/hooks/config';
 import Button from '../components/Button.jsx';
 import ServerAPI from '@/api';
-import RequestPage from './RequestPage';
+import RequestPage from './RequestPage.js';
 
 const LoginBox = () => {
   const { handleLogin, loginStatus, isAuthenticated } = useAuth();

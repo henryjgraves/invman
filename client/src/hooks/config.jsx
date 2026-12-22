@@ -1,4 +1,4 @@
-import ConfigContext from '../context/ConfigContext.jsx';
+import ConfigContext from '@/context/ConfigContext';
 import { useContext } from 'react';
 
 const useConfig = () => {

@@ -1,4 +1,4 @@
-import InventoryContext from '@/context/InventoryContext.jsx';
+import InventoryContext from '@/context/InventoryContext';
 import { useContext } from 'react';
 
 const useInventory = () => {
