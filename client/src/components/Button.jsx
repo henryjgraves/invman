@@ -32,7 +32,7 @@ const Button = ({
   );
 
   return (
-    <button {...rest} className={classes} type="button">
+    <button {...rest} className={classes}>
       {children}
     </button>
   );
