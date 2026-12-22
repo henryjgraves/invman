@@ -3,8 +3,8 @@ import { useInventory } from '@/hooks/inventory';
 import type { Item } from '@/types';
 import SearchBar from '@/components/SearchBar';
 import Button from '@/components/Button';
-import Modal from '@/components/Modal';
 import ItemAdd from '@/components/ItemAdd';
+import Navigator from '@/components/Navigator';
 /**
  *
  */
@@ -19,32 +19,68 @@ const InventoryView = () => {
 
   return (
     <>
-      <div className="flex">
-        <Button onClick={() => setAddingItem(true)} className="mt-10 ml-10">
-          Add Item
-        </Button>
-        <Button className="mt-10 ml-10">Import</Button>
-      </div>
-      <div className="flex">
-        <div className="w-full ml-10">
+      <Navigator />
+      <div className="p-8 max-w-6xl mx-auto">
+        <div className="flex items-center justify-between mb-8">
+          <h1 className="text-3xl font-bold text-gray-800">
+            Inventory Manager
+          </h1>
+          <div className="flex space-x-4">
+            <Button onClick={() => setAddingItem(true)}>Add Item</Button>
+            <Button>Import</Button>
+          </div>
+        </div>
+
+        {/* Search/Form Area */}
+        <div className="mb-10">
           {addingItem ? (
-            <ItemAdd control={setAddingItem} />
+            <div className="max-w-xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+              <ItemAdd control={setAddingItem} />
+            </div>
           ) : (
-            <SearchBar control={{ searchTerm, setSearchTerm }} />
+            <div className="p-6 ">
+              <SearchBar control={{ searchTerm, setSearchTerm }} />
+            </div>
+          )}
+        </div>
+
+        {/* Item Listing View */}
+        <div className="mt-12">
+          {/* <h2 className="text-2xl font-semibold mb-6 border-b pb-2">
+          Inventory Items
+        </h2> */}
+
+          {/* Only show item list if we are NOT adding an item */}
+          {!addingItem && (
+            <>
+              <hr />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {items.length > 0 ? (
+                  items.map((item: Item) => {
+                    console.log(item);
+                    return (
+                      <div
+                        key={item.id}
+                        className="bg-white p-6 rounded-lg shadow-md border border-gray-100 hover:shadow-lg transition duration-200"
+                      >
+                        <h3 className="text-xl font-bold text-gray-800 mb-2">
+                          {item.name}
+                        </h3>
+                        <p className="text-sm text-gray-500">ID: {item.id}</p>
+                        {/* Add more details here based on item structure */}
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="text-gray-500 col-span-full">
+                    No assets found in the inventory.
+                  </p>
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>
-
-      <div>Main Inventory View</div>
-
-      {items.map((item: Item) => {
-        console.log(item);
-        return (
-          <div>
-            <div>{item.name}</div>
-          </div>
-        );
-      })}
     </>
   );
 };

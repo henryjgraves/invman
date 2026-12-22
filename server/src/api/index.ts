@@ -297,6 +297,7 @@ class DatabaseAPI {
    */
   addItem = async (item: Item): Promise<Item | null> => {
     try {
+      console.log('item: ', item);
       return await database.orm.public.Item.create(item);
     } catch (error) {
       console.error(error);

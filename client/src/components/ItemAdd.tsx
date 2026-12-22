@@ -1,42 +1,118 @@
 // modal that pops up to add an item
-import { useState } from 'react';
+import { SyntheticEvent, useState } from 'react';
 import Button from '@/components/Button';
+import ServerAPI from '@/api';
+import { useAuth } from '@/hooks/auth';
 
-const ItemAdd = ({ control }) => {
-  const [itemFields, setItemFields] = useState(Array<React.JSX.Element>);
+interface ItemAddProps {
+  control(value: boolean): void;
+}
 
-  const generateInputField = () => {
-    const newField = (
-      <div className="flex flex-col mt-5">
-        <input
-          className="mt-1 p-2 border mr-50"
-          placeholder={'Field Name (e.g. Serial Tag)'}
-        />
-        <input className="mt-1 p-2 border mr-50" placeholder={'Value'} />
-      </div>
-    );
-    const newItemFields = [...itemFields, newField];
-    setItemFields(newItemFields);
+const ItemAdd = ({ control }: ItemAddProps) => {
+  const [itemName, setItemName] = useState('');
+  const [fieldCount, setFieldCount] = useState(1);
+
+  const [fields, setFields] = useState([
+    { id: crypto.randomUUID(), number: 1, name: '', value: '' },
+  ]);
+
+  const { user } = useAuth();
+
+  const addField = () => {
+    setFieldCount(fieldCount + 1);
+    setFields([
+      ...fields,
+      { id: crypto.randomUUID(), number: fieldCount, name: '', value: '' },
+    ]);
   };
 
-  const renderNewItemFields = () => {
-    return itemFields.map((itemField) => {
-      return itemField;
-    });
+  const removeField = (id) => {
+    setFieldCount(fieldCount - 1);
+    setFields(fields.filter((f) => f.id !== id));
+  };
+
+  const handleChange = (id, key, newValue) => {
+    setFields(fields.map((f) => (f.id === id ? { ...f, [key]: newValue } : f)));
+  };
+
+  const handleFormSubmission = async (event: any) => {
+    event.preventDefault();
+
+    const newItem = {
+      name: itemName,
+      fields: {},
+      createdBy: user.username,
+      updatedBy: user.username,
+    };
+
+    newItem.fields = Object.fromEntries(
+      fields
+        .filter((f) => f.name.trim() !== '')
+        .map((f) => [f.name.trim(), f.value]),
+    );
+
+    console.log('Submitting:', newItem);
+
+    try {
+      const res = await ServerAPI.addNewItem(newItem);
+      console.log(res);
+    } catch (error) {
+      console.error('Error while adding a new item: ', error);
+    }
   };
 
   return (
     <>
-      <form id="AddItemForm" className="" onSubmit={(e) => e.preventDefault()}>
-        <div>Add Item Form</div>
-        <Button onClick={() => generateInputField()}>New Field + </Button>
+      <form
+        id="AddItemForm"
+        className=""
+        onSubmit={(event) => handleFormSubmission(event)}
+      >
         <div className="flex flex-col pb-10">
           <label className="mt-5">Item Name</label>
-          <input className="mt-1 p-2 border mr-50" value={'input'} />
-          {renderNewItemFields()}
+          <input
+            className="mt-1 mb-5 p-2 border mr-50"
+            value={itemName}
+            name="name"
+            onChange={(event) => {
+              setItemName(event.target.value);
+            }}
+          />
+          <hr />
+          <p>Custom Fields</p>
+          <Button onClick={() => addField()}>New Field + </Button>
+
+          {fields.map((field) => (
+            <div key={field.id} className="pt-5">
+              <p>New Field {field.number}</p>
+              <input
+                placeholder="Property name"
+                className="mt-1 p-2 border mr-50"
+                value={field.name}
+                onChange={(e) => handleChange(field.id, 'name', e.target.value)}
+              />
+              <input
+                placeholder="Value"
+                className="mt-1 p-2 border mr-50"
+                value={field.value}
+                onChange={(e) =>
+                  handleChange(field.id, 'value', e.target.value)
+                }
+              />
+              <div>
+                <Button
+                  className="mt-1"
+                  type="button"
+                  onClick={() => removeField(field.id)}
+                >
+                  Remove Field
+                </Button>
+              </div>
+            </div>
+          ))}
         </div>
         <div className="flex gap-10">
-          <Button onClick={() => control(false)}>Add Item</Button>
+          <Button type="submit">Add Item</Button>
           <Button onClick={() => control(false)}>Cancel</Button>
         </div>
       </form>
