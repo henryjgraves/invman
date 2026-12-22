@@ -1,26 +1,17 @@
 import { useState } from 'react';
 import { useConfig } from '@/hooks/config';
-import { useAuth } from '@/hooks/auth';
 import ServerAPI from '@/api';
 /**
  *
  * @returns
  */
 const AppSettings = () => {
-  // State for Banner Headline Text
   const [bannerText, setBannerText] = useState('');
-
-  // State for Logo Source Management
-  // logoSourceType: 'file' or 'url'
   const [logoSourceType, setLogoSourceType] = useState('file');
-  // Stores the actual file object (for upload) or the URL string
   const [logoSourceValue, setLogoSourceValue] = useState(null);
-  const [currentInventoryView, setCurrentInventoryView] = useState('list');
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { config, setConfig } = useConfig();
-  const { user } = useAuth();
 
   // Handlers for Logo Source
   const handleFileChange = (e) => {
@@ -42,26 +33,10 @@ const AppSettings = () => {
     return `File selected (${logoSourceValue.name || 'file'})`;
   };
 
-  const handleViewToggle = (view) => {
-    setCurrentInventoryView(view);
-  };
-
   const handleSubmit = async () => {
     const configPackage = {
       bannerText: bannerText ? bannerText : config.bannerText,
       logoPath: logoSourceValue ? logoSourceValue : config.logoPath,
-    };
-
-    let preferencesPackage = {
-      preferences: {
-        inventoryView: currentInventoryView,
-      },
-    };
-
-    const userConfigPackage = {
-      username: user.username,
-      preferences: preferencesPackage,
-      role: user.role,
     };
 
     setIsSubmitting(true);
@@ -83,6 +58,8 @@ const AppSettings = () => {
         <h2 className="text-2xl font-bold text-black mb-6 border-b pb-2">
           ⚙️ Application Settings
         </h2>
+
+        {isSubmitting ? <>submitting...</> : <></>}
 
         {/* Banner Configuration */}
         <div className="mb-8 p-6  rounded-lg border border-black-200/50">

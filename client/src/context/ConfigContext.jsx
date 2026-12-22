@@ -11,7 +11,7 @@ const Provider = ({ children }) => {
   const { offline } = useServer();
 
   useEffect(() => {
-    const controller = new AbortController();
+    console.log('config context use effect');
     const hydrate = async () => {
       try {
         const res = await ServerAPI.getConfig();
@@ -23,8 +23,7 @@ const Provider = ({ children }) => {
       }
     };
     hydrate();
-    return () => controller.abort();
-  }, []);
+  }, [ServerAPI, offline, setConfig]);
 
   const fetchConfig = useCallback(async () => {
     const res = await ServerAPI.getConfig();

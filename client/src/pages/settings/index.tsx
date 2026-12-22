@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/auth';
 
 const SettingsPage = () => {
   const { user } = useAuth();
+
   const elementMap = {
     Account: <AccountSettings />,
   };

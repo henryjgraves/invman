@@ -16,20 +16,18 @@ const Provider = ({ children }) => {
   const authenticationCheck = useRef(false);
 
   useEffect(() => {
+    console.log('auth context use effect');
     if (authenticationCheck.current) return;
     const controller = new AbortController();
 
     const hydrate = async () => {
-      setUser({});
-      setLoginStatus({ message: '', status: -1 });
-      setIsAuthenticated(false);
-
       try {
         const authCheck = await ServerAPI.authCheck();
-        const user = authCheck.data.user;
-        const authenticated = authCheck.data.authenticated;
         const initCheck = await ServerAPI.initialized();
+
+        const authenticated = authCheck.data.authenticated;
         const init = initCheck.data.initialized;
+        const user = authCheck.data.user;
 
         if (!init) {
           navigate('/setup');
