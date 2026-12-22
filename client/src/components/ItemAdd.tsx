@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import Button from '@/components/Button';
 
-const ItemAdd = () => {
+const ItemAdd = ({ control }) => {
   const [itemFields, setItemFields] = useState(Array<React.JSX.Element>);
 
   const generateInputField = () => {
@@ -29,11 +29,15 @@ const ItemAdd = () => {
     <>
       <form id="AddItemForm" className="" onSubmit={(e) => e.preventDefault()}>
         <div>Add Item Form</div>
-        <Button onClick={() => generateInputField()}>Add New Field</Button>
+        <Button onClick={() => generateInputField()}>New Field + </Button>
         <div className="flex flex-col pb-10">
           <label className="mt-5">Item Name</label>
           <input className="mt-1 p-2 border mr-50" value={'input'} />
           {renderNewItemFields()}
+        </div>
+        <div className="flex gap-10">
+          <Button onClick={() => control(false)}>Add Item</Button>
+          <Button onClick={() => control(false)}>Cancel</Button>
         </div>
       </form>
     </>
