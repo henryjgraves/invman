@@ -65,11 +65,15 @@ const Banner = () => {
     userText = <></>;
   }
 
-  const handleAuthClick = () => {
-    if (isAuthenticated) {
-      handleLogout({ message: 'Logged out successfully', status: 9 });
+  const handleAuthClick = async () => {
+    try {
+      if (isAuthenticated) {
+        await handleLogout({ message: 'Logged out successfully', status: 9 });
+      }
+      navigate('/login');
+    } catch (error) {
+      console.error('Error while logging out: ', error);
     }
-    navigate('/login');
   };
 
   const renderLoginButton = () => {

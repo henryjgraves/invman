@@ -116,7 +116,6 @@ const ItemAdd = ({ callback }: ItemAddProps) => {
         </div>
         <div className="flex gap-10">
           <Button
-            type="submit"
             onClick={(event) => {
               handleFormSubmission(event);
             }}
