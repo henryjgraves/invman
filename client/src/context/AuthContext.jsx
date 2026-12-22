@@ -45,6 +45,7 @@ const Provider = ({ children }) => {
           setUser(user);
           setLoginStatus({ message: 'Success', status: 1 });
           setIsAuthenticated(true);
+          // dont navigate or we cant go anywhere
         }
       } catch (error) {
         console.error('Error while performing authentication check: ', error);
