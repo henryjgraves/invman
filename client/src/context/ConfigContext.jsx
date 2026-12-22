@@ -1,12 +1,14 @@
 import { createContext, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ServerAPI from '../api/index.js';
+import { useServer } from '@/hooks/server';
 
 const ConfigContext = createContext();
 
 const Provider = ({ children }) => {
   const [config, setConfig] = useState({});
   const navigate = useNavigate();
+  const { offline } = useServer();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -14,9 +16,10 @@ const Provider = ({ children }) => {
       try {
         const res = await ServerAPI.getConfig();
         setConfig(res.data);
-      } catch (e) {
-        console.error(e);
-        navigate('/offline');
+      } catch (error) {
+        console.error('Error while retreiving config from server: ', error);
+        // navigate('/offline');
+        offline();
       }
     };
     hydrate();

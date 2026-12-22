@@ -1,6 +1,8 @@
 import { createContext, useState, useRef, useEffect } from 'react';
-import ServerAPI from '../api';
 import { useNavigate } from 'react-router-dom';
+
+import ServerAPI from '@/api';
+import { useServer } from '@/hooks/server';
 
 const AuthContext = createContext();
 
@@ -9,6 +11,7 @@ const Provider = ({ children }) => {
   const [loginStatus, setLoginStatus] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
+  const { offline } = useServer();
 
   const authenticationCheck = useRef(false);
 
@@ -45,11 +48,11 @@ const Provider = ({ children }) => {
           setUser(user);
           setLoginStatus({ message: 'Success', status: 1 });
           setIsAuthenticated(true);
-          // dont navigate or we cant go anywhere
+          return;
         }
       } catch (error) {
         console.error('Error while performing authentication check: ', error);
-        navigate('/offline');
+        offline();
       }
 
       authenticationCheck.current = true;

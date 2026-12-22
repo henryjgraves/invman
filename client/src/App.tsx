@@ -12,7 +12,7 @@ import Settings from '@/pages/settings';
 import DashboardPage from '@/pages/DashboardPage';
 import ItemPage from '@/pages/inventory/ItemPage';
 import ServerOffline from '@/pages/ServerOfflinePage';
-import InitializePage from '@/pages/InitializePage';
+import SetupPage from '@/pages/SetupPage';
 import InventoryPage from '@/pages/inventory';
 import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage';
 
@@ -20,11 +20,6 @@ import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage';
  * Component imports
  */
 import Banner from '@/components/Banner';
-
-/**
- * hooks
- */
-import { useAuth } from '@/hooks/auth';
 
 const App = () => {
   return (
@@ -35,7 +30,7 @@ const App = () => {
 
       <Routes>
         <Route path="/" element={<Loading />} />
-        <Route path="/setup" element={<LoginPage />} />
+        <Route path="/setup" element={<SetupPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/inventory" element={<InventoryPage />} />
