@@ -35,7 +35,6 @@ fi
 echo ""
 echo ""
 read -r -p "Deploy images to Docker Hub? [Y/n] " answer
-
 case "$answer" in
   [Nn]*)
     echo "Skipped deploy — images built locally."
