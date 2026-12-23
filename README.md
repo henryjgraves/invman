@@ -1,5 +1,5 @@
-<p align="center">
-  <img src="./logo.jpg" alt="invman logo" width="250" height="250">
+<p align="center" style="padding-top: 100px">
+  <img src="./logo.jpg" alt="invman logo" width="200" height="200">
 </p>
 
 <p align="center">
@@ -11,6 +11,12 @@
     <img src="https://github.com/henryjgraves/invman/actions/workflows/prod.yml/badge.svg" alt="CI (prod)">
   </a>
 </p>
+<center>
+  <a href="0rwx.com">
+    <img height="50" width="50" src="https://0rwx.com/static/AI-R-dark.svg">
+    <img height="50" width="50" src="https://0rwx.com/static/AI-W-dark.svg">
+  </a>
+</center>
 
 # invman
 
@@ -27,7 +33,7 @@ https://docs.docker.com/compose/install/
   mkdir invman && cd invman
   ```
 
-- Create a compose file or download ours:
+- Create a compose file or download ours to use as-is or as a template:
   - [compose.yml](https://github.com/henryjgraves/invman/releases/download/v0.0.1-alpha/compose.yml)
 
   ```bash
@@ -43,6 +49,77 @@ After the containers finish setting up the app will be available at:
 
 ```bash
 http://localhost:8001
+```
+
+## The Compose File
+
+- The compose file pulls 3 pre-built images for the front end, back end, and database.
+  - The front end is using Vite+React.
+  - The backend is a REST API implementation using Express with Prisma ORM.
+  - The database is Postgres
+- There are various environment variables you can customize.
+- The front end is built with vite+React, it uses an environment variable to communicate with the REST API.
+  - VITE_BASE_API_ENDPOINT
+- The back end is an REST API Express server built with Node. It has an origin environment variable to accept communication from the front end, a JWT variable to sign tokens with (might want to change it from the default of secretSauce), and the database url which you'll have to change accordingly if you modify any postgres env variables.
+  - ORIGIN
+  - JWT_SECRET
+  - DATABASE_URL
+- The database is a postgres container, if you change these make sure they're mirrored correctly in the rest of the compose file.
+  - POSTGRES_USER
+  - POSTGRES_PASSWORD
+  - POSTGRES_DB
+
+- If you change any ports make sure you reflect those changes across endpoint definitions and compose port mappings.
+- Here is the compose base compose or "template" compose file to get the app up and running:
+
+```yaml
+services:
+  frontend:
+    image: hjgraves/invman-frontend
+    ports:
+      - '8001:80'
+    environment:
+      VITE_BASE_API_ENDPOINT: http://localhost:3005
+    depends_on:
+      - backend
+
+  backend:
+    image: hjgraves/invman-backend
+    ports:
+      - '3005:3005'
+    environment:
+      DATABASE_URL: postgresql://inventory_user:localdevpw@database:5432/inventory?schema=public
+      JWT_SECRET: secretSauce # may want to change this
+      ORIGIN: http://localhost:8001
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3005/status']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      database:
+        condition: service_healthy
+    command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx && pm2 logs"
+
+  database:
+    image: hjgraves/invman-database
+    environment:
+      POSTGRES_USER: inventory_user
+      POSTGRES_PASSWORD: localdevpw
+      POSTGRES_DB: inventory
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U inventory_user -d inventory']
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 5s
+    ports:
+      - '5432:5432'
+    volumes:
+      - inventory_pgdata:/var/lib/postgresql/data
+
+volumes:
+  inventory_pgdata:
 ```
 
 ## Features **[IN PROGRESS]**
@@ -74,8 +151,8 @@ http://localhost:8001
 | Layer     | Technology                                          |
 | --------- | --------------------------------------------------- |
 | Front end | React 19, Vite, Tailwind CSS 4, React Router, Axios |
-| Back end  | Node.js, Express                                    |
-| Database  | PostgreSQL 16, Prisma ORM                           |
+| Back end  | Node, Express, Prisma 8 ORM                         |
+| Database  | PostgreSQL 16                                       |
 
 ## Development - Getting Started
 
@@ -131,10 +208,15 @@ Defined in `server/prisma/contract.prisma`:
 
 ## Roadmap
 
-- SSO/OAuth support may be in the works if requests grow.
+- SSO/OAuth support may be in the works in the future.
 - Inventory Management (the core feature, I know) is being completely reworked at the moment.
-  - Adding Items
+  - Adding Items (done)
   - Deleting Items
   - Editing Items
 - Item History is also being re-worked, we completely ripped out our backend so.. we're getting there.
 - Asset Import - Providing a CSV or XLSX document will import the data as items in bulk. The import format will follow standard row/column relational database structure. Each row is a new item, each column is a new field for each item.
+
+## A Note on AI and this Project
+
+<a href="0rwx.com">The 0RWX Framework</a><br />
+I use the 0RWX framework for talking about AI use. This is a mainly an AI:R project with minimal AI:W so it's not been polished over by agents. There are surely human errors and better practices waiting to be found. The goal of this project is to learn and use the skills required for modern React and Node web development.
