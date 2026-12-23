@@ -1,4 +1,4 @@
-FROM node:26-alpine as builder
+FROM node:26-alpine AS builder
 
 WORKDIR '/app/client'
 
