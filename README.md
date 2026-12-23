@@ -11,12 +11,12 @@
     <img src="https://github.com/henryjgraves/invman/actions/workflows/prod.yml/badge.svg" alt="CI (prod)">
   </a>
 </p>
-<center>
+<p align="center">
   <a href="0rwx.com">
     <img height="50" width="50" src="https://0rwx.com/static/AI-R-dark.svg">
     <img height="50" width="50" src="https://0rwx.com/static/AI-W-dark.svg">
   </a>
-</center>
+</p>
 
 # invman
 
