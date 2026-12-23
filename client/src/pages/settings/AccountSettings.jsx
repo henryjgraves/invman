@@ -8,7 +8,6 @@ const AccountSettings = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [inputClass, setInputClass] = useState('');
 
   const [passwordMatch, setPasswordMatch] = useState('none');
 
@@ -29,22 +28,24 @@ const AccountSettings = () => {
   const inputGeneralClass =
     'w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150';
 
-  useEffect(() => {
-    const init = () => {
-      inputClassChoice();
-    };
-    init();
-  });
+  const [inputClass, setInputClass] = useState(inputGeneralClass);
 
-  const inputClassChoice = () => {
-    if (passwordMatch === 'true') {
-      setInputClass(inputConfirmClass);
-    } else if (passwordMatch === 'false') {
-      setInputClass(inputErrorClass);
-    } else {
-      setInputClass(inputGeneralClass);
-    }
-  };
+  // const inputClassChoice = () => {
+  //   if (passwordMatch === 'true') {
+  //     setInputClass(inputConfirmClass);
+  //   } else if (passwordMatch === 'false') {
+  //     setInputClass(inputErrorClass);
+  //   } else {
+  //     setInputClass(inputGeneralClass);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   const init = () => {
+  //     inputClassChoice();
+  //   };
+  //   init();
+  // }, [inputClassChoice]);
 
   const getValidationClassColor = () => {
     if (passwordMatch === 'true') {

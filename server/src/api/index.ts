@@ -121,11 +121,11 @@ class DatabaseAPI {
       return await database.transaction(async (dbtx) => {
         const atomicEditTime = new Date();
 
-        let changedPassword = '';
+        let changedPasswordHash = '';
         // only change password if a new password was supplied
         if (password) {
           console.log('changing password to: ', password);
-          changedPassword = await bcrypt.hash(password as string, 12);
+          changedPasswordHash = await bcrypt.hash(password as string, 12);
         }
 
         console.log('udpating user');
@@ -141,9 +141,11 @@ class DatabaseAPI {
           username,
           passwordHash,
           version,
-        }).update({
+        }).updateFirst({
           username,
-          passwordHash: changedPassword ? changedPassword : passwordHash,
+          passwordHash: changedPasswordHash
+            ? changedPasswordHash
+            : passwordHash,
           role,
           preferences,
           version: version + 1,
@@ -193,7 +195,7 @@ class DatabaseAPI {
     try {
       const deletedUser = await database.orm.public.User.where({
         username: user.username,
-      }).delete();
+      }).deleteFirst();
       return deletedUser;
     } catch (error) {
       console.error(error);
@@ -225,6 +227,18 @@ class DatabaseAPI {
       console.error('Error while getting item by id: ', error);
     }
 
+    return null;
+  };
+
+  /**
+   * @name getItemHistoryById
+   * @description Returns the history of an item by the items id value.
+   * @param id The id of the item to return the history of
+   * @return The item history as an array of Json objects, each object
+   *         representing a previous version of the item.
+   */
+  getItemHistoryById = async (id: number) => {
+    // todo: implement getItemHistoryById
     return null;
   };
 
@@ -297,6 +311,7 @@ class DatabaseAPI {
    */
   addItem = async (item: Item): Promise<Item | null> => {
     try {
+      console.log('item: ', item);
       return await database.orm.public.Item.create(item);
     } catch (error) {
       console.error(error);
@@ -350,7 +365,7 @@ class DatabaseAPI {
         const updatedItem = await dbtx.orm.public.Item.where({
           id,
           version,
-        }).update({
+        }).updateFirst({
           name,
           fields,
           updatedAt: atomicEditTime,

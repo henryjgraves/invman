@@ -1,14 +1,25 @@
+/**
+ * Main App component, handles routing
+ */
 import { Routes, Route, useParams } from 'react-router-dom';
-import LoginPage from '@/pages/LoginPage.jsx';
-import Banner from '@/components/Banner.jsx';
-import Dashboard from '@/pages/DashboardPage.jsx';
-import Inventory from '@/pages/inventory/InventoryPage.js';
-import ItemPage from '@/pages/inventory/ItemPage.tsx';
-import Request from '@/pages/RequestPage.jsx';
-import Settings from '@/pages/SettingsPage';
-import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage.jsx';
-import InitializePage from '@/pages/InitializePage';
-import ServerOffline from '@/pages/ServerOffline';
+/**
+ * Page imports
+ */
+import LoginPage from '@/pages/LoginPage';
+import RequestPage from '@/pages/RequestPage';
+import Loading from '@/pages/LoadingPage';
+import Settings from '@/pages/settings';
+import DashboardPage from '@/pages/DashboardPage';
+import ItemPage from '@/pages/inventory/ItemPage';
+import ServerOffline from '@/pages/ServerOfflinePage';
+import SetupPage from '@/pages/SetupPage';
+import InventoryPage from '@/pages/inventory';
+import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage';
+
+/**
+ * Component imports
+ */
+import Banner from '@/components/Banner';
 
 const App = () => {
   return (
@@ -18,14 +29,14 @@ const App = () => {
       </div>
 
       <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/setup" element={<InitializePage />} />
+        <Route path="/" element={<Loading />} />
+        <Route path="/setup" element={<SetupPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/inventory" element={<Inventory />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/items/:id" element={<ItemPage />} />
         <Route path="/items/history/:id" element={<ItemHistoryPage />} />
-        <Route path="/request" element={<Request />} />
+        <Route path="/request" element={<RequestPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/offline" element={<ServerOffline />} />
       </Routes>

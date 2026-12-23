@@ -7,10 +7,10 @@ import { useAuth } from '@/hooks/auth';
 import ServerAPI from '@/api';
 import Button from '@/components/Button';
 import Table from '@/components/Table';
-import { wait, createArray, decapitalize } from '@/utils/util';
+import { wait, createArray, decapitalize } from '@/utils/index';
 import Modal from '@/components/Modal';
 import itemTemplateJSON from '@/utils/itemTemplate.json';
-import { capitalize } from '@/utils/util';
+import { capitalize } from '@/utils/index';
 import type { AuthContextType, UserPreferences } from '@/types';
 import { useInventory } from '@/hooks/inventory';
 import SearchBar from '@/components/SearchBar';
@@ -162,93 +162,7 @@ const Inventory = () => {
   };
 
   const renderTable = () => {
-    // Assuming Item structure is available or derived from context/props
-    type InventoryItem = {
-      id: string;
-      name: string;
-      department: string;
-      state: string;
-      serial: string;
-      type: string;
-      manufacturer: string;
-      fixedAssetTag: string;
-      model: string;
-      location: string;
-      macAddress: string;
-      unlockCode: string;
-      purchaseDate: string;
-      orderNumber?: string;
-      btn?: string;
-      iCloudCredentials?: string;
-    };
-
-    const linkMap = (item: InventoryItem | null) => {
-      if (!item || !item.id) return '';
-      return `/items/${item.id}`;
-    };
-
-    // TODO: Generate these dynamically
-    const config = [
-      { label: 'Name', render: (item: InventoryItem) => item.name },
-      { label: 'Model', render: (item: InventoryItem) => item.model },
-
-      { label: 'Department', render: (item: InventoryItem) => item.department },
-      { label: 'State', render: (item: InventoryItem) => item.state },
-      { label: 'Type', render: (item: InventoryItem) => item.type },
-      {
-        label: 'Manufacturer',
-        render: (item: InventoryItem) => item.manufacturer,
-      },
-      {
-        label: 'Asset Tag',
-        render: (item: InventoryItem) => item.fixedAssetTag,
-      },
-      //   { label: "Serial", render: (item: InventoryItem) => item.serialnumber },
-
-      //   { label: "Location", render: (item: InventoryItem) => item.building },
-      //   { label: "MAC Address", render: (item: InventoryItem) => item.macAddress },
-      //   { label: "Unlock Code", render: (item: InventoryItem) => item.deviceUnlockCode },
-      {
-        label: 'Purchase Date',
-        render: (item: InventoryItem) => item.purchaseDate,
-      },
-      //   { label: "Order Number", render: (item: InventoryItem) => item.orderNumber },
-      //   { label: "BTN", render: (item: InventoryItem) => item.btn },
-      //   { label: "iCloud Credentials", render: (item: InventoryItem) => item.credentials },
-    ];
-
-    const data = items.map((item: any): InventoryItem => {
-      // Casting 'any' here as the structure of `items` is unknown
-      return {
-        link: linkMap(item),
-        id: item['id'],
-        name: item['name'],
-        department: item['department'],
-        state: item['state'],
-        serial: item['serial'],
-        type: item['type'],
-        manufacturer: item['manufacturer'],
-        fixedAssetTag: item['fixedAssetTag'],
-        model: item['model'],
-        location: item['location'],
-        macAddress: item['macAddress'],
-        unlockCode: item['unlockCode'],
-        purchaseDate: item['purchaseDate'],
-        orderNumber: item['orderNumber'],
-        btn: item['BTN'],
-        iCloudCredentials: item['iCloudCredentials'],
-      };
-    });
-
-    const keyFn = (item: InventoryItem) => {
-      return item.id;
-    };
-
-    return (
-      <div className="pl-20 pr-20 mx-auto">
-        <Table config={config} data={data} keyFn={keyFn} />
-      </div>
-    );
+    return <div className="pl-20 pr-20 mx-auto">table</div>;
   };
 
   const renderGrid = () => {

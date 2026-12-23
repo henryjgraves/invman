@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react';
-import AuthContext from '@/context/AuthContext.jsx';
+import AuthContext from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useConfig } from '@/hooks/config';
 import clientSideConfig from '../../config.json';
@@ -65,11 +65,15 @@ const Banner = () => {
     userText = <></>;
   }
 
-  const handleAuthClick = () => {
-    if (isAuthenticated) {
-      handleLogout({ message: 'Logged out successfully', status: 9 });
+  const handleAuthClick = async () => {
+    try {
+      if (isAuthenticated) {
+        await handleLogout({ message: 'Logged out successfully', status: 9 });
+      }
+      navigate('/login');
+    } catch (error) {
+      console.error('Error while logging out: ', error);
     }
-    navigate('/login');
   };
 
   const renderLoginButton = () => {

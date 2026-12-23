@@ -1,37 +1,25 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useContext } from 'react';
-import AuthContext from '../context/AuthContext.jsx';
+import { useAuth } from '@/hooks/auth';
 import { useConfig } from '@/hooks/config';
 import Button from '../components/Button.jsx';
 import ServerAPI from '@/api';
-import RequestPage from './RequestPage';
+import RequestPage from './RequestPage.js';
 
 const LoginBox = () => {
-  const {
-    handleLogin,
-    loginStatus,
-    setCurrentPage,
-    isAuthenticated,
-    currentPage,
-  } = useContext(AuthContext);
+  const { handleLogin, loginStatus, isAuthenticated } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
     const isHydrated = async () => {
-      const init = await ServerAPI.initialized();
-      if (!init.data.initialized) {
-        navigate('/setup');
-      }
-      const auth = await ServerAPI.authCheck();
-      if (auth.data.authenticated) {
+      if (isAuthenticated) {
         navigate('/dashboard');
       }
     };
     isHydrated();
-  }, [navigate, currentPage, isAuthenticated]);
+  }, [navigate, isAuthenticated]);
 
   const handleUsernameChangeEvent = (event) => {
     setUsername(event.target.value);

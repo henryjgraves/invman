@@ -1,6 +1,8 @@
 import { createContext, useState, useRef, useEffect } from 'react';
-import ServerAPI from '../api';
 import { useNavigate } from 'react-router-dom';
+
+import ServerAPI from '@/api';
+import { useServer } from '@/hooks/server';
 
 const AuthContext = createContext();
 
@@ -9,24 +11,23 @@ const Provider = ({ children }) => {
   const [loginStatus, setLoginStatus] = useState({});
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const navigate = useNavigate();
+  const { offline } = useServer();
 
   const authenticationCheck = useRef(false);
 
   useEffect(() => {
+    console.log('auth context use effect');
     if (authenticationCheck.current) return;
     const controller = new AbortController();
 
     const hydrate = async () => {
-      setUser({});
-      setLoginStatus({ message: '', status: -1 });
-      setIsAuthenticated(false);
-
       try {
         const authCheck = await ServerAPI.authCheck();
-        const user = authCheck.data.user;
-        const authenticated = authCheck.data.authenticated;
         const initCheck = await ServerAPI.initialized();
+
+        const authenticated = authCheck.data.authenticated;
         const init = initCheck.data.initialized;
+        const user = authCheck.data.user;
 
         if (!init) {
           navigate('/setup');
@@ -45,10 +46,11 @@ const Provider = ({ children }) => {
           setUser(user);
           setLoginStatus({ message: 'Success', status: 1 });
           setIsAuthenticated(true);
+          return;
         }
       } catch (error) {
         console.error('Error while performing authentication check: ', error);
-        navigate('/offline');
+        offline();
       }
 
       authenticationCheck.current = true;
@@ -95,14 +97,17 @@ const Provider = ({ children }) => {
     }
   };
 
-  const getUser = () => {
-    return user;
+  const isAdmin = async () => {
+    try {
+      const res = await ServerAPI.checkIsAdmin();
+    } catch (error) {
+      console.error('Error checking for admin status: ', error);
+    }
   };
 
   let authContextValue = {
     handleLogin,
     handleLogout,
-    getUser,
     user,
     loginStatus,
     isAuthenticated,

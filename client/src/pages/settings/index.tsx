@@ -1,13 +1,13 @@
 import SideBar from '@/components/SideBar';
 import Navigator from '@/components/Navigator';
-import AppSettings from './settings/AppSettings';
-import AccountSettings from './settings/AccountSettings';
-import UsersSettings from './settings/UsersSettings';
+import AppSettings from '@/pages/settings/AppSettings';
+import AccountSettings from '@/pages/settings/AccountSettings';
+import UsersSettings from '@/pages/settings/UsersSettings';
 import { useAuth } from '@/hooks/auth';
-import type { User } from '@/types';
 
 const SettingsPage = () => {
   const { user } = useAuth();
+
   const elementMap = {
     Account: <AccountSettings />,
   };

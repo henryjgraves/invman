@@ -13,6 +13,10 @@ const JsonHeaders = {
 };
 
 class ServerAPI {
+  healthcheck = async () => {
+    return await api.get('/status');
+  };
+
   initialized = async () => {
     return await api.get('/initialized', JsonHeaders);
   };

@@ -7,12 +7,12 @@ frontend_status=0
 backend_status=0
 
 (
-  cd ./client && docker build ./ -t hjgraves/invman-frontend && docker push hjgraves/invman-frontend
+  cd ./client && docker buildx build ./ -t hjgraves/invman-frontend --platform linux/amd64,linux/arm64
 ) &
 frontend_pid=$!
 
 (
-  cd ./server && docker build ./ -t hjgraves/invman-backend && docker push hjgraves/invman-backend
+  cd ./server && docker buildx build ./ -t hjgraves/invman-backend --platform linux/amd64,linux/arm64
 ) &
 backend_pid=$!
 

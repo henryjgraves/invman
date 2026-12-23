@@ -1,8 +1,31 @@
+import type { ReactNode } from 'react';
+
+type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | ReactNode
+  | { [key: string]: JsonValue };
+
 export interface User {
   username: string;
   password: string;
   role?: string;
   preferences?: string;
+}
+
+export interface Item {
+  id: number;
+  name: string;
+  fields: object;
+  createdBy: string;
+}
+
+export interface CustomField {
+  key: string;
+  val: string;
 }
 
 export interface Config {
