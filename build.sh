@@ -32,15 +32,31 @@ if [[ $frontend_status -ne 0 || $backend_status -ne 0  || $database_status -ne 0
   exit 1
 fi
 
+clear
+
+if [[ $frontend_status -eq 0 ]]; then
+  echo "image hjgraves/invman-frontend built."
+fi
+
+if [[ $backend_status -eq 0 ]]; then
+  echo "image hjgraves/invman-backend built."
+fi
+
+if [[ $database_status -eq 0 ]]; then
+  echo "image hjgraves/invman-database built."
+fi
+
 echo ""
-echo ""
+
 read -r -p "Deploy images to Docker Hub? [Y/n] " answer
 case "$answer" in
   [Nn]*)
     echo "Skipped deploy — images built locally."
     ;;
   *)
-    bash ./deploy.sh && echo "" && echo "Upload complete."
+    bash ./deploy.sh
     ;;
-    
 esac
+
+echo ""
+echo "done."
