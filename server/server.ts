@@ -246,19 +246,26 @@ server.post(
 
 /**
  * User edit endpoint (mainly just for password and role changes)
- * MUST BE AN ADMIN TO HIT THIS
+ * MUST BE AN ADMIN TO HIT THIS, unless trying to update self?
  */
 server.post(
   endpoints.users.update,
   async (request: Request, response: Response) => {
-    if (!auth.validateAdmin(request)) return errorResponse(response);
-    const result = await db.updateUser(request.body);
+    const requestingUser = auth.getSessionUser(request);
+    const userToChange = request.body.username;
+    const changingSelf = requestingUser === userToChange;
+    const isAdmin = auth.validateAdmin(request);
 
-    if (result) {
-      return response.status(201).json(result);
+    if (isAdmin || changingSelf) {
+      const result = await db.updateUser(request.body);
+
+      if (result) {
+        return response.status(201).json(result);
+      }
+    } else {
+      console.log('woops!');
+      return errorResponse(response);
     }
-
-    return errorResponse(response);
   },
 );
 

@@ -5,6 +5,7 @@ import { PostgresTransactionContext } from '@prisma/orm-postgres/runtime';
 import type { Contract } from '../../prisma/contract.d.ts';
 import bcrypt from 'bcryptjs';
 import { JsonValue } from '@prisma/orm-postgres/contract-types';
+import { createArray } from '@/util';
 
 interface DatabaseTransaction extends PostgresTransactionContext<
   Contract,
@@ -78,13 +79,13 @@ class DatabaseAPI {
         const role = user.role as 'user' | 'admin' | undefined;
         const preferences = { inventoryView: 'list' } as JsonValue;
 
-        const packedUser: StoredUser = {
+        const packedUser: User = {
           username,
           passwordHash,
           preferences,
           role,
         };
-
+        console.log('creating user: ', packedUser);
         return await dbtx.orm.public.User.create(packedUser);
       });
     } catch (error) {
@@ -163,6 +164,11 @@ class DatabaseAPI {
     return null;
   };
 
+  /**
+   *
+   * @param username
+   * @returns
+   */
   getUser = async (username: string): Promise<User | null> => {
     try {
       const user = await database.orm.public.User.whereUnique({
@@ -251,31 +257,39 @@ class DatabaseAPI {
    * @returns A list of items
    */
   filterItems = async (items: Item[], searchTerm: string) => {
-    const filteredByValue = items.filter((item: Item) => {
-      for (let key in item) {
-        // if the item has a VALUE by way of searchTerm
-        const comparison: string = item[key].toString().toLowerCase();
-        if (comparison.includes(searchTerm.toLowerCase())) {
-          return true;
-        }
-      }
-    });
-    const filteredByKey = items.filter((item: Item) => {
-      for (let key in item) {
-        // if the item has a KEY by way of searchTerm
-        const comparison: string = key.toString().toLowerCase();
-        if (comparison.includes(searchTerm.toLowerCase())) {
-          return true;
-        }
-      }
-    });
+    console.log('search term: ', searchTerm);
 
-    // return by value first, fallback to key?
-    if (filteredByValue) {
-      return filteredByValue;
+    if (searchTerm === '') {
+      return items;
     }
 
-    return filteredByKey;
+    searchTerm = searchTerm.toLowerCase();
+    searchTerm = searchTerm.trim();
+
+    const foundItemsByName = items.filter((item) => {
+      // basic name check
+      if (item.name.toString().toLowerCase().includes(searchTerm)) {
+        return true;
+      }
+    });
+
+    if (foundItemsByName.length) {
+      return foundItemsByName;
+    }
+
+    const foundItemsByField = items.filter((item) => {
+      const itemFields = createArray(item.fields as object);
+      for (let i = 0; i < itemFields.length; i++) {
+        if (itemFields[i].key.toString().toLowerCase().includes(searchTerm)) {
+          return true;
+        }
+        if (itemFields[i].val.toString().toLowerCase().includes(searchTerm)) {
+          return true;
+        }
+      }
+    });
+
+    return foundItemsByField;
   };
 
   /**

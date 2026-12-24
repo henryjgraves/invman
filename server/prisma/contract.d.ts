@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3c88b98ef52b738fc6cf6110e89864b526fa0c197f22a023cea7c8fe03a52981'>;
+  StorageHashBase<'b3cddbcc248b54e6e3751d8fd105915f9b19b84b2fee72bb7881c38c3aac4c04'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -293,7 +293,10 @@ type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
       readonly User: {
-        readonly role: { readonly output: 'user' | 'admin'; readonly input: 'user' | 'admin' };
+        readonly role: {
+          readonly output: 'user' | 'manager' | 'admin';
+          readonly input: 'user' | 'manager' | 'admin';
+        };
       };
     };
   };
@@ -317,7 +320,10 @@ export type FieldInputTypes = FieldTypesFromDomain<
 type ColumnTypeOverrides = {
   readonly public: {
     readonly User: {
-      readonly role: { readonly output: 'user' | 'admin'; readonly input: 'user' | 'admin' };
+      readonly role: {
+        readonly output: 'user' | 'manager' | 'admin';
+        readonly input: 'user' | 'manager' | 'admin';
+      };
     };
   };
 };
@@ -617,7 +623,7 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly Role: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['user', 'admin'];
+              readonly values: readonly ['user', 'manager', 'admin'];
             };
           };
         };
@@ -827,6 +833,7 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'user'; readonly value: 'user' },
+              { readonly name: 'manager'; readonly value: 'manager' },
               { readonly name: 'admin'; readonly value: 'admin' },
             ];
           };
@@ -834,6 +841,7 @@ type ContractBase = Omit<
         readonly enumMemberTypes?: {
           readonly Role: readonly [
             { readonly name: 'user'; readonly value: 'user' },
+            { readonly name: 'manager'; readonly value: 'manager' },
             { readonly name: 'admin'; readonly value: 'admin' },
           ];
         };

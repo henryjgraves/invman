@@ -30,7 +30,7 @@ const SearchBar = ({ className, control }: SearchBarProps) => {
       fetchQuantityOfInventory('', 50);
     } else {
       // Assuming fetchInventory is correctly typed
-      fetchInventory(value, 50);
+      fetchInventory(value);
     }
   };
   return (

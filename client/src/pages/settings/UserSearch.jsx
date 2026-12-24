@@ -49,6 +49,7 @@ const UserSearch = () => {
         setValidSearch(true);
       } else {
         setValidSearch(false);
+        setUserFormSubmitted(false);
         setUser({});
       }
     } catch (error) {

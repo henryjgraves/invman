@@ -16,8 +16,10 @@ const Modal = ({ onClick, children, actionBar }) => {
         onClick={onClick}
         className="fixed inset-0 bg-black opacity-80"
       ></div>
-      <div className="fixed inset-30 ml-10 mr-10 p-10 pb-15 bg-white rounded-4xl">
-        <div className="flex flex-col justify-between h-full w-full scrollbar-none overflow-auto">
+      {/* Centered the modal using top-1/2, left-1/2, and transform for accurate centering */}
+      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 p-10 bg-white rounded-4xl max-h-[90vh] flex flex-col">
+        {/* This container will grow to fill space between padding and action bar, and handle scrolling */}
+        <div className="flex flex-col justify-between w-full overflow-y-auto m-5 flex-grow">
           {children}
         </div>
         <div className="flex justify-begining border-t">{actionBar}</div>

@@ -21,7 +21,10 @@ const Provider = ({ children }) => {
   const [addToAll, setAddToAll] = useState(false);
 
   const fetchItem = useCallback(async (id) => {
-    setItem((await DatabaseAPI.getItem(id)).data);
+    console.log('fetchItem id: ', id);
+    const item = await DatabaseAPI.getItem(id);
+    console.log('fetched item: ', item.data);
+    setItem(item.data);
   }, []);
 
   const fetchInventory = useCallback(async (searchFilter = null) => {
