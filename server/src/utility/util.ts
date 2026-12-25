@@ -1,4 +1,4 @@
-import type { Session } from '@/types';
+import type { Session, Item } from '@/types';
 import type { Request, Response } from 'express';
 
 export const capitalize = (string: string) => {
@@ -33,4 +33,32 @@ export const errorResponse = (response: Response) => {
 
 export const logEndpointError = (endpoint: string, error: any) => {
   console.error(`Error at ${endpoint}: `, error);
+};
+
+export const parseCSV = async (file: Express.Multer.File): Promise<Item[]> => {
+  // parse file into an array of item objects
+
+  // open the file with fs, read it, parse it to Item objects, an example item is shown below
+
+  // file name will be: file.path
+
+  // error checking for a csv file type has been done by this point in execution
+
+  // example Item structure:
+  const dummyItems: Item[] = [
+    {
+      name: 'test',
+      createdAt: new Date(),
+      createdBy: '',
+      updatedAt: new Date(),
+      updatedBy: '',
+      fields: { owner: 'henry', condition: 'really messed up, bruv' },
+    },
+  ];
+
+  // the "fields" property is what we're populating with the csv file.
+
+  // the "name" property should come off the csv file as well, if there is no column in the csv file with a value of 'name', set the name property to null in the item object
+
+  return dummyItems;
 };

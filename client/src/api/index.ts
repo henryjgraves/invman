@@ -74,6 +74,17 @@ class ServerAPI {
     });
   };
 
+  uploadFile = async (file, setUploadProgress) => {
+    console.log(file);
+    const formData = new FormData();
+    formData.append('file', file);
+    return await api.post('/items/upload', formData, {
+      onUploadProgress: (e) => {
+        setUploadProgress(Math.round((e.loaded * 100) / e.total) + '%');
+      },
+    });
+  };
+
   editItem = async (item) => {
     const request = {
       item,
