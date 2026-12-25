@@ -124,27 +124,25 @@ volumes:
 
 ## Features **[IN PROGRESS]**
 
-- **Work in Progress** - Currently all you can do is create the first user, sign in, and manage additional users + the app's config settings. The inventory management is being completely re-worked and is non-functioning on the production branch at this time.
+- **Asset Importing** [**_WIP_**]
+  - Import a collection of assets from other management systems or that old excel document your org has been keeping alive in the shared drives.
 
-## Features **[PLANNED]**
+## Features **[IMPLEMENTED]**
 
-- **_[IMPLEMENTED]_** **Full User Authentication**
+- **Full User Authentication**
   - Supports authentication and role-based access.
 
 - **Full Asset Management** - Full asset customization
   - Create items by name, assign an arbitrary amount of fields and values for each item.
 
-- **_[IMPLEMENTED]_** **Flexible Asset Search**
+- **Flexible Asset Search**
   - Search for any asset by any value or field.
 
-- **_[IMPLEMENTED]_** **Full User Management**
+- **Full User Management**
   - After creating the first admin user during app setup, full user management is accessible. Create new users, delete old users, update the roles of users (standard/admin), and perform password resets.
 
 - **Asset History Tracking**
   - Every change is logged and stored per-item in it's own "history" page. View old edits and even restore old versions, storing the current data in it's own history entry and overwriting with the restored version.
-
-- **Asset Importing**
-  - Import a collection of assets from other management systems or that old excel document your org has been keeping alive in the shared drives.
 
 ## Tech Stack
 
@@ -170,6 +168,8 @@ cd invman
 
 ### 1. Start the database
 
+- Note this compose file/database directory is ONLY for development
+
 ```bash
 cd database
 docker compose up -d
@@ -180,10 +180,11 @@ This starts a PostgreSQL 16 container with a persistent volume (`inventory_pgdat
 ### 2. Run the server
 
 ```bash
-cd server
-npm install
-npx prisma migrate dev   # apply database migrations
-npm run dev              # nodemon + tsx, watches server.ts
+cd server               # cd into the server directory
+cp .example.env .env    # copy over the example enviroment file
+npm install             # install server dependencies
+npx prisma db update    # update the database schema with our prisma contract
+npm run dev             # run the development node server
 ```
 
 The API server runs on **port 3004**.
@@ -191,9 +192,10 @@ The API server runs on **port 3004**.
 ### 3. Run the client
 
 ```bash
-cd client
-npm install
-npm run dev              # Vite dev server (default http://localhost:5173)
+cd client               # cd into the client directory
+cp .example.env .env    # copy over environment variables
+npm install             # install client dependencies
+npm run dev             # run Vite dev server (default http://localhost:5173)
 ```
 
 There is also a legacy mock API available in the client: `npm run server` starts `json-server` on port `3001`.
@@ -208,12 +210,10 @@ Defined in `server/prisma/contract.prisma`:
 
 ## Roadmap
 
+### If a feature was listed here and no longer is, chances are it has been completed
+
 - SSO/OAuth support may be in the works in the future.
-- Inventory Management (the core feature, I know) is being completely reworked at the moment.
-  - Adding Items (done)
-  - Deleting Items
-  - Editing Items
-- Item History is also being re-worked, we completely ripped out our backend so.. we're getting there.
+  - To be simple and privacy-focused, username and password is all that's currently required
 - Asset Import - Providing a CSV or XLSX document will import the data as items in bulk. The import format will follow standard row/column relational database structure. Each row is a new item, each column is a new field for each item.
 
 ## A Note on AI and this Project

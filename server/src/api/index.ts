@@ -29,7 +29,7 @@ class DatabaseAPI {
         return false;
       }
     } catch (error) {
-      console.error("Error while checking init: ", error);
+      console.error('Error while checking init: ', error);
     }
     return false;
   };
@@ -250,7 +250,7 @@ class DatabaseAPI {
       const history = await database.orm.public.ItemHistory.where({
         itemId: id,
       }).all();
-      return history
+      return history;
     } catch (error) {
       console.error('Error while pulling item history from db: ', error);
     }
