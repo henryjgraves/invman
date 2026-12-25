@@ -43,6 +43,7 @@ const ItemView = () => {
         const res = await ServerAPI.getItem(id);
         if (cancelled) return;
         hydrate(res.data);
+        console.log(res.data);
       } catch (error) {
         console.error('Error while loading item: ', error);
       } finally {
@@ -282,6 +283,7 @@ const ItemView = () => {
             ) : (
               <h1 className="text-3xl font-bold p-2 rounded">{item?.name}</h1>
             )}
+
             <Button
               type="button"
               className="hover:bg-gray-200"
@@ -290,6 +292,7 @@ const ItemView = () => {
               &larr; Back
             </Button>
           </div>
+          ITEM ID: {item?.id}
         </header>
 
         {/* Core Metadata */}

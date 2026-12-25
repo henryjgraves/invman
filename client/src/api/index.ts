@@ -116,6 +116,10 @@ class ServerAPI {
     return await api.post(`/items/filter/quantity`, request, JsonHeaders);
   };
 
+  getItemHistory = async (id) => {
+    return await api.get(`/items/history/${id}`);
+  };
+
   addNewItemField = async (itemField) => {
     return await api.post(`/field/add`, itemField, JsonHeaders);
   };
@@ -145,10 +149,6 @@ class ServerAPI {
 
   getConfig = async () => {
     return await api.get(`/config`);
-  };
-
-  getNewId = async () => {
-    return await api.get(`/newid`);
   };
 
   normalizeDatabase = async () => {

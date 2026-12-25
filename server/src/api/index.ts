@@ -245,6 +245,15 @@ class DatabaseAPI {
    */
   getItemHistoryById = async (id: number) => {
     // todo: implement getItemHistoryById
+    console.log('item id to lookup: ', id);
+    try {
+      return await database.orm.public.ItemHistory.where({
+        id,
+      }).first();
+    } catch (error) {
+      console.error('Error while pulling item history from db: ', error);
+    }
+
     return null;
   };
 

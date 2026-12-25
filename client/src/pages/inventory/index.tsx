@@ -74,6 +74,7 @@ const InventoryView = () => {
             <h3 className="text-2xl font-bold text-indigo-700 mb-1 hover:text-indigo-800 transition-colors">
               {item.name}
             </h3>
+            <p>item id: {item.id}</p>
 
             <p className="text-sm text-gray-500 mb-6">
               Created by:{' '}

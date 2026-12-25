@@ -304,10 +304,28 @@ server.get(
   endpoints.items.id.get,
   async (request: Request, response: Response) => {
     if (!auth.validateSession(request)) return errorResponse(response);
-    console.log('/items/id endpoint hit');
+    announceEndpoint(endpoints.items.id.get);
     const itemID = parseInt(request.url.split('/')[2]);
     const item = await db.getItemById(itemID);
     return response.status(200).json(item);
+  },
+);
+
+server.get(
+  endpoints.items.history,
+  async (request: Request, response: Response) => {
+    if (!auth.validateSession(request)) return errorResponse(response);
+    announceEndpoint(endpoints.items.history);
+    // const itemID = parseInt(request.url.split('/')[2]);
+    const itemID = request.params.id;
+    try {
+      const history = await db.getItemHistoryById(itemID);
+      return response.status(200).json(history);
+    } catch (error) {
+      console.error('Error while getting item history: ', error);
+    }
+
+    return errorResponse(response);
   },
 );
 

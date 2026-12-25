@@ -19,6 +19,7 @@ const endpoints = {
     add: '/items/add',
     delete: '/items/delete',
     update: '/items/update',
+    history: '/items/history/:id',
     field: {
       add: '/items/field/add',
       delete: '/items/field/delete',
