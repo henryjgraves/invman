@@ -20,7 +20,7 @@ const Button = ({
       'border-gray-900 bg-black text-white hover:bg-gray-800': secondary,
       'border-green-700 bg-green-700 text-white hover:bg-green-600': success,
       'border-yellow-400 bg-yellow-400 text-white hover:bg-yellow-500': warning,
-      'border-red-500 bg-red-500 text-white hover:bg-red-600': danger,
+      'border-red-500 bg-red-600 text-white hover:bg-red-500': danger,
       'rounded-full': rounded,
       'bg-white': outline,
       'text-blue-500': outline && primary,

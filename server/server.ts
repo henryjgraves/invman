@@ -246,19 +246,26 @@ server.post(
 
 /**
  * User edit endpoint (mainly just for password and role changes)
- * MUST BE AN ADMIN TO HIT THIS
+ * MUST BE AN ADMIN TO HIT THIS, unless trying to update self?
  */
 server.post(
   endpoints.users.update,
   async (request: Request, response: Response) => {
-    if (!auth.validateAdmin(request)) return errorResponse(response);
-    const result = await db.updateUser(request.body);
+    const requestingUser = auth.getSessionUser(request);
+    const userToChange = request.body.username;
+    const changingSelf = requestingUser === userToChange;
+    const isAdmin = auth.validateAdmin(request);
 
-    if (result) {
-      return response.status(201).json(result);
+    if (isAdmin || changingSelf) {
+      const result = await db.updateUser(request.body);
+
+      if (result) {
+        return response.status(201).json(result);
+      }
+    } else {
+      console.log('woops!');
+      return errorResponse(response);
     }
-
-    return errorResponse(response);
   },
 );
 
@@ -297,10 +304,28 @@ server.get(
   endpoints.items.id.get,
   async (request: Request, response: Response) => {
     if (!auth.validateSession(request)) return errorResponse(response);
-    console.log('/items/id endpoint hit');
+    announceEndpoint(endpoints.items.id.get);
     const itemID = parseInt(request.url.split('/')[2]);
     const item = await db.getItemById(itemID);
     return response.status(200).json(item);
+  },
+);
+
+server.get(
+  endpoints.items.history,
+  async (request: Request, response: Response) => {
+    if (!auth.validateSession(request)) return errorResponse(response);
+    announceEndpoint(endpoints.items.history);
+    // const itemID = parseInt(request.url.split('/')[2]);
+    const itemID = request.params.id;
+    try {
+      const history = await db.getItemHistoryById(itemID);
+      return response.status(200).json(history);
+    } catch (error) {
+      console.error('Error while getting item history: ', error);
+    }
+
+    return errorResponse(response);
   },
 );
 
@@ -310,25 +335,23 @@ server.get(
  * Uses atomic transactions to ensure no TOCTOU.
  */
 server.post(
-  endpoints.items.id.edit,
+  endpoints.items.update,
   async (request: Request, response: Response) => {
     if (!auth.validateAdmin(request)) return errorResponse(response);
 
-    announceEndpoint(endpoints.items.id.edit);
+    announceEndpoint(endpoints.items.update);
 
     const session: Session | null = auth.getSession(request);
     console.log('session name (should be username): ', session?.name);
 
     try {
       const updatedItem = await db.updateItem(
-        request.body.item,
+        request.body,
         session?.name as string,
       );
-      if (updatedItem) {
-        return response.status(200).json(true);
-      }
+      return response.status(200).json(true);
     } catch (error) {
-      console.log(`Error at ${endpoints.items.id.edit} endpoint: `, error);
+      console.log(`Error at ${endpoints.items.update} endpoint: `, error);
     }
 
     return response.status(500).json(false);
@@ -414,6 +437,8 @@ server.post(endpoints.setup, async (request: Request, response: Response) => {
     return errorResponse(response);
   }
   announceEndpoint(endpoints.setup);
+
+  console.log("testing!!")
 
   const { logoPath, bannerText } = request.body;
 

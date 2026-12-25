@@ -10,7 +10,7 @@ model User {
   username     String   @unique
   passwordHash String
   role         Role     @default(user)
-  preferences  Json     @default(json`{}`)
+  preferences  Json     @default(json"{}")
   createdAt    DateTime @default(now())
   lastUpdated  DateTime @default(now())
   version      Int      @default(0)

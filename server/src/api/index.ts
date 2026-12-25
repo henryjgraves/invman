@@ -5,6 +5,7 @@ import { PostgresTransactionContext } from '@prisma/orm-postgres/runtime';
 import type { Contract } from '../../prisma/contract.d.ts';
 import bcrypt from 'bcryptjs';
 import { JsonValue } from '@prisma/orm-postgres/contract-types';
+import { createArray } from '@/util';
 
 interface DatabaseTransaction extends PostgresTransactionContext<
   Contract,
@@ -28,7 +29,7 @@ class DatabaseAPI {
         return false;
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error while checking init: ", error);
     }
     return false;
   };
@@ -40,7 +41,7 @@ class DatabaseAPI {
   healthCheck = async () => {
     console.log('\nInitiating database healthcheck...\n');
     try {
-      await database.orm.public.User.all();
+      await database.orm.public.User.first();
       console.log('Valid database connection!');
       return true;
     } catch (error) {
@@ -78,13 +79,13 @@ class DatabaseAPI {
         const role = user.role as 'user' | 'admin' | undefined;
         const preferences = { inventoryView: 'list' } as JsonValue;
 
-        const packedUser: StoredUser = {
+        const packedUser: User = {
           username,
           passwordHash,
           preferences,
           role,
         };
-
+        console.log('creating user: ', packedUser);
         return await dbtx.orm.public.User.create(packedUser);
       });
     } catch (error) {
@@ -163,6 +164,11 @@ class DatabaseAPI {
     return null;
   };
 
+  /**
+   *
+   * @param username
+   * @returns
+   */
   getUser = async (username: string): Promise<User | null> => {
     try {
       const user = await database.orm.public.User.whereUnique({
@@ -239,6 +245,16 @@ class DatabaseAPI {
    */
   getItemHistoryById = async (id: number) => {
     // todo: implement getItemHistoryById
+    console.log('item id to lookup: ', id);
+    try {
+      const history = await database.orm.public.ItemHistory.where({
+        itemId: id,
+      }).all();
+      return history
+    } catch (error) {
+      console.error('Error while pulling item history from db: ', error);
+    }
+
     return null;
   };
 
@@ -251,31 +267,39 @@ class DatabaseAPI {
    * @returns A list of items
    */
   filterItems = async (items: Item[], searchTerm: string) => {
-    const filteredByValue = items.filter((item: Item) => {
-      for (let key in item) {
-        // if the item has a VALUE by way of searchTerm
-        const comparison: string = item[key].toString().toLowerCase();
-        if (comparison.includes(searchTerm.toLowerCase())) {
-          return true;
-        }
-      }
-    });
-    const filteredByKey = items.filter((item: Item) => {
-      for (let key in item) {
-        // if the item has a KEY by way of searchTerm
-        const comparison: string = key.toString().toLowerCase();
-        if (comparison.includes(searchTerm.toLowerCase())) {
-          return true;
-        }
-      }
-    });
+    console.log('search term: ', searchTerm);
 
-    // return by value first, fallback to key?
-    if (filteredByValue) {
-      return filteredByValue;
+    if (searchTerm === '') {
+      return items;
     }
 
-    return filteredByKey;
+    searchTerm = searchTerm.toLowerCase();
+    searchTerm = searchTerm.trim();
+
+    const foundItemsByName = items.filter((item) => {
+      // basic name check
+      if (item.name.toString().toLowerCase().includes(searchTerm)) {
+        return true;
+      }
+    });
+
+    if (foundItemsByName.length) {
+      return foundItemsByName;
+    }
+
+    const foundItemsByField = items.filter((item) => {
+      const itemFields = createArray(item.fields as object);
+      for (let i = 0; i < itemFields.length; i++) {
+        if (itemFields[i].key.toString().toLowerCase().includes(searchTerm)) {
+          return true;
+        }
+        if (itemFields[i].val.toString().toLowerCase().includes(searchTerm)) {
+          return true;
+        }
+      }
+    });
+
+    return foundItemsByField;
   };
 
   /**
@@ -330,7 +354,7 @@ class DatabaseAPI {
       // what do we do about this items history? Scrap it?
       // -- yes, warn the use this will happen and there's no coming back.
       // maybe implement a sort of trashcan feature later.
-      return await database.orm.public.Item.where({ id }).delete();
+      return await database.orm.public.Item.where({ id }).deleteFirst();
     } catch (error) {
       console.error('Error when deleting an item: ', error);
     }
@@ -373,8 +397,8 @@ class DatabaseAPI {
           version: version + 1,
         });
 
-        // log the history since update occurred
-        await dbtx.orm.public.ItemHistory.create({
+        // create the history
+        const itemHistory = await dbtx.orm.public.ItemHistory.create({
           itemId: id,
           snapshot: {
             createdAt: createdAt.toISOString(),

@@ -29,6 +29,10 @@
                 "value": "user"
               },
               {
+                "name": "manager",
+                "value": "manager"
+              },
+              {
                 "name": "admin",
                 "value": "admin"
               }
@@ -496,8 +500,8 @@
             "User": {
               "checks": [
                 {
-                  "expression": "\"role\" IN ('user', 'admin')",
-                  "name": "User_role_check_5b6d1a59",
+                  "expression": "\"role\" IN ('user', 'manager', 'admin')",
+                  "name": "User_role_check_1a51188a",
                   "prefix": "User_role_check"
                 }
               ],
@@ -609,6 +613,7 @@
               "kind": "valueSet",
               "values": [
                 "user",
+                "manager",
                 "admin"
               ]
             }
@@ -618,7 +623,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3c88b98ef52b738fc6cf6110e89864b526fa0c197f22a023cea7c8fe03a52981"
+    "storageHash": "b3cddbcc248b54e6e3751d8fd105915f9b19b84b2fee72bb7881c38c3aac4c04"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

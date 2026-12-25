@@ -16,7 +16,7 @@ const decapitalize = (string) => {
   return string.join('');
 };
 
-const createArray = (object) => {
+const createArray = (object: { key: string; val: string }) => {
   let array = [];
   for (const [key, val] of Object.entries(object)) {
     array.push({ key, val });

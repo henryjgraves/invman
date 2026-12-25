@@ -17,8 +17,7 @@ const Provider = ({ children }) => {
 
   useEffect(() => {
     console.log('auth context use effect');
-    if (authenticationCheck.current) return;
-    const controller = new AbortController();
+
 
     const hydrate = async () => {
       try {
@@ -30,6 +29,7 @@ const Provider = ({ children }) => {
         const user = authCheck.data.user;
 
         if (!init) {
+          console.log("not init")
           navigate('/setup');
           return;
         }
@@ -53,10 +53,8 @@ const Provider = ({ children }) => {
         offline();
       }
 
-      authenticationCheck.current = true;
     };
     hydrate();
-    return () => controller.abort();
   }, [navigate, ServerAPI, isAuthenticated]);
 
   const handleLogin = async (username, password) => {

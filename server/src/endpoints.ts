@@ -18,6 +18,8 @@ const endpoints = {
     get: '/items',
     add: '/items/add',
     delete: '/items/delete',
+    update: '/items/update',
+    history: '/items/history/:id',
     field: {
       add: '/items/field/add',
       delete: '/items/field/delete',
@@ -28,7 +30,6 @@ const endpoints = {
     },
     id: {
       get: '/items/:id',
-      edit: '/items/:id/edit',
     },
   },
   auth: {

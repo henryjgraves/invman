@@ -17,6 +17,10 @@ class ServerAPI {
     return await api.get('/status');
   };
 
+  status = async () => {
+    return await api.get('/status');
+  };
+
   initialized = async () => {
     return await api.get('/initialized', JsonHeaders);
   };
@@ -112,6 +116,10 @@ class ServerAPI {
     return await api.post(`/items/filter/quantity`, request, JsonHeaders);
   };
 
+  getItemHistory = async (id) => {
+    return await api.get(`/items/history/${id}`);
+  };
+
   addNewItemField = async (itemField) => {
     return await api.post(`/field/add`, itemField, JsonHeaders);
   };
@@ -135,12 +143,12 @@ class ServerAPI {
     return await api.post(`/items/add`, item, JsonHeaders);
   };
 
-  getConfig = async () => {
-    return await api.get(`/config`);
+  updateItem = async (item) => {
+    return await api.post(`/items/update`, item, JsonHeaders);
   };
 
-  getNewId = async () => {
-    return await api.get(`/newid`);
+  getConfig = async () => {
+    return await api.get(`/config`);
   };
 
   normalizeDatabase = async () => {

@@ -48,6 +48,8 @@ const AddUser = () => {
 
   // Determine if the admin warning should be shown
   const isCreatingAdmin = newRole === 'admin';
+  const isCreatingUser = newRole === 'user';
+  const isCreatingManager = newRole === 'manager';
 
   // --- Render Success View ---
   if (viewMode === 'success') {
@@ -113,17 +115,29 @@ const AddUser = () => {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               User Role
               {isCreatingAdmin && (
-                <span className="ml-3 inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-200">
-                  CREATING ADMIN USER
+                <span className="ml-3 inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 border border-red-400">
+                  ADMIN: Full manager asset control and user account management
+                </span>
+              )}
+              {isCreatingUser && (
+                <span className="ml-3 inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                  Standard User Account: Read only
+                </span>
+              )}
+              {isCreatingManager && (
+                <span className="ml-3 inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium bg-cyan-100 text-green-800 border border-cyan-400">
+                  Manager Account: Bulk asset import, add/edit/delete assets
                 </span>
               )}
             </label>
             <div className="flex space-x-4">
-              {['user', 'admin'].map((role) => (
+              {['user', 'manager', 'admin'].map((role) => (
                 <button
                   key={role}
                   type="button"
-                  onClick={() => setNewRole(role)}
+                  onClick={() => {
+                    setNewRole(role);
+                  }}
                   className={`py-2 px-4 rounded-md text-sm font-medium transition duration-150 ${
                     newRole === role && role === 'admin'
                       ? 'bg-red-600 text-white shadow-lg ring-2 ring-red-300 hover:cursor-pointer' // Red highlight for admin

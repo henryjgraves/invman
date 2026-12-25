@@ -1,8 +1,26 @@
+import { useEffect } from 'react';
+import type { JSX } from 'react';
+import ServerAPI from '@/api';
+import { useNavigate } from 'react-router-dom';
+
 /**
  * ServerOfflinePage component displays a user-friendly message when the client cannot connect to the server.
  * @returns {JSX.Element}
  */
-const ServerOfflinePage = () => {
+const ServerOfflinePage = (): JSX.Element => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const init = async () => {
+      const online = await ServerAPI.status();
+      if (online.data.healthy) {
+        console.log('online');
+        navigate('/');
+      }
+    };
+    init();
+  });
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white shadow-xl rounded-lg p-8 text-center border border-yellow-200">
