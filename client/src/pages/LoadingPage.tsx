@@ -9,9 +9,9 @@ const LoadingPage = () => {
   useEffect(() => {
     const init = async () => {
       try {
-        const res = await ServerAPI.authCheck();
-        if (res.data.authenticated) {
-          navigate('/dashboard');
+        const res = await ServerAPI.status();
+        if (res.data) {
+          navigate('/login');
         }
       } catch (error) {
         console.error('loading page failed to auth: ', error);

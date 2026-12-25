@@ -7,7 +7,7 @@ import { Routes, Route, useParams } from 'react-router-dom';
  */
 import LoginPage from '@/pages/LoginPage';
 import RequestPage from '@/pages/RequestPage';
-import Loading from '@/pages/LoadingPage';
+import LoadingPage from '@/pages/LoadingPage';
 import Settings from '@/pages/settings';
 import DashboardPage from '@/pages/DashboardPage';
 import ItemView from './pages/inventory/ItemView';
@@ -29,7 +29,7 @@ const App = () => {
       </div>
 
       <Routes>
-        <Route path="/" element={<Loading />} />
+        <Route path="/" element={<LoadingPage />} />
         <Route path="/setup" element={<SetupPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />

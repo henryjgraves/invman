@@ -41,7 +41,7 @@ class DatabaseAPI {
   healthCheck = async () => {
     console.log('\nInitiating database healthcheck...\n');
     try {
-      await database.orm.public.User.all();
+      await database.orm.public.User.first();
       console.log('Valid database connection!');
       return true;
     } catch (error) {
