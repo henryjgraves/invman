@@ -52,13 +52,16 @@ export const parseCSV = async (file: Express.Multer.File): Promise<Item[]> => {
       createdBy: '',
       updatedAt: new Date(),
       updatedBy: '',
-      fields: { owner: 'henry', condition: 'really messed up, bruv' },
+      fields: { owner: 'henry', condition: 'good', location: 'finance' }, // each of these properties on this fields object *is* a column in the csv file.
     },
   ];
-
   // the "fields" property is what we're populating with the csv file.
+  // each column in the csv file will be a field
+  // each row will be the item values for each field.
+  // if an item row has an empty value for a given field, simply give that field the value of an empty string
+  // the first row of the csv file should define all custom fields
+  // the "name" property should come off the csv file as well (name is not included in the custom fields property, it is a direct property of the item object), if there is no column in the csv file with a value of 'name', set the name property to null in the item object
 
-  // the "name" property should come off the csv file as well, if there is no column in the csv file with a value of 'name', set the name property to null in the item object
-
+  // due to the nature of the flexibility of item customization in this app, there is no "malformed" input to watch out for. simply blindly trus the input of the csv file, first row being field names, a "name" column being a special value that gets assigned to the "name" property of the object, the rest of the columns assigned to new field values in the object.
   return dummyItems;
 };
