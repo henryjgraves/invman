@@ -122,10 +122,9 @@ volumes:
   inventory_pgdata:
 ```
 
-## Features **[IN PROGRESS]**
+## Features **[PLANNED]**
 
-- **Asset Importing** [**_WIP_**]
-  - Import a collection of assets from other management systems or that old excel document your org has been keeping alive in the shared drives.
+- Support for importing other spreadsheet file types (see roadmap)
 
 ## Features **[IMPLEMENTED]**
 
@@ -135,6 +134,9 @@ volumes:
 - **Full Asset Management** - Full asset customization
   - Create items by name, assign an arbitrary amount of fields and values for each item.
 
+- **Import Assets (CSV File)**
+  - Import a collection of assets from other management systems or that old excel document your org has been keeping alive in the shared drives. (must be in csv format)
+
 - **Flexible Asset Search**
   - Search for any asset by any value or field.
 
@@ -143,6 +145,15 @@ volumes:
 
 - **Asset History Tracking**
   - Every change is logged and stored per-item in it's own "history" page. View old edits and even restore old versions, storing the current data in it's own history entry and overwriting with the restored version.
+
+## CSV File Import
+
+- Here is an example of a well formatted csv file for importing:
+  | Name | Assigned to | Condition | Department |
+  | -----------------| ------------|-----------|-------------|
+  | Macbook Pro 2026 | hgraves | Good | Engineering |
+  | iPhone 16 | toliva | New | Finance |
+  | HP Workstation | hgomez | Broken | DevOps |
 
 ## Tech Stack
 
@@ -187,7 +198,7 @@ npx prisma db update    # update the database schema with our prisma contract
 npm run dev             # run the development node server
 ```
 
-The API server runs on **port 3004**.
+The API server runs on **port 3005**.
 
 ### 3. Run the client
 
@@ -198,7 +209,9 @@ npm install             # install client dependencies
 npm run dev             # run Vite dev server (default http://localhost:5173)
 ```
 
-There is also a legacy mock API available in the client: `npm run server` starts `json-server` on port `3001`.
+## Bug Reports
+
+- Feel free to submit issues, I'm sure there's plenty!
 
 ## Data Model
 
@@ -212,9 +225,11 @@ Defined in `server/prisma/contract.prisma`:
 
 ### If a feature was listed here and no longer is, chances are it has been completed
 
+- Robust test suites
+- Asset Import - Support for XLSX and other spreadsheet file types.
+  - CSV is the only supported file type at the moment.
 - SSO/OAuth support may be in the works in the future.
   - To be simple and privacy-focused, username and password is all that's currently required
-- Asset Import - Providing a CSV or XLSX document will import the data as items in bulk. The import format will follow standard row/column relational database structure. Each row is a new item, each column is a new field for each item.
 
 ## A Note on AI and this Project
 
