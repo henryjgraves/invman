@@ -1,53 +1,155 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useInventory } from '@/hooks/inventory';
-import type { Item, CustomField } from '@/types';
+import { useAuth } from '@/hooks/auth';
+import type { CustomField } from '@/types';
 import { createArray } from '@/utils/index';
 import Button from '@/components/Button';
 import ServerAPI from '@/api';
-import { useAuth } from '@/hooks/auth';
 import Loading from '@/components/Loading';
 import Modal from '@/components/Modal';
 
+type EditField = {
+  id: string;
+  number: number;
+  name: string;
+  value: string;
+};
+
 /**
- * Component responsible for displaying all comprehensive details of a single inventory item.
+ * Component responsible for displaying and editing all details of a single
+ * inventory item.
  */
 const ItemView = () => {
-  const [item, setItem] = useState({
-    id: 0,
-    name: '',
-    fields: {
-      key: '',
-      val: '',
-    },
-    createdBy: '',
-    createdAt: Date.now(),
-    updatedBy: '',
-    updatedAt: Date.now(),
-  });
+  const [item, setItem] = useState<any>(null);
+  const [editName, setEditName] = useState('');
+  const [editFields, setEditFields] = useState<EditField[]>([]);
 
-  const [editFields, setEditFields] = useState([
-    { id: crypto.randomUUID(), number: 1, name: '', value: '' },
-  ]);
-  const [fieldCount, setFieldCount] = useState(1);
-
+  const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  // Load the item whenever the route id changes.
   useEffect(() => {
+    let cancelled = false;
+
     const init = async () => {
-      // fetch item in question
-      const i = await ServerAPI.getItem(id);
-      setEditFields(i.data.fields);
-      setItem(i.data);
-      console.log(i.data.fields);
+      setLoading(true);
+      try {
+        const res = await ServerAPI.getItem(id);
+        if (cancelled) return;
+        hydrate(res.data);
+      } catch (error) {
+        console.error('Error while loading item: ', error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
+
     init();
-  }, [ServerAPI, id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  // Push API data into local state, normalising the field shape once.
+  const hydrate = (data: any) => {
+    setItem(data);
+    setEditName(data?.name ?? '');
+    setEditFields(
+      createArray(data?.fields).map((f: CustomField, idx: number) => ({
+        id: crypto.randomUUID(),
+        number: idx + 1,
+        name: f?.key ?? '',
+        value: f?.val ?? '',
+      })),
+    );
+  };
+
+  const addField = () => {
+    setEditFields((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        number: prev.length + 1,
+        name: '',
+        value: '',
+      },
+    ]);
+  };
+
+  const removeField = (fieldId: string) => {
+    setEditFields((prev) =>
+      prev
+        .filter((f) => f.id !== fieldId)
+        .map((f, idx) => ({ ...f, number: idx + 1 })),
+    );
+  };
+
+  const handleChange = (
+    fieldId: string,
+    key: 'name' | 'value',
+    newValue: string,
+  ) => {
+    setEditFields((prev) =>
+      prev.map((f) => (f.id === fieldId ? { ...f, [key]: newValue } : f)),
+    );
+  };
+
+  // Toggle editing. Entering edit mode re-seeds from the last saved item so
+  // discarded changes don't linger.
+  const toggleEdit = () => {
+    if (editing) {
+      // Cancel: restore from the saved item.
+      hydrate(item);
+    }
+    setEditing((v) => !v);
+  };
+
+  const saveEdit = async () => {
+    setSaving(true);
+    try {
+      // Map the edit rows back to the API's { key, val } shape.
+      const fields = editFields.reduce((acc: Record<string, string>, f) => {
+        const key = f.name.trim();
+        if (key) acc[key] = f.value;
+        return acc;
+      }, {});
+
+      console.log(item.id);
+      const res = await ServerAPI.updateItem({
+        id: item.id,
+        name: editName,
+        fields,
+      });
+
+      // Re-seed local state from the server response so both stay in sync.
+      // hydrate(res?.data ?? { ...item, name: editName, fields });
+      setEditing(false);
+    } catch (error) {
+      console.error('Error while saving item: ', error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteItem = async () => {
+    try {
+      await ServerAPI.deleteItemByID(item?.id);
+    } catch (error) {
+      console.error('Error while deleting item: ', error);
+    }
+    setConfirmDelete(false);
+    navigate('/inventory');
+  };
+
+  if (loading) {
+    return <Loading />;
+  }
 
   if (!item) {
     return (
@@ -66,115 +168,94 @@ const ItemView = () => {
     );
   }
 
-  if (Object.keys(item).length === 0) {
-    return <Loading />;
-  }
+  const canEdit = user?.role === 'admin' || user?.role === 'manager';
 
-  const addField = () => {
-    setFieldCount(fieldCount + 1);
-    setEditFields([
-      ...editFields,
-      { id: crypto.randomUUID(), number: fieldCount, name: '', value: '' },
-    ]);
-  };
-
-  const removeField = (id) => {
-    setFieldCount(fieldCount - 1);
-    setEditFields(editFields.filter((f) => f.id !== id));
-  };
-
-  const handleChange = (id, key, newValue) => {
-    setEditFields(
-      editFields.map((f) => (f.id === id ? { ...f, [key]: newValue } : f)),
-    );
-  };
-
-  const mapFieldsToInputs = (fields: CustomField[]) => {
-    const inputClass = 'p-2 border ml-2';
-    const map = fields.map((field) => {
-      return (
-        <>
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <h3 className="text-xl font-semibold text-gray-700 mb-4">
-              Editing Details
-            </h3>
-
-            <input className={inputClass} placeholder={field.key} />
-            <input className={inputClass} placeholder={field.val} />
-          </div>
-        </>
-      );
-    });
-    return map;
-  };
-
-  // Helper function to render custom fields
-  const renderCustomFields = (fields: CustomField[]) => {
-    if (!fields) return <></>;
-    if (fields.length === 0) return <></>;
-
-    const inputClass = 'p-2 border ml-2';
-
+  const renderCustomFields = () => {
     return (
       <div className="mt-6 pt-6 border-t border-gray-200">
         <h3 className="text-xl font-semibold text-gray-700 mb-4">
           {editing ? 'Editing Details' : 'Details'}
         </h3>
-        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm">
-          {fields.map((field: CustomField) => (
-            <div key={field.key} className="col-span-1">
-              {editing ? (
-                <input
-                  className="p-1 border rounded font-bold text-gray-600 block text-xs uppercase tracking-wider"
-                  placeholder={field.key}
-                  value={field.key}
-                  onChange={(e) => {
-                    handleChange(field.id, 'name', e.target.value);
-                  }}
-                />
-              ) : (
-                <span className="p-1 font-bold text-gray-400 block text-xs uppercase tracking-wider">
-                  {field.key}
-                </span>
-              )}
 
-              {editing ? (
-                <input
-                  className="p-1 border rounded font-bold text-gray-600 block text-xs uppercase tracking-wider"
-                  placeholder={field.val}
-                  value={field.val}
-                  onChange={(e) => {
-                    handleChange(field.id, 'value', e.target.value);
-                  }}
-                />
-              ) : (
-                <span className="p pl-3 font-bold  block text-xs uppercase tracking-wider">
-                  {field.val}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
+        {editFields.length === 0 && !editing ? (
+          <p className="text-gray-500 text-sm">No details to show.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm">
+            {editFields.map((field) => (
+              <div key={field.id} className="col-span-1">
+                {editing ? (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <input
+                        className="p-1 border rounded font-bold text-gray-600 flex-1 text-xs uppercase tracking-wider"
+                        placeholder="Field name"
+                        value={field.name}
+                        onChange={(e) =>
+                          handleChange(field.id, 'name', e.target.value)
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="text-xs text-red-600 hover:text-red-700 px-2"
+                        onClick={() => removeField(field.id)}
+                        aria-label={`Remove ${field.name || 'field'}`}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <input
+                      className="p-1 border rounded text-gray-700 block text-xs"
+                      placeholder="Value"
+                      value={field.value}
+                      onChange={(e) =>
+                        handleChange(field.id, 'value', e.target.value)
+                      }
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <span className="p-1 font-bold text-gray-400 block text-xs uppercase tracking-wider">
+                      {field.name}
+                    </span>
+                    <span className="p pl-3 font-bold block text-xs uppercase tracking-wider">
+                      {field.value}
+                    </span>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {editing && (
+          <button
+            type="button"
+            className="mt-4 text-sm text-blue-600 hover:text-blue-700 font-medium"
+            onClick={addField}
+          >
+            + Add field
+          </button>
+        )}
       </div>
     );
   };
 
   return (
     <>
-      {confirmDelete ? (
+      {confirmDelete && (
         <Modal
-          onClick={() => setConfirmDelete(!confirmDelete)}
+          onClick={() => setConfirmDelete(false)}
           actionBar={
             <>
               <Button
-                onClick={() => setConfirmDelete(!confirmDelete)}
+                onClick={deleteItem}
                 className="pr-20 p-2 m-2 font-bold"
                 danger
               >
                 Yeah dude, nuke it.
               </Button>
               <Button
-                onClick={() => setConfirmDelete(!confirmDelete)}
+                onClick={() => setConfirmDelete(false)}
                 className="pr-20 p-2 m-2"
                 primary
               >
@@ -186,26 +267,25 @@ const ItemView = () => {
           <h1 className="font-bold text-2xl pb-10">Deleting {item?.name}</h1>
           Are you sure?
         </Modal>
-      ) : (
-        <></>
       )}
+
       <div className="mt-20 max-w-4xl mx-auto p-8 bg-white rounded-xl shadow-2xl border border-gray-100">
         <header className="mb-8 pb-4 border-b border-gray-200">
           <div className="flex justify-between items-center">
             {editing ? (
               <input
-                className="text-3xl italic font-bold border p-2 border-lg rounded"
-                placeholder={item?.name}
+                className="text-3xl italic font-bold border p-2 rounded-lg"
+                placeholder="Item name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
               />
             ) : (
-              <h1 className="text-3xl font-bold  p-2  rounded">{item?.name}</h1>
+              <h1 className="text-3xl font-bold p-2 rounded">{item?.name}</h1>
             )}
             <Button
               type="button"
               className="hover:bg-gray-200"
-              onClick={() => {
-                navigate('/inventory');
-              }}
+              onClick={() => navigate('/inventory')}
             >
               &larr; Back
             </Button>
@@ -236,48 +316,61 @@ const ItemView = () => {
         </section>
 
         {/* Full Details Section */}
-        <div className="mb-10">
-          {editFields ? <></> : renderCustomFields(createArray(item?.fields))}
-        </div>
+        <div className="mb-10">{renderCustomFields()}</div>
 
         {/* Action Footer */}
         <div className="mt-10 pt-6 border-t flex justify-between items-center">
           <div className="flex space-x-4">
-            {user.role === 'admin' || user.role === 'manager' ? (
-              <>
+            {canEdit &&
+              (editing ? (
+                <>
+                  <Button
+                    type="button"
+                    className="text-base px-6 py-2 bg-blue-400 rounded-lg hover:bg-blue-500 text-white shadow-md"
+                    onClick={saveEdit}
+                    disabled={saving}
+                  >
+                    {saving ? 'Saving…' : 'Save'}
+                  </Button>
+                  <Button
+                    type="button"
+                    className="text-base px-6 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 text-gray-700 shadow-md"
+                    onClick={toggleEdit}
+                    disabled={saving}
+                  >
+                    Cancel
+                  </Button>
+                </>
+              ) : (
                 <Button
                   type="button"
                   className="text-base px-6 py-2 bg-blue-400 rounded-lg hover:bg-blue-500 text-white shadow-md"
-                  onClick={() => setEditing(!editing)}
+                  onClick={toggleEdit}
                 >
-                  {editing ? 'Done' : 'Edit Item'}
+                  Edit Item
                 </Button>
-              </>
-            ) : (
-              <></>
-            )}
+              ))}
+
             <Button
               type="button"
               className="text-base px-6 py-2 bg-blue-400 rounded-lg hover:bg-blue-500 text-white shadow-md"
-              onClick={() => {}}
+              onClick={() => {
+                navigate(`/items/${item.id}/history`);
+              }}
             >
               History
             </Button>
           </div>
 
-          {user.role === 'admin' || user.role === 'manager' ? (
+          {canEdit && (
             <Button
               type="button"
               className="text-base px-6 py-2 bg-red-600 hover:bg-red-700 text-white shadow-md"
-              onClick={() => {
-                // Placeholder: Logic to confirm and execute item deletion
-                setConfirmDelete(!confirmDelete);
-              }}
+              onClick={() => setConfirmDelete(true)}
+              disabled={editing}
             >
               Delete Item
             </Button>
-          ) : (
-            <></>
           )}
         </div>
       </div>

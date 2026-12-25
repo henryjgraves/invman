@@ -344,7 +344,7 @@ class DatabaseAPI {
       // what do we do about this items history? Scrap it?
       // -- yes, warn the use this will happen and there's no coming back.
       // maybe implement a sort of trashcan feature later.
-      return await database.orm.public.Item.where({ id }).delete();
+      return await database.orm.public.Item.where({ id }).deleteFirst();
     } catch (error) {
       console.error('Error when deleting an item: ', error);
     }

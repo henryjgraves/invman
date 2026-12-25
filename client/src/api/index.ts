@@ -139,6 +139,10 @@ class ServerAPI {
     return await api.post(`/items/add`, item, JsonHeaders);
   };
 
+  updateItem = async (item) => {
+    return await api.post(`/items/update`, item, JsonHeaders);
+  };
+
   getConfig = async () => {
     return await api.get(`/config`);
   };

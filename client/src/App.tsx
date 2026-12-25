@@ -35,7 +35,7 @@ const App = () => {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/items/:id" element={<ItemView />} />
-        <Route path="/items/history/:id" element={<ItemHistoryPage />} />
+        <Route path="/items/:id/history" element={<ItemHistoryPage />} />
         <Route path="/request" element={<RequestPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/offline" element={<ServerOffline />} />

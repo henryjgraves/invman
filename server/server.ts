@@ -317,25 +317,23 @@ server.get(
  * Uses atomic transactions to ensure no TOCTOU.
  */
 server.post(
-  endpoints.items.id.edit,
+  endpoints.items.update,
   async (request: Request, response: Response) => {
     if (!auth.validateAdmin(request)) return errorResponse(response);
 
-    announceEndpoint(endpoints.items.id.edit);
+    announceEndpoint(endpoints.items.update);
 
     const session: Session | null = auth.getSession(request);
     console.log('session name (should be username): ', session?.name);
 
     try {
       const updatedItem = await db.updateItem(
-        request.body.item,
+        request.body,
         session?.name as string,
       );
-      if (updatedItem) {
-        return response.status(200).json(true);
-      }
+      return response.status(200).json(true);
     } catch (error) {
-      console.log(`Error at ${endpoints.items.id.edit} endpoint: `, error);
+      console.log(`Error at ${endpoints.items.update} endpoint: `, error);
     }
 
     return response.status(500).json(false);
