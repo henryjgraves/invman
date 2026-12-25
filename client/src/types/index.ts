@@ -24,6 +24,7 @@ export interface Item {
 }
 
 export interface CustomField {
+  id?: number;
   key: string;
   val: string;
 }

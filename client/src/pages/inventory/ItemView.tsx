@@ -42,7 +42,9 @@ const ItemView = () => {
     const init = async () => {
       // fetch item in question
       const i = await ServerAPI.getItem(id);
+      setEditFields(i.data.fields);
       setItem(i.data);
+      console.log(i.data.fields);
     };
     init();
   }, [ServerAPI, id]);
@@ -67,6 +69,7 @@ const ItemView = () => {
   if (Object.keys(item).length === 0) {
     return <Loading />;
   }
+
   const addField = () => {
     setFieldCount(fieldCount + 1);
     setEditFields([
@@ -110,27 +113,50 @@ const ItemView = () => {
     if (!fields) return <></>;
     if (fields.length === 0) return <></>;
 
-    if (editing) {
-      return mapFieldsToInputs(fields);
-    } else {
-      return (
-        <div className="mt-6 pt-6 border-t border-gray-200">
-          <h3 className="text-xl font-semibold text-gray-700 mb-4">Details</h3>
-          <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm">
-            {fields.map((field: CustomField) => (
-              <div key={field.key} className="col-span-1">
-                <span className="font-bold text-gray-400 block text-xs uppercase tracking-wider">
+    const inputClass = 'p-2 border ml-2';
+
+    return (
+      <div className="mt-6 pt-6 border-t border-gray-200">
+        <h3 className="text-xl font-semibold text-gray-700 mb-4">
+          {editing ? 'Editing Details' : 'Details'}
+        </h3>
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm">
+          {fields.map((field: CustomField) => (
+            <div key={field.key} className="col-span-1">
+              {editing ? (
+                <input
+                  className="p-1 border rounded font-bold text-gray-600 block text-xs uppercase tracking-wider"
+                  placeholder={field.key}
+                  value={field.key}
+                  onChange={(e) => {
+                    handleChange(field.id, 'name', e.target.value);
+                  }}
+                />
+              ) : (
+                <span className="p-1 font-bold text-gray-400 block text-xs uppercase tracking-wider">
                   {field.key}
                 </span>
-                <span className="text-gray-800 block text-base">
+              )}
+
+              {editing ? (
+                <input
+                  className="p-1 border rounded font-bold text-gray-600 block text-xs uppercase tracking-wider"
+                  placeholder={field.val}
+                  value={field.val}
+                  onChange={(e) => {
+                    handleChange(field.id, 'value', e.target.value);
+                  }}
+                />
+              ) : (
+                <span className="p pl-3 font-bold  block text-xs uppercase tracking-wider">
                   {field.val}
                 </span>
-              </div>
-            ))}
-          </div>
+              )}
+            </div>
+          ))}
         </div>
-      );
-    }
+      </div>
+    );
   };
 
   return (
@@ -211,7 +237,7 @@ const ItemView = () => {
 
         {/* Full Details Section */}
         <div className="mb-10">
-          {renderCustomFields(createArray(item?.fields))}
+          {editFields ? <></> : renderCustomFields(createArray(item?.fields))}
         </div>
 
         {/* Action Footer */}

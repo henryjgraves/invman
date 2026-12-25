@@ -17,6 +17,10 @@ class ServerAPI {
     return await api.get('/status');
   };
 
+  status = async () => {
+    return await api.get('/status');
+  };
+
   initialized = async () => {
     return await api.get('/initialized', JsonHeaders);
   };
