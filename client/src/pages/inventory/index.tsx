@@ -31,8 +31,8 @@ const InventoryView = () => {
   const renderCustomFields = (fields: CustomField[]) => {
     if (fields.length === 0) return null;
 
-    /* BEGIN MODIFICATION: Only display the first 5 custom fields for conciseness */
-    const fieldsToDisplay = fields.slice(0, 5);
+    /* BEGIN MODIFICATION: Only display the first 4 custom fields for conciseness */
+    const fieldsToDisplay = fields.slice(0, 4);
 
     return (
       <div className="mt-3 pt-3 border-t border-gray-100">

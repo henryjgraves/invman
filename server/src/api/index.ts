@@ -247,9 +247,10 @@ class DatabaseAPI {
     // todo: implement getItemHistoryById
     console.log('item id to lookup: ', id);
     try {
-      return await database.orm.public.ItemHistory.where({
-        id,
-      }).first();
+      const history = await database.orm.public.ItemHistory.where({
+        itemId: id,
+      }).all();
+      return history
     } catch (error) {
       console.error('Error while pulling item history from db: ', error);
     }
@@ -396,8 +397,8 @@ class DatabaseAPI {
           version: version + 1,
         });
 
-        // log the history since update occurred
-        await dbtx.orm.public.ItemHistory.create({
+        // create the history
+        const itemHistory = await dbtx.orm.public.ItemHistory.create({
           itemId: id,
           snapshot: {
             createdAt: createdAt.toISOString(),

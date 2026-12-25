@@ -15,6 +15,7 @@ import ServerOffline from '@/pages/ServerOfflinePage';
 import SetupPage from '@/pages/SetupPage';
 import InventoryPage from '@/pages/inventory';
 import ItemHistoryPage from '@/pages/inventory/ItemHistoryPage';
+import ItemHistoryView from '@/pages/inventory/ItemHistoryView';
 
 /**
  * Component imports
@@ -35,7 +36,7 @@ const App = () => {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/items/:id" element={<ItemView />} />
-        <Route path="/items/:id/history" element={<ItemHistoryPage />} />
+        <Route path="/items/:id/history" element={<ItemHistoryView />} />
         <Route path="/request" element={<RequestPage />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/offline" element={<ServerOffline />} />

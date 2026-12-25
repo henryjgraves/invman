@@ -115,9 +115,9 @@ export const check = (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Error while performing auth check: ', error);
-  } finally {
-    return res.status(200).json({ authenticated: false });
   }
+
+  return res.status(200).json({ authenticated: false });
 };
 
 export const getSession = (request: Request): Session | null => {

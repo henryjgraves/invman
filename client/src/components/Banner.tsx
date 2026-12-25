@@ -55,9 +55,16 @@ const Banner = () => {
     );
     userText = (
       <>
-        <p className="text-white">Logged in as: </p>
-        <p className="text-green-500">{user.username}</p>
-        <p className="text-red-500">{user.role}</p>
+        <div className="flex">
+          <p className="text-white pr-1">Logged in as:</p>
+          <p className="text-green-500">{user.username}</p>
+        </div>
+        <div className="flex">
+          <p className="text-white pr-1">role:</p>
+         <p className="text-red-500">{user.role}</p>
+
+        </div>
+
       </>
     );
   } else {

@@ -7,6 +7,7 @@ import Button from '@/components/Button';
 import ServerAPI from '@/api';
 import Loading from '@/components/Loading';
 import Modal from '@/components/Modal';
+import Navigator from '@/components/Navigator'
 
 type EditField = {
   id: string;
@@ -243,6 +244,7 @@ const ItemView = () => {
 
   return (
     <>
+      <Navigator />
       {confirmDelete && (
         <Modal
           onClick={() => setConfirmDelete(false)}
@@ -265,12 +267,12 @@ const ItemView = () => {
             </>
           }
         >
-          <h1 className="font-bold text-2xl pb-10">Deleting {item?.name}</h1>
+          <h1 className="font-bold text-2xl pb-10">Deleting {editName}</h1>
           Are you sure?
         </Modal>
       )}
 
-      <div className="mt-20 max-w-4xl mx-auto p-8 bg-white rounded-xl shadow-2xl border border-gray-100">
+      <div className="mt-10 max-w-4xl mx-auto p-8 bg-white rounded-xl shadow-2xl border border-gray-100">
         <header className="mb-8 pb-4 border-b border-gray-200">
           <div className="flex justify-between items-center">
             {editing ? (
@@ -281,7 +283,7 @@ const ItemView = () => {
                 onChange={(e) => setEditName(e.target.value)}
               />
             ) : (
-              <h1 className="text-3xl font-bold p-2 rounded">{item?.name}</h1>
+              <h1 className="text-3xl font-bold p-2 rounded">{editName}</h1>
             )}
 
             <Button
