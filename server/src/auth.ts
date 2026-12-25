@@ -140,6 +140,32 @@ export const validateAdmin = (request: Request) => {
     return false;
   }
 
+  if (session.role === 'admin') {
+    return true;
+  }
+
+  return true;
+};
+
+export const isManager = (request: Request) => {
+  const session = getSession(request) as Session;
+
+  console.log(session.role);
+
+  if (!session || session.role !== 'manager') {
+    return false;
+  }
+
+  return true;
+};
+
+export const isAdmin = (request: Request) => {
+  const session = getSession(request) as Session;
+
+  if (!session || session.role !== 'admin') {
+    return false;
+  }
+
   return true;
 };
 
@@ -154,6 +180,8 @@ export default {
   validateSession,
   validatePassword,
   validateAdmin,
+  isAdmin,
+  isManager,
   getSession,
   getSessionUser,
 };

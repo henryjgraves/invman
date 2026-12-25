@@ -2,7 +2,7 @@ import type { JsonValue } from '@prisma/orm-postgres/target/codec-types';
 import jwt from 'jsonwebtoken';
 
 export interface Item {
-  id: number;
+  id?: number;
   createdAt: Date;
   createdBy: string;
   fields: JsonValue;

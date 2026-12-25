@@ -17,6 +17,7 @@ const endpoints = {
   items: {
     get: '/items',
     add: '/items/add',
+    upload: '/items/upload',
     delete: '/items/delete',
     update: '/items/update',
     history: '/items/history/:id',

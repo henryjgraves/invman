@@ -339,8 +339,22 @@ class DatabaseAPI {
       return await database.orm.public.Item.create(item);
     } catch (error) {
       console.error(error);
-      return null;
     }
+    return null;
+  };
+
+  uploadItems = async (items: Item[]): Promise<boolean | null> => {
+    // if success return true, else false
+    try {
+      // database.orm.public.Item.create ...
+      const result = await database.orm.public.Item.createAll(items);
+      console.log(result);
+      return true;
+    } catch (error) {
+      console.error('Error while adding many items into db: ', error);
+    }
+
+    return false;
   };
 
   /**

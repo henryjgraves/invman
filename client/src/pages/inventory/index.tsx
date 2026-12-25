@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useInventory } from '@/hooks/inventory';
 import type { Item, CustomField } from '@/types';
 import SearchBar from '@/components/SearchBar';
@@ -9,17 +9,23 @@ import { createArray } from '@/utils';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/auth';
 import ServerAPI from '@/api';
+import Modal from '@/components/Modal';
 /**
  *
  */
 const InventoryView = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [addingItem, setAddingItem] = useState(false);
+  const [importFile, setImportFile] = useState();
+  const [importing, setImporting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState('');
 
   const { items, fetchQuantityOfInventory } = useInventory();
   const { user } = useAuth();
 
   const navigate = useNavigate();
+
+  const inputRef = useRef(null);
 
   useEffect(() => {
     const init = async () => {
@@ -27,6 +33,39 @@ const InventoryView = () => {
     };
     init();
   }, [fetchQuantityOfInventory]);
+
+  const handleImportClick = () => {
+    inputRef.current?.click();
+    setImporting(true);
+  };
+
+  const validateImport = (file) => {
+    console.log(file);
+    if (file.type !== 'text/csv') {
+      return false;
+    }
+    return true;
+  };
+
+  const handleImportFile = async (e) => {
+    const file = e.target.files[0];
+    setImportFile(file);
+    if (validateImport(file)) {
+      // send file to backend
+      try {
+        const res = await ServerAPI.uploadFile(file, setUploadProgress);
+        console.log(res);
+      } catch (error) {
+        console.error('Error uploading file: ', error);
+      }
+    } else {
+      alert('Must be a CSV file');
+    }
+
+    setImporting(false);
+    setUploadProgress('');
+    await fetchQuantityOfInventory('', 50);
+  };
 
   const renderCustomFields = (fields: CustomField[]) => {
     if (fields.length === 0) return null;
@@ -112,69 +151,105 @@ const InventoryView = () => {
     });
   };
 
+  const renderImportModal = () => {
+    return (
+      <Modal
+        onClick={() => {
+          setUploadProgress('');
+          setImporting(!importing);
+        }}
+        actionBar={
+          <>
+            <Button
+              onClick={() => {
+                setUploadProgress('');
+                setImporting(!importing);
+              }}
+            >
+              Close
+            </Button>
+          </>
+        }
+      >
+        Importing file... {uploadProgress}
+      </Modal>
+    );
+  };
+
   const renderMainView = () => {
     return (
-      <div className="p-8 max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          {/* <h1 className="text-3xl font-bold text-gray-800">
+      <>
+        {importing ? renderImportModal() : <></>}
+        <div className="p-8 max-w-6xl mx-auto">
+          <input
+            type="file"
+            ref={inputRef}
+            className="hidden"
+            onChange={(e) => {
+              handleImportFile(e);
+            }}
+          />
+          <div className="flex items-center justify-between mb-8">
+            {/* <h1 className="text-3xl font-bold text-gray-800">
             Inventory Manager
           </h1> */}
-          {user.role === 'manager' || user.role === 'admin' ? (
-            <div className="flex space-x-4">
-              <Button onClick={() => setAddingItem(true)}>Add Item</Button>
-              <Button>Import</Button>
-            </div>
-          ) : (
-            <></>
-          )}
-        </div>
+            {user.role === 'manager' || user.role === 'admin' ? (
+              <div className="flex space-x-4">
+                <Button onClick={() => setAddingItem(true)}>Add Item</Button>
+                <Button onClick={() => handleImportClick()}>Import</Button>
+              </div>
+            ) : (
+              <></>
+            )}
+          </div>
 
-        {/* Search/Form Area */}
-        <div className="mb-0">
-          {addingItem ? (
-            <div className="max-w-xl mx-auto p-6 bg-white rounded-lg shadow-lg">
-              <ItemAdd
-                callback={async (addedItem: object) => {
-                  if (addedItem !== null) {
-                    await fetchQuantityOfInventory('', 50);
-                  }
-                  setAddingItem(false);
-                }}
-              />
-            </div>
-          ) : (
-            <></>
-          )}
-        </div>
-
-        {/* Item Listing View */}
-        <div className="">
-          {/* Only show item list if we are NOT adding an item */}
-          {!addingItem && (
-            <>
-              <h2 className="text-2xl font-semibold mb-5 border-b pb-2">
-                Inventory Assets
-              </h2>
-              <div className="pb-4">
-                <SearchBar
-                  className="flex border border-b-4 border-gray-500 rounded-lg p-4 w-5/6 mx-auto"
-                  control={{ searchTerm, setSearchTerm }}
+          {/* Search/Form Area */}
+          <div className="mb-0">
+            {addingItem ? (
+              <div className="max-w-xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+                <ItemAdd
+                  callback={async (addedItem: object) => {
+                    if (addedItem !== null) {
+                      await fetchQuantityOfInventory('', 50);
+                    }
+                    setAddingItem(false);
+                  }}
                 />
               </div>
-              {/* <hr className={'text-5xl'} /> */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {items.length > 0 ? (
-                  listItems()
-                ) : (
-                  <p className="text-gray-500 col-span-full">
-                    No assets found in the inventory.
-                  </p>
-                )}
-              </div>
-            </>
-          )}
+            ) : (
+              <></>
+            )}
+          </div>
+
+          {/* Item Listing View */}
+          <div className="">
+            {/* Only show item list if we are NOT adding an item */}
+            {!addingItem && (
+              <>
+                <h2 className="text-2xl font-semibold mb-5 border-b pb-2">
+                  Inventory Assets
+                </h2>
+                <div className="pb-4">
+                  <SearchBar
+                    className="flex border border-b-4 border-gray-500 rounded-lg p-4 w-5/6 mx-auto"
+                    control={{ searchTerm, setSearchTerm }}
+                  />
+                </div>
+                {/* <hr className={'text-5xl'} /> */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {items.length > 0 ? (
+                    listItems()
+                  ) : (
+                    <p className="text-gray-500 col-span-full">
+                      No assets found in the inventory.
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      </>
     );
   };
 

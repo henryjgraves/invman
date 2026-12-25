@@ -15,8 +15,13 @@ import db from '@/api';
 import auth from '@/auth';
 import configFile from './config.json';
 import endpoints from '@/endpoints';
-import type { User, Session } from '@/types';
-import { announceEndpoint, logEndpointError, errorResponse } from '@/util';
+import type { User, Session, Item } from '@/types';
+import {
+  announceEndpoint,
+  logEndpointError,
+  errorResponse,
+  parseCSV,
+} from '@/util';
 
 const port = 3005;
 const server = express();
@@ -39,11 +44,11 @@ server.use(express.urlencoded({ extended: true }));
 
 // Set up multer for handling file uploads
 const storage = multer.diskStorage({
-  destination: (_request: Request, _file: File, cb) => {
+  destination: (_request: Request, _file: Express.Multer.File, cb) => {
     cb(null, 'uploads/');
   },
-  filename: (_request: Request, file: File, cb) => {
-    cb(null, Date.now() + '-' + file.name);
+  filename: (_request: Request, file: Express.Multer.File, cb) => {
+    cb(null, Date.now() + '-' + file.originalname);
   },
 });
 
@@ -375,6 +380,41 @@ server.post(
   },
 );
 
+server.post(
+  endpoints.items.upload,
+  upload.single('file'),
+  async (request: Request, response: Response) => {
+    const admin = auth.isAdmin(request);
+    const manager = auth.isManager(request);
+    console.log(admin);
+    console.log(manager);
+    if (admin || manager) {
+      console.log(request.file);
+      if (request.file?.mimetype !== 'text/csv') {
+        return errorResponse(response);
+      }
+      try {
+        // parse file and upload it to database as items
+        const items: Item[] = await parseCSV(request.file);
+        const result = await db.uploadItems(items);
+        console.log('result: ', result);
+        if (result) {
+          return response.status(201).json({
+            name: request.file?.originalname,
+            size: request.file.size,
+          });
+        } else {
+          return response.send(false);
+        }
+      } catch (error) {
+        console.error('Error while uploading items to db: ', error);
+      }
+    }
+    console.log('nope');
+    return errorResponse(response);
+  },
+);
+
 /**
  * Deletes an item from the database.
  */
@@ -438,7 +478,7 @@ server.post(endpoints.setup, async (request: Request, response: Response) => {
   }
   announceEndpoint(endpoints.setup);
 
-  console.log("testing!!")
+  console.log('testing!!');
 
   const { logoPath, bannerText } = request.body;
 
