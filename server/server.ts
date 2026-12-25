@@ -438,6 +438,8 @@ server.post(endpoints.setup, async (request: Request, response: Response) => {
   }
   announceEndpoint(endpoints.setup);
 
+  console.log("testing!!")
+
   const { logoPath, bannerText } = request.body;
 
   try {

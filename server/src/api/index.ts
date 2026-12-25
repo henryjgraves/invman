@@ -29,7 +29,7 @@ class DatabaseAPI {
         return false;
       }
     } catch (error) {
-      console.error(error);
+      console.error("Error while checking init: ", error);
     }
     return false;
   };
