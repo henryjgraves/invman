@@ -1,4 +1,29 @@
-Name,Assigned to,Condition,Department
-Macbook Pro 2026,hgraves,Good,Engineering
-iPhone 16,toliva,New,Finance
-HP Workstation,hgomez,Broken,DevOps
+Name,Assigned to,Condition,Department,Type,Serial number,Purchase date,Purchase price,Warranty expiry,Location,Status
+MacBook Pro 2026,hgraves,Good,Engineering,Laptop,C02XY4521QW6,2026-01-15,2499.00,2029-01-15,Office NYC - Floor 3,In use
+iPhone 16,toliva,New,Finance,Phone,F17XDL9KQP2M,2026-02-01,999.00,2027-02-01,,Active
+HP Workstation,hgomez,Broken,DevOps,Desktop,5CD132YZ88,,1399.00,,Office Austin - Lab 2,In repair
+Dell UltraSharp U2724D,,Good,Design,Monitor,CN-0FWP7N-2871,2025-11-20,449.99,2028-11-20,Office NYC - Floor 2,In use
+MacBook Air M4,lchen,New,Marketing,Laptop,C02AB7733KD9,2026-05-10,1199.00,2029-05-10,Remote,In use
+iPhone 13,jmartinez,Used,HR,Phone,DNPGLX9WFNC6,2022-08-14,,,Office NYC - Floor 1,In use
+ThinkPad T14 Gen 5,rsingh,Good,Engineering,Laptop,PF3YZ9XK,2025-06-02,1499.00,2028-06-02,Office Berlin - Floor 4,In use
+Dell Latitude 7440,,Fair,Sales,Laptop,5CG399PLZ2,2024-03-18,1349.00,2027-03-18,Office Austin - Floor 1,In storage
+iPad Pro 11 M4,sokoro,New,Design,Tablet,DMPRL2YXGH0L,2026-04-22,1099.00,2027-04-22,Remote,Active
+Logitech MX Master 3S,bfreeman,Good,Engineering,Peripheral,LT-MX3S-88421,,,,Office NYC - Floor 3,In use
+Canon imageRUNNER ADVANCE DX,,Good,Operations,Printer,K3024781,2023-01-30,5800.00,,Office NYC - Copy room,In use
+Synology DS923+,,New,DevOps,NAS,1980LRXN43255,2026-03-05,799.99,2028-03-05,Data center DC-1,In use
+YubiKey 5C NFC,gcarter,New,Security,Accessory,14229874,2026-01-08,60.00,,Remote,Active
+YubiKey 5C NFC,tolsen,Used,Engineering,Accessory,14230119,2025-09-12,60.00,,Office Berlin - Floor 4,In use
+Mac mini M4 Pro,dpatel,Good,Engineering,Desktop,A1CDEFGHIJKL,2025-12-11,1999.00,2028-12-11,Office NYC - Floor 3,In use
+Surface Laptop Studio 2,,Fair,Finance,Laptop,0034JQRM7712,2024-07-25,2199.00,,Office Austin - Floor 1,In use
+Ergotron LX Desk Mount,,Good,Design,Accessory,EMLX2200987,2024-02-16,159.00,,Office NYC - Floor 2,In use
+Samsung 990 Pro 2TB,mkim,New,DevOps,Component,S6Z1NJ0Y11223,2026-02-28,199.99,2029-02-28,,In storage
+iPhone 16 Pro,kwatanabe,New,Engineering,Phone,F2LLD5XRQ7VN,2026-03-19,1199.00,2027-03-19,Remote,Active
+AirPods Pro 2,nvarga,Good,HR,Accessory,AP2P-771X4L,2025-05-04,249.00,,Remote,In use
+Sonnet Thunderbolt Dock,,Broken,Engineering,Docking station,SBX12-0973321,2023-10-02,349.95,,Office NYC - Floor 3,In repair
+Philips 34B1U5600CH,ahaas,Good,Marketing,Monitor,BR34C09176,2025-08-21,749.00,2028-08-21,Remote,In use
+Cisco Meraki MR46,,New,IT infrastructure,Networking gear,Q4KW-PXJJ-2G8Z,2026-01-27,1295.00,2028-01-27,Office Austin - Ceiling AP row B,In use
+Canon EOS R50,aprice,Good,Marketing,Camera,118022004561,2025-04-09,679.00,2028-04-09,Office NYC - Media room,In use
+Apple Watch Series 10,jcruz,New,Engineering,Wearable,GXA2LKRTQ8P0,2026-06-14,399.00,2027-06-14,,Active
+Logitech Brio 4K,,Used,Sales,Peripheral,BR40K-552190,2024-09-30,199.00,,Remote,In use
+Ubiquiti UniFi Switch 24 PoE,,Good,IT infrastructure,Networking gear,F60931A0045B,2025-02-13,499.00,,Data center DC-1,In use
+Kindle Scribe,emori,Good,Research,E-reader,KN90-7781234,2024-12-05,379.00,,Remote,In use
