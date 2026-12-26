@@ -20,7 +20,7 @@
 
 # invman
 
-A light-weight asset management application. Inspired by my time working an IT position. A simple app that could track asset history and perform quick lookups that I needed to do often in my day to day work. Our asset management system at the time was a bit sluggish so I built what I needed.
+A light-weight asset management application, inspired by my time working an IT position. I wanted a simple app that could track asset history and perform quick lookups that I needed to do often in my day to day work. Our asset management system at the time was a bit sluggish so I built what I needed.
 
 - Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by an Express API and PostgreSQL.
 
