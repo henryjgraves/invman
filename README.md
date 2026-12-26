@@ -194,7 +194,7 @@ volumes:
   - After creating the first admin user during app setup, full user management is accessible. Create new users, delete old users, update the roles of users (standard/admin), and perform password resets.
 
 - **Asset History Tracking**
-  - Every change is logged and stored per-item in it's own "history" page. View old edits and even restore old versions, storing the current data in it's own history entry and overwriting with the restored version.
+  - Every change is logged and stored per-item in it's own "history" page.
 
 ## CSV File Import
 
@@ -285,6 +285,8 @@ Defined in `server/prisma/contract.prisma`:
 - Robust test suites
 - Asset Import - Support for XLSX and other spreadsheet file types.
   - CSV is the only supported file type at the moment.
+- History Restoration
+  - Restore an item to it's previous state via the history page
 - SSO/OAuth support may be in the works in the future.
   - To be simple and privacy-focused, username and password is all that's currently required
 
