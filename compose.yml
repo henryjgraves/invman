@@ -3,8 +3,6 @@ services:
     image: hjgraves/invman-frontend
     ports:
       - '8001:80'
-    environment:
-      VITE_BASE_API_ENDPOINT: http://localhost:3005
     depends_on:
       - backend
 
@@ -13,8 +11,8 @@ services:
     ports:
       - '3005:3005'
     environment:
-      DATABASE_URL: postgresql://inventory_user:localdevpw@database:5432/inventory?schema=public
-      JWT_SECRET: secretSauce # may want to change this
+      DATABASE_URL: postgresql://inventory_user:localdevpw@database:5432/inventory?schema=public # If you changed any database variables, reflect them in the url here!
+      JWT_SECRET: # FILL THIS IN <---- !!!!!@@@@!111!!@!@!2
       ORIGIN: http://localhost:8001
     healthcheck:
       test: ['CMD', 'curl', '-f', 'http://localhost:3005/status']
@@ -24,12 +22,12 @@ services:
     depends_on:
       database:
         condition: service_healthy
-    command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx && pm2 logs"
+    command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx"
 
   database:
     image: hjgraves/invman-database
     environment:
-      POSTGRES_USER: inventory_user
+      POSTGRES_USER: inventory_user # Change these variables as needed
       POSTGRES_PASSWORD: localdevpw
       POSTGRES_DB: inventory
     healthcheck:

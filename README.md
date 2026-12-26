@@ -58,8 +58,6 @@ http://localhost:8001
   - The backend is a REST API implementation using Express with Prisma ORM.
   - The database is Postgres
 - There are various environment variables you can customize.
-- The front end is built with vite+React, it uses an environment variable to communicate with the REST API.
-  - VITE_BASE_API_ENDPOINT
 - The back end is an REST API Express server built with Node. It has an origin environment variable to accept communication from the front end, a JWT variable to sign tokens with (might want to change it from the default of secretSauce), and the database url which you'll have to change accordingly if you modify any postgres env variables.
   - ORIGIN
   - JWT_SECRET
@@ -78,8 +76,6 @@ services:
     image: hjgraves/invman-frontend
     ports:
       - '8001:80'
-    environment:
-      VITE_BASE_API_ENDPOINT: http://localhost:3005
     depends_on:
       - backend
 
@@ -88,8 +84,8 @@ services:
     ports:
       - '3005:3005'
     environment:
-      DATABASE_URL: postgresql://inventory_user:localdevpw@database:5432/inventory?schema=public
-      JWT_SECRET: secretSauce # may want to change this
+      DATABASE_URL: postgresql://inventory_user:localdevpw@database:5432/inventory?schema=public # If you changed any database variables, reflect them in the url here!
+      JWT_SECRET: # FILL THIS IN <---- !!!!!@@@@!111!!@!@!2
       ORIGIN: http://localhost:8001
     healthcheck:
       test: ['CMD', 'curl', '-f', 'http://localhost:3005/status']
@@ -99,12 +95,12 @@ services:
     depends_on:
       database:
         condition: service_healthy
-    command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx && pm2 logs"
+    command: sh -c "npx prisma db update && pm2-runtime start server.ts --interpreter ./node_modules/.bin/tsx"
 
   database:
     image: hjgraves/invman-database
     environment:
-      POSTGRES_USER: inventory_user
+      POSTGRES_USER: inventory_user # Change these variables as needed
       POSTGRES_PASSWORD: localdevpw
       POSTGRES_DB: inventory
     healthcheck:
@@ -122,11 +118,7 @@ volumes:
   inventory_pgdata:
 ```
 
-## Features **[PLANNED]**
-
-- Support for importing other spreadsheet file types (see roadmap)
-
-## Features **[IMPLEMENTED]**
+## Features
 
 - **Full User Authentication**
   - Supports authentication and role-based access.
@@ -154,6 +146,13 @@ volumes:
   | Macbook Pro 2026 | hgraves | Good | Engineering |
   | iPhone 16 | toliva | New | Finance |
   | HP Workstation | hgomez | Broken | DevOps |
+
+```csv
+  Name,Assigned to,Condition,Department
+  Macbook Pro 2026,hgraves,Good,Engineering
+  iPhone 16,toliva,New,Finance
+  HP Workstation,hgomez,Broken,DevOps
+```
 
 ## Tech Stack
 
@@ -233,5 +232,7 @@ Defined in `server/prisma/contract.prisma`:
 
 ## A Note on AI and this Project
 
-<a href="0rwx.com">The 0RWX Framework</a><br />
+<a href="https://0rwx.com">The 0RWX Framework</a><br />
 I use the 0RWX framework for talking about AI use. This is a mainly an AI:R project with minimal AI:W so it's not been polished over by agents. There are surely human errors and better practices waiting to be found. The goal of this project is to learn and use the skills required for modern React and Node web development.
+
+## License
