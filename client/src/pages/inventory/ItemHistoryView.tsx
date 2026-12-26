@@ -86,7 +86,7 @@ const ItemHistoryView = () => {
     <>
       <Navigator />
       <div className="container mx-auto p-6 mt-8">
-        <h1 className="text-3xl font-bold mb-6">Item History: {id}</h1>
+        <h1 className="text-3xl font-bold mb-6">{currentItem.name} History</h1>
 
         {/* Original Creation Date */}
         <div className="mb-8 p-4 bg-blue-50 border-l-4 border-blue-500 text-blue-800 rounded-md">

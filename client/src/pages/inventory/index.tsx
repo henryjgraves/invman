@@ -113,7 +113,6 @@ const InventoryView = () => {
             <h3 className="text-2xl font-bold text-indigo-700 mb-1 hover:text-indigo-800 transition-colors">
               {item.name}
             </h3>
-            <p>item id: {item.id}</p>
 
             <p className="text-sm text-gray-500 mb-6">
               Created by:{' '}
@@ -189,19 +188,23 @@ const InventoryView = () => {
               handleImportFile(e);
             }}
           />
-          <div className="flex items-center justify-between mb-8">
-            {/* <h1 className="text-3xl font-bold text-gray-800">
+          {addingItem ? (
+            <></>
+          ) : (
+            <div className="flex items-center justify-between mb-8">
+              {/* <h1 className="text-3xl font-bold text-gray-800">
             Inventory Manager
           </h1> */}
-            {user.role === 'manager' || user.role === 'admin' ? (
-              <div className="flex space-x-4">
-                <Button onClick={() => setAddingItem(true)}>Add Item</Button>
-                <Button onClick={() => handleImportClick()}>Import</Button>
-              </div>
-            ) : (
-              <></>
-            )}
-          </div>
+              {user.role === 'manager' || user.role === 'admin' ? (
+                <div className="flex space-x-4">
+                  <Button onClick={() => setAddingItem(true)}>Add Item</Button>
+                  <Button onClick={() => handleImportClick()}>Import</Button>
+                </div>
+              ) : (
+                <></>
+              )}
+            </div>
+          )}
 
           {/* Search/Form Area */}
           <div className="mb-0">

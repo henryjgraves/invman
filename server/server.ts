@@ -386,6 +386,7 @@ server.post(
   async (request: Request, response: Response) => {
     const admin = auth.isAdmin(request);
     const manager = auth.isManager(request);
+    const username = auth.getSessionUser(request);
     console.log(admin);
     console.log(manager);
     if (admin || manager) {
@@ -395,7 +396,7 @@ server.post(
       }
       try {
         // parse file and upload it to database as items
-        const items: Item[] = await parseCSV(request.file);
+        const items: Item[] = await parseCSV(request.file, username);
         const result = await db.uploadItems(items);
         console.log('result: ', result);
         if (result) {
