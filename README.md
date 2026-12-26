@@ -28,12 +28,54 @@ A light-weight asset management application. Inspired by my time working an IT p
 
   <p align="center">
 
-<details open>
-  <summary>Minimize Screenshots</summary>
+<details>
+  <summary>Click here to show screenshots</summary>
 
-  <img src="./screenshots/inventory-view.png" height="500" width="500">
-  <img src="./screenshots/filtered-search.png" height="500" width="500">
-  <img src="./screenshots/settings-account.png" height="500" width="500">
+### Main Inventory View
+
+  <img src="./screenshots/inventory-view.png">
+
+### Inventory Being Filtered
+
+  <img src="./screenshots/inventory-view-filtered.png">
+
+### Individual View For an Item
+
+  <img src="./screenshots/item-view.png">
+
+### Edit mode toggled
+
+  <img src="./screenshots/item-view-edit.png">
+
+### Item History View
+
+  <img src="./screenshots/item-view-history.png">
+
+### Account Settings View
+
+  <img src="./screenshots/settings-view-account.png">
+
+### App Config
+
+  <img src="./screenshots/settings-view-config.png">
+
+### User Management
+
+  <img src="./screenshots/settings-view-users-empty.png">
+  <img src="./screenshots/settings-view-add-user.png">
+  <img src="./screenshots/settings-view-users-populated.png">
+
+### Read-only Inventory View
+
+  <img src="./screenshots/read-only-inventory-view.png">
+
+### Read-only Item View
+
+  <img src="./screenshots/read-only-item-view.png">
+
+### Read-only settings view
+
+  <img src="./screenshots/read-only-settings-view.png">
 
 </details>
   </p>
@@ -252,3 +294,5 @@ Defined in `server/prisma/contract.prisma`:
 I use the 0RWX framework for talking about AI use. This is a mainly an AI:R project with minimal AI:W so it's not been polished over by agents. There are surely human errors and better practices waiting to be found. The goal of this project is to learn and use the skills required for modern React and Node web development.
 
 ## License
+
+- Licensed under the MIT license agreement
