@@ -28,13 +28,6 @@ jobs:
           cd client
           npm run test
 
-      - name: Upload coverage report
-        uses: actions/upload-code-coverage@v1
-        with:
-          file: ./client/coverage/cobertur-coverage.xml
-          language: TypeScript
-          label: code-coverage/vitest
-
   test-server:
     runs-on: ubuntu-latest
     steps:

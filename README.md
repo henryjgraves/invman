@@ -20,7 +20,9 @@
 
 # invman
 
-A generic inventory management application. Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by an Express API and PostgreSQL.
+A light-weight asset management application. Inspired by my time working an IT position, a simple app that could track asset history and perform quick lookups was used often in my day to tday work, so I built what I needed.
+
+- Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by an Express API and PostgreSQL.
 
 ## Setup
 
