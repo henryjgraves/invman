@@ -7,7 +7,7 @@ import Button from '@/components/Button';
 import ServerAPI from '@/api';
 import Loading from '@/components/Loading';
 import Modal from '@/components/Modal';
-import Navigator from '@/components/Navigator'
+import Navigator from '@/components/Navigator';
 
 type EditField = {
   id: string;
@@ -294,7 +294,6 @@ const ItemView = () => {
               &larr; Back
             </Button>
           </div>
-          ITEM ID: {item?.id}
         </header>
 
         {/* Core Metadata */}
