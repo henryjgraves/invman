@@ -1,3 +1,4 @@
-name,owner,department,condition,online
-macbook,henry,IT,poor,no
-iphone,henry,finance,good,yes
+Name,Assigned to,Condition,Department
+Macbook Pro 2026,hgraves,Good,Engineering
+iPhone 16,toliva,New,Finance
+HP Workstation,hgomez,Broken,DevOps
