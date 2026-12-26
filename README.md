@@ -126,7 +126,7 @@ http://localhost:8001
   - POSTGRES_DB
 
 - If you change any ports make sure you reflect those changes across endpoint definitions and compose port mappings.
-- Here is the compose base compose or "template" compose file to get the app up and running:
+- Here is the base or "template" compose file to get the app up and running:
 
 ```yaml
 services:
