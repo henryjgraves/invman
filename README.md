@@ -24,6 +24,20 @@ A light-weight asset management application. Inspired by my time working an IT p
 
 - Track assets with flexible fields, manage user accounts with role-based access, import data in bulk, and keep an audit trail of every edit — built as a React single-page app backed by an Express API and PostgreSQL.
 
+## App Showcase
+
+  <p align="center">
+
+<details open>
+  <summary>Minimize Screenshots</summary>
+
+  <img src="./screenshots/inventory-view.png" height="500" width="500">
+  <img src="./screenshots/filtered-search.png" height="500" width="500">
+  <img src="./screenshots/settings-account.png" height="500" width="500">
+
+</details>
+  </p>
+
 ## Setup
 
 To run this application on a server you'll need docker and docker compose installed
